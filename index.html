@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadernota — o sistema de quem vende joia e anota fiado</title>
+<meta name="description" content="Controle vendas, fiado e estoque de joias e bijuterias. Catálogo online que se atualiza sozinho. Feito para quem vende em feira, no grupo e no WhatsApp.">
+<style>
+/* ============================================================
+   PARA TROCAR O NOME DO PRODUTO: procure por "Cadernota" neste
+   arquivo e substitua. Aparece no título, no topo e no rodapé.
+   PARA TROCAR O WHATSAPP: procure por 5511991337953.
+   ============================================================ */
+:root{
+  --bg:#16120d; --painel:#211b13; --painel2:#2a2318; --borda:#3a3122;
+  --acento:#d4a94b; --acento2:#e8c877; --texto:#f0e9da; --texto2:#b3a88f;
+  --verde:#5abf8a; --vermelho:#e0605c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--texto);font-family:"Segoe UI",system-ui,Arial,sans-serif;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.2rem}
+a{color:inherit;text-decoration:none}
+
+/* ---- topo ---- */
+header{position:sticky;top:0;z-index:10;background:rgba(22,18,13,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--borda)}
+header .wrap{display:flex;align-items:center;gap:1rem;padding-top:.8rem;padding-bottom:.8rem}
+.marca{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.15rem;color:var(--acento2)}
+.marca .ico{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acento2),var(--acento));
+  display:flex;align-items:center;justify-content:center;color:#241a05;font-size:1.1rem}
+header nav{margin-left:auto;display:flex;gap:1.4rem;align-items:center;font-size:.92rem;color:var(--texto2)}
+header nav a:hover{color:var(--acento2)}
+@media(max-width:720px){header nav a.som{display:none}}
+
+.bt{display:inline-block;padding:.75rem 1.4rem;border-radius:10px;font-weight:700;font-size:.98rem;
+  border:1px solid var(--borda);background:var(--painel2);color:var(--texto);transition:.15s;cursor:pointer}
+.bt:hover{border-color:var(--acento)}
+.bt.forte{background:linear-gradient(180deg,var(--acento2),var(--acento));color:#241a05;border:none;
+  box-shadow:0 4px 16px rgba(212,169,75,.25)}
+.bt.forte:hover{filter:brightness(1.07);box-shadow:0 6px 22px rgba(212,169,75,.35)}
+.bt.grande{padding:.95rem 1.9rem;font-size:1.05rem}
+
+/* ---- herói ---- */
+.heroi{padding:4.5rem 0 3.5rem;text-align:center;
+  background:radial-gradient(ellipse at 50% -10%,rgba(212,169,75,.13),transparent 60%)}
+.heroi h1{font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.15;letter-spacing:-.02em;color:var(--acento2);
+  max-width:16ch;margin:0 auto 1.1rem}
+.heroi p.sub{font-size:clamp(1.02rem,2.3vw,1.22rem);color:var(--texto2);max-width:52ch;margin:0 auto 2rem}
+.heroi .acoes{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.selo{display:inline-block;font-size:.82rem;color:var(--acento2);background:rgba(212,169,75,.12);
+  border:1px solid rgba(212,169,75,.3);padding:.3rem .8rem;border-radius:999px;margin-bottom:1.3rem}
+.aviso-teste{margin-top:1.1rem;font-size:.86rem;color:var(--texto2)}
+
+/* ---- dor ---- */
+.dor{padding:3rem 0;border-top:1px solid var(--borda)}
+.dor h2{font-size:clamp(1.5rem,3.6vw,2rem);color:var(--acento2);text-align:center;margin-bottom:.6rem;letter-spacing:-.01em}
+.dor .lead{text-align:center;color:var(--texto2);max-width:56ch;margin:0 auto 2.2rem}
+.dores{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.dores div{background:var(--painel);border:1px solid var(--borda);border-left:3px solid var(--vermelho);
+  border-radius:12px;padding:1.1rem}
+.dores b{display:block;margin-bottom:.3rem;color:var(--texto)}
+.dores span{color:var(--texto2);font-size:.92rem}
+
+/* ---- recursos ---- */
+.recursos{padding:3.5rem 0;border-top:1px solid var(--borda)}
+.recursos h2{font-size:clamp(1.5rem,3.6vw,2rem);color:var(--acento2);text-align:center;margin-bottom:2.2rem;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.1rem}
+.rec{background:var(--painel);border:1px solid var(--borda);border-radius:14px;padding:1.3rem;
+  transition:transform .16s,border-color .16s,box-shadow .16s}
+.rec:hover{transform:translateY(-3px);border-color:var(--acento);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.rec .ico{font-size:1.7rem;margin-bottom:.6rem;display:block}
+.rec h3{color:var(--acento2);font-size:1.05rem;margin-bottom:.4rem}
+.rec p{color:var(--texto2);font-size:.92rem}
+.destaque{border-color:rgba(212,169,75,.45);background:linear-gradient(180deg,rgba(212,169,75,.07),var(--painel))}
+
+/* ---- preços ---- */
+.precos{padding:3.5rem 0;border-top:1px solid var(--borda)}
+.precos h2{font-size:clamp(1.5rem,3.6vw,2rem);color:var(--acento2);text-align:center;margin-bottom:.5rem;letter-spacing:-.01em}
+.precos .lead{text-align:center;color:var(--texto2);margin-bottom:2.2rem}
+.planos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;align-items:start}
+.plano{background:var(--painel);border:1px solid var(--borda);border-radius:16px;padding:1.6rem;position:relative}
+.plano.popular{border-color:var(--acento);box-shadow:0 8px 30px rgba(212,169,75,.15)}
+.fita{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--acento);color:#241a05;
+  font-size:.74rem;font-weight:800;padding:.2rem .8rem;border-radius:999px;white-space:nowrap}
+.plano h3{color:var(--acento2);font-size:1.15rem;margin-bottom:.3rem}
+.plano .valor{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;margin:.5rem 0 .2rem}
+.plano .valor small{font-size:.95rem;font-weight:400;color:var(--texto2);letter-spacing:0}
+.plano ul{list-style:none;margin:1.1rem 0;display:flex;flex-direction:column;gap:.5rem}
+.plano li{font-size:.92rem;color:var(--texto2);padding-left:1.5rem;position:relative}
+.plano li::before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:700}
+.plano li.nao{opacity:.45}
+.plano li.nao::before{content:"—";color:var(--texto2)}
+.plano .bt{width:100%;text-align:center}
+.extra-dom{margin-top:1.6rem;text-align:center;color:var(--texto2);font-size:.9rem;
+  background:var(--painel);border:1px dashed var(--borda);border-radius:12px;padding:.9rem}
+
+/* ---- fechamento ---- */
+.fim{padding:4rem 0;text-align:center;border-top:1px solid var(--borda);
+  background:radial-gradient(ellipse at 50% 120%,rgba(212,169,75,.12),transparent 60%)}
+.fim h2{font-size:clamp(1.6rem,4vw,2.3rem);color:var(--acento2);margin-bottom:.8rem;letter-spacing:-.02em}
+.fim p{color:var(--texto2);max-width:48ch;margin:0 auto 1.8rem}
+
+footer{border-top:1px solid var(--borda);padding:2rem 0;color:var(--texto2);font-size:.86rem}
+footer .wrap{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:var(--acento2)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="marca"><span class="ico">📓</span> Cadernota</div>
+    <nav>
+      <a href="#recursos" class="som">O que faz</a>
+      <a href="#precos" class="som">Preços</a>
+      <a href="painel/" class="bt">Entrar</a>
+    </nav>
+  </div>
+</header>
+
+<section class="heroi">
+  <div class="wrap">
+    <span class="selo">Feito para quem vende joia e bijuteria</span>
+    <h1>Sua caderneta de fiado que faz as contas sozinha</h1>
+    <p class="sub">
+      Controle o que vendeu, quem está devendo e quanto sobrou de verdade no fim do mês.
+      Sem planilha, sem caderno molhado, sem descobrir tarde demais que o lucro não fechou.
+    </p>
+    <div class="acoes">
+      <a href="painel/" class="bt forte grande">Começar de graça</a>
+      <a href="#recursos" class="bt grande">Ver o que faz</a>
+    </div>
+    <p class="aviso-teste">14 dias grátis · sem cartão de crédito · seus dados são seus</p>
+  </div>
+</section>
+
+<section class="dor">
+  <div class="wrap">
+    <h2>Você reconhece alguma destas?</h2>
+    <p class="lead">São as três coisas que mais tiram dinheiro de quem vende joia — e nenhuma delas aparece no caderno.</p>
+    <div class="dores">
+      <div>
+        <b>“Quanto essa cliente está devendo mesmo?”</b>
+        <span>O fiado vira uma conta de cabeça. Uma parcela esquecida por mês é dinheiro que nunca volta.</span>
+      </div>
+      <div>
+        <b>“Vendi bem, mas cadê o dinheiro?”</b>
+        <span>Faturamento não é lucro. Sem contar custo da peça, embalagem e taxa da maquininha, a conta engana.</span>
+      </div>
+      <div>
+        <b>“Essa peça ainda tem no estoque?”</b>
+        <span>Prometer uma peça que já vendeu queima a confiança da cliente — e acontece toda semana.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="recursos" id="recursos">
+  <div class="wrap">
+    <h2>O que o sistema resolve</h2>
+    <div class="grid">
+      <div class="rec destaque">
+        <span class="ico">🤝</span>
+        <h3>Fiado de verdade</h3>
+        <p>Parcele a dívida toda de uma cliente, dê desconto, receba a mais e arredonde.
+        A cobrança sai pronta pra colar no WhatsApp, com a lista das peças.</p>
+      </div>
+      <div class="rec destaque">
+        <span class="ico">📊</span>
+        <h3>Seu lucro, sem enganação</h3>
+        <p>Custo da peça, embalagem, taxa da maquininha e despesas entram na conta.
+        Clique em qualquer linha e veja exatamente de onde veio o número.</p>
+      </div>
+      <div class="rec">
+        <span class="ico">📦</span>
+        <h3>Estoque que baixa sozinho</h3>
+        <p>Registrou a venda, o estoque acerta. Controle por tamanho para anel e aliança,
+        e aviso quando a peça está acabando.</p>
+      </div>
+      <div class="rec">
+        <span class="ico">🛍️</span>
+        <h3>Catálogo online</h3>
+        <p>Suas peças com foto e preço num site próprio. A cliente monta o pedido
+        e manda no WhatsApp. Vendeu a última? Some do site na hora.</p>
+      </div>
+      <div class="rec">
+        <span class="ico">💳</span>
+        <h3>Maquininha na conta certa</h3>
+        <p>Anote quanto vai cair e o sistema calcula a taxa sozinho, com a previsão de quando o dinheiro
+        cai de verdade na sua conta.</p>
+      </div>
+      <div class="rec">
+        <span class="ico">📱</span>
+        <h3>No celular, na feira</h3>
+        <p>Funciona sem internet e sincroniza depois. Registre a venda na hora,
+        veja tudo em casa no computador.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="precos" id="precos">
+  <div class="wrap">
+    <h2>Preços</h2>
+    <p class="lead">Menos que uma peça vendida por mês.</p>
+    <div class="planos">
+      <div class="plano">
+        <h3>Painel</h3>
+        <div class="valor">R$ 29<small>/mês</small></div>
+        <ul>
+          <li>Vendas, fiado e clientes</li>
+          <li>Estoque com aviso</li>
+          <li>Lucro e fluxo de caixa</li>
+          <li>Cobrança pronta pro WhatsApp</li>
+          <li>No celular e no computador</li>
+          <li class="nao">Catálogo online</li>
+        </ul>
+        <a href="painel/" class="bt">Testar 14 dias</a>
+      </div>
+      <div class="plano popular">
+        <span class="fita">MAIS ESCOLHIDO</span>
+        <h3>Painel + Catálogo</h3>
+        <div class="valor">R$ 49<small>/mês</small></div>
+        <ul>
+          <li>Tudo do plano Painel</li>
+          <li>Catálogo online das suas peças</li>
+          <li>Atualiza sozinho quando você cadastra</li>
+          <li>Pedido direto no seu WhatsApp</li>
+          <li>Filtro por material e coleção</li>
+          <li>Link pra colar no Instagram</li>
+        </ul>
+        <a href="painel/" class="bt forte">Testar 14 dias</a>
+      </div>
+    </div>
+    <div class="extra-dom">
+      <b style="color:var(--acento2)">Endereço próprio da loja · + R$ 10/mês</b><br>
+      Sua loja em <i>sualoja.com.br</i> em vez do endereço padrão. Opcional, contrate quando quiser.
+    </div>
+  </div>
+</section>
+
+<section class="fim">
+  <div class="wrap">
+    <h2>Comece hoje, sem pagar nada</h2>
+    <p>Você tem 14 dias para testar tudo. Se não servir, é só parar — e seus dados
+    continuam seus, com backup que você baixa quando quiser.</p>
+    <a href="painel/" class="bt forte grande">Criar minha conta</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Cadernota · sistema de gestão para joias e bijuterias</div>
+    <div>
+      <a href="https://wa.me/5511991337953?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20sistema.">Falar no WhatsApp</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
