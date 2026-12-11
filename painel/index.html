@@ -1622,7 +1622,8 @@ label.campo,div.caixa-campo,div.campo-div{font-size:.92rem;font-weight:600;color
 label.campo,div.caixa-campo,div.campo-div{flex-direction:row;flex-wrap:wrap;align-items:center;align-content:flex-start;column-gap:0}
 label.campo>*:not(.aj),div.caixa-campo>*:not(.aj),div.campo-div>*:not(.aj){flex:1 1 100%;min-width:0}
 label.campo>.aj,div.caixa-campo>.aj,div.campo-div>.aj{margin-left:.4rem}
-.combo-bt{min-height:2.8rem;font-size:1rem;padding:.55rem .8rem;border-radius:11px}
+.combo-bt{min-height:2.8rem;font-size:1rem;padding:.55rem .8rem;border-radius:11px;font-weight:400}
+.multi-bt{min-height:2.8rem;font-size:1rem!important;padding:.55rem .8rem!important;border-radius:11px!important;font-weight:400}
 /* menu ⋮: com a letra maior ele pode passar da altura de uma tela baixa — rola por dentro */
 .menu-acoes{max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}
 label.campo small,label.campo .mut,div.caixa-campo small,div.campo-div small,div.campo-div .mut{font-weight:400}
@@ -1698,6 +1699,43 @@ dialog.dlg-a>form{padding:0 1.4rem}
 .v-tot>b{display:block;font-family:"Literata",Georgia,serif;font-size:2rem;line-height:1.15;font-variant-numeric:tabular-nums}
 .v-tot p{margin:.1rem 0 0!important;font-size:.85rem!important;text-align:left!important}
 .v-tot p:empty{display:none}
+
+/* ficha do produto em blocos (v53): rodapé preso como o da venda; lucro por peça; − / + no estoque;
+   chave à direita com a explicação embaixo do nome (como no rascunho A) */
+.dlg-rodape{position:sticky;bottom:0;z-index:4;margin:1rem -1.4rem 0;padding:.9rem 1.4rem;background:var(--painel2);
+  border-top:1px solid var(--borda);justify-content:flex-end}
+.dlg-prod .p-da-venda{margin-bottom:.9rem}
+.p-lucro{border-radius:11px;padding:.6rem .85rem;font-weight:700;font-size:.95rem;color:var(--verde);
+  background:color-mix(in srgb,var(--verde) 13%,var(--painel));border:1px solid color-mix(in srgb,var(--verde) 30%,var(--borda))}
+.p-lucro small{font-weight:500;color:var(--texto2);margin-left:.3rem}
+.p-lucro.neg{color:var(--vermelho);background:color-mix(in srgb,var(--vermelho) 10%,var(--painel));border-color:color-mix(in srgb,var(--vermelho) 30%,var(--borda))}
+.p-est-linha{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap}
+.qtd-passo{display:inline-flex;align-items:stretch;border:1px solid var(--borda);border-radius:11px;overflow:hidden;background:var(--painel)}
+.qtd-passo input{width:5.2rem;border:0!important;border-radius:0!important;text-align:center;font-size:1.15rem;font-weight:700;-moz-appearance:textfield;box-shadow:none!important}
+.qtd-passo input::-webkit-inner-spin-button,.qtd-passo input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.qtd-passo .qp{width:2.9rem;border:0;background:var(--painel3);color:var(--texto);font-size:1.3rem;font-weight:700;cursor:pointer;line-height:1}
+.qtd-passo .qp:hover{background:var(--hover)}
+.qtd-passo:has(input:disabled) .qp{opacity:.4;cursor:default}
+.qtd-passo:focus-within{border-color:var(--acento)}
+.p-chaves{margin-top:.9rem}
+label.linha.lin-chave{flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:1rem;width:100%;
+  padding:.75rem 0;border-top:1px solid var(--borda);cursor:pointer}
+.lin-chave>span{flex:1;font-weight:600;color:var(--texto);font-size:.98rem}
+.lin-chave small{display:block;font-weight:400;font-size:.84rem;margin-top:.1rem;line-height:1.35}
+#pGradeBox{margin:.2rem 0 .8rem}
+.p-minimo{max-width:16rem;margin:0 0 .8rem}
+.bloco .p-partes{border:0;padding:0;background:none;border-radius:0}
+.bloco .p-partes .linha{font-size:.95rem}
+#pPartesCorpo{padding-bottom:.6rem}
+.p-midia-dica{font-size:.84rem;margin-top:.35rem;font-weight:400}
+@media(max-width:600px){
+  .dlg-rodape{margin:1rem -.8rem 0;padding:.75rem .8rem}
+  .dlg-rodape .bt{flex:1}
+  .dlg-rodape .bt.primario{flex:2}
+  /* como no rascunho: dois campos por linha também no celular (Material | Tipo, Vendo por | Paguei) */
+  .dlg-prod .fgrid{grid-template-columns:1fr 1fr}
+  .dlg-prod .sel-add .bt.mini{padding:.3rem .45rem}
+}
 
 /* aviso de virada do mês */
 .dlg-virada{max-width:520px;padding:0}
@@ -2043,89 +2081,116 @@ try{
 </dialog>
 
 <!-- ====== PRODUTO ====== -->
-<dialog id="dlgProduto">
+<dialog id="dlgProduto" class="dlg-a dlg-prod">
 <form id="formProduto">
-  <h3 id="dlgProdutoTitulo">Novo produto</h3>
+  <!-- v53 (visual A, rascunho aprovado em 11/12/2026): a ficha em blocos — A peça · Preço · Estoque · Na loja.
+       Os ids são os de sempre (a venda, a venda rápida e os testes preenchem por eles). -->
+  <div class="dlg-cab">
+    <h3 id="dlgProdutoTitulo">Novo produto</h3>
+    <button type="button" class="dlg-x" onclick="dlgProduto.close()" aria-label="Fechar">✕</button>
+  </div>
   <!-- 09/12/2026: a mesma ficha serve para a peça nova da venda ("✎ detalhar") -->
   <p class="p-da-venda" id="pDaVendaNota" hidden>🛍️ Esta peça está na venda que você está fazendo. Ela só entra no estoque quando você <b>salvar a venda</b> — igual à cliente nova.</p>
   <input type="hidden" id="pId">
-  <div class="fgrid">
-    <label class="campo span2">Nome do produto <input id="pNome" required></label>
-    <label class="campo">Categoria <span class="sel-add"><select id="pCat"></select><button type="button" class="bt mini" title="nova categoria" onclick="novoCadInline('categorias','pCat')">+</button></span></label>
-    <label class="campo">Tipo <span class="sel-add"><select id="pTipo"></select><button type="button" class="bt mini" title="novo tipo" onclick="novoCadInline('tipos','pTipo')">+</button></span></label>
-    <label class="campo">Fornecedor <span class="sel-add"><select id="pForn"></select><button type="button" class="bt mini" title="novo fornecedor" onclick="novoCadInline('fornecedores','pForn')">+</button></span></label>
-    <label class="campo">Status <select id="pStatus"><option value="ativo">À venda</option><option value="esgotado">Esgotado</option><option value="oculto">Oculto na loja</option></select></label>
-    <div class="campo span2" id="pCorBox">
-      <span>Cor <span class="mut" style="font-size:.76rem">— escolha na lista ou crie a sua</span></span>
-      <div id="pCor"></div>
-    </div>
-    <label class="campo">Preço de venda (R$) <input type="number" id="pPreco" min="0" step="0.01"></label>
-    <label class="campo">Custo unitário (R$) <input type="number" id="pCusto" min="0" step="0.01" placeholder="quanto você pagou" oninput="renderInsumosProduto()"></label>
-    <!-- Embalagem/insumo POR PEÇA fica escondido: confundia quem estava só
-         cadastrando uma joia, e o padrão de Configurações já cobre 99% dos
-         casos. Só aparece em peça que já tem embalagem própria cadastrada,
-         pra ela nunca ficar sem lugar de editar. -->
-    <div class="campo span2" id="pInsWrap" hidden>
-      <label class="linha"><input type="checkbox" id="pInsProprios" onchange="pInsumosMudou()"> Esta peça tem <b>embalagem/insumo próprio</b>
-        <span class="mut" style="font-size:.76rem">— desmarcado, usa o padrão de Configurações</span></label>
-      <div id="pInsBox" hidden style="margin-top:.4rem">
-        <span class="mut" style="font-size:.8rem">Embalagem e insumos desta peça — caixinha, saquinho, cartão... somam ao custo de cada unidade vendida</span>
-        <div id="pInsRows" style="margin-top:.3rem"></div>
-        <div class="barra" style="margin-top:.3rem">
-          <button type="button" class="bt mini" onclick="addInsumoRow()">+ insumo</button>
-          <button type="button" class="bt mini" onclick="copiarInsumosPadrao()" title="traz os insumos por peça cadastrados em Configurações">⧉ copiar do padrão</button>
-        </div>
+
+  <section class="bloco">
+    <div class="bloco-cab"><span class="bic azul"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 1-4.5 4 1 6L12 17l-5.5 3 1-6L3 10l6-1z"/></svg></span><h4>A peça</h4></div>
+    <div class="fgrid">
+      <label class="campo span2">Nome <input id="pNome" required></label>
+      <label class="campo">Material <span class="sel-add"><select id="pCat"></select><button type="button" class="bt mini" title="novo material" onclick="novoCadInline('categorias','pCat')">+</button></span></label>
+      <label class="campo">Tipo <span class="sel-add"><select id="pTipo"></select><button type="button" class="bt mini" title="novo tipo" onclick="novoCadInline('tipos','pTipo')">+</button></span></label>
+      <label class="campo">Fornecedor <span class="sel-add"><select id="pForn"></select><button type="button" class="bt mini" title="novo fornecedor" onclick="novoCadInline('fornecedores','pForn')">+</button></span></label>
+      <div class="campo-div" id="pCorBox">Cor <button type="button" class="aj" data-ajuda="Escolha na lista ou crie a sua em “🎨 cor personalizada…”. Peça que existe em várias cores: ligue “Tem cores diferentes” no bloco Estoque." aria-label="Ajuda">?</button>
+        <div id="pCor"></div>
       </div>
     </div>
-    <div class="campo span2" id="pCustoResumo"></div>
-    <div class="eixos span2" id="pGradeToggleBox">Controlar estoque separado por:
-      <label class="linha"><input type="checkbox" id="pTemGrade" onchange="pGradeMudou()"> tamanho</label>
-      <label class="linha"><input type="checkbox" id="pTemGradeCor" onchange="pGradeMudou()"> cor</label>
-      <span class="mut" style="font-size:.74rem">— tamanho p/ anel e aliança; cor p/ a mesma peça em cores diferentes</span>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-cab"><span class="bic verde"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><h4>Preço</h4></div>
+    <div class="fgrid">
+      <label class="campo">Vendo por (R$) <input type="number" id="pPreco" min="0" step="0.01" oninput="pLucroPintar()"></label>
+      <label class="campo">Paguei (R$) <input type="number" id="pCusto" min="0" step="0.01" placeholder="quanto você pagou" oninput="renderInsumosProduto()"></label>
+      <div class="span2 p-lucro" id="pLucro" hidden></div>
+      <!-- Embalagem/insumo POR PEÇA fica escondido: confundia quem estava só
+           cadastrando uma joia, e o padrão de Configurações já cobre 99% dos
+           casos. Só aparece em peça que já tem embalagem própria cadastrada,
+           pra ela nunca ficar sem lugar de editar. -->
+      <div class="span2" id="pInsWrap" hidden>
+        <label class="linha"><input type="checkbox" id="pInsProprios" onchange="pInsumosMudou()"> Esta peça tem <b>embalagem/insumo próprio</b>
+          <span class="mut" style="font-size:.8rem">— desligado, usa o padrão de Configurações</span></label>
+        <div id="pInsBox" hidden style="margin-top:.4rem">
+          <span class="mut" style="font-size:.85rem">Embalagem e insumos desta peça — caixinha, saquinho, cartão... somam ao custo de cada unidade vendida</span>
+          <div id="pInsRows" style="margin-top:.3rem"></div>
+          <div class="barra" style="margin-top:.3rem">
+            <button type="button" class="bt mini" onclick="addInsumoRow()">+ insumo</button>
+            <button type="button" class="bt mini" onclick="copiarInsumosPadrao()" title="traz os insumos por peça cadastrados em Configurações">⧉ copiar do padrão</button>
+          </div>
+        </div>
+      </div>
+      <div class="span2" id="pCustoResumo"></div>
     </div>
-    <!-- V13: no lugar do "vazio = não controlar", a caixinha diz isso com todas as letras -->
-    <div class="campo campo-div" id="pEstoqueBox">Estoque atual <span class="caixa-limite"><input type="number" id="pEstoque" step="any" placeholder="quantas você tem" oninput="pEstoqueDica()">
-      <label class="linha"><input type="checkbox" id="pSemContagem" onchange="pSemContagemMudou()"> não controlo</label></span>
-      <small class="mut p-est-dica" id="pEstDica" hidden></small></div>
-    <label class="linha span2"><input type="checkbox" id="pAvisarEstoque" onchange="pAvisarMudou()"> Avisar quando o estoque estiver baixo
-      <span class="mut" style="font-size:.76rem">— marque só nas peças que você repõe</span></label>
-    <!-- "Estoque mínimo" só faz sentido com o aviso ligado; solto, era
-         preenchido como se fosse a quantidade em estoque -->
-    <label class="campo" id="pMinimoBox" hidden>Avisar quando sobrar <input type="number" id="pMinimo" step="any" value="0">
-      <small class="mut" style="font-size:.74rem">peça(s) ou menos</small></label>
-    <div class="campo span2" id="pColecoesBox">
-      <span>Coleções <span class="mut" style="font-size:.76rem">— clique para abrir a lista; pode marcar várias e criar uma nova ali mesmo</span></span>
-      <div id="pColecoes" class="chk-tags"></div>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-cab"><span class="bic ouro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg></span><h4>Estoque</h4></div>
+    <!-- V13: no lugar do "vazio = não controlar", a chave diz isso com todas as letras -->
+    <div class="campo-div" id="pEstoqueBox">Quantas você tem
+      <div class="p-est-linha">
+        <span class="qtd-passo"><button type="button" class="qp" onclick="pEstPasso(-1)" aria-label="Uma a menos">−</button><input type="number" id="pEstoque" step="any" placeholder="—" oninput="pEstoqueDica()" aria-label="Quantas você tem"><button type="button" class="qp" onclick="pEstPasso(1)" aria-label="Uma a mais">+</button></span>
+        <label class="linha"><input type="checkbox" id="pSemContagem" onchange="pSemContagemMudou()"> não controlo</label>
+      </div>
+      <small class="mut p-est-dica" id="pEstDica" hidden></small>
     </div>
-    <div class="campo span2" id="pGradeBox" hidden>
+    <div id="pGradeToggleBox" class="p-chaves">
+      <label class="linha lin-chave"><input type="checkbox" id="pTemGrade" onchange="pGradeMudou()"><span>Tem tamanhos<small class="mut">anel e aliança — o estoque é contado tamanho por tamanho</small></span></label>
+      <label class="linha lin-chave"><input type="checkbox" id="pTemGradeCor" onchange="pGradeMudou()"><span>Tem cores diferentes<small class="mut">a mesma peça em várias cores — o estoque é contado cor por cor</small></span></label>
+    </div>
+    <div class="campo-div" id="pGradeBox" hidden>
       <span id="pGradeTitulo">Grade de tamanhos (informe quantas peças de cada tamanho)</span>
       <div id="pGradeRows" style="margin-top:.3rem"></div>
-      <button type="button" class="bt mini" id="pGradeAdd" onclick="addGradeRow()">+ tamanho</button>
-      <button type="button" class="bt mini" id="pGradeTodas" hidden onclick="montarTodasCombinacoes('p')" title="cruza os tamanhos e as cores já listados">⧉ montar todas as combinações</button>
-      <span class="grade-mini" id="pGradeTotal"></span>
+      <div class="barra">
+        <button type="button" class="bt mini" id="pGradeAdd" onclick="addGradeRow()">+ tamanho</button>
+        <button type="button" class="bt mini" id="pGradeTodas" hidden onclick="montarTodasCombinacoes('p')" title="cruza os tamanhos e as cores já listados">⧉ montar todas as combinações</button>
+        <span class="grade-mini" id="pGradeTotal"></span>
+      </div>
     </div>
+    <label class="linha lin-chave"><input type="checkbox" id="pAvisarEstoque" onchange="pAvisarMudou()"><span>Avisar quando estiver acabando<small class="mut">ligue só nas peças que você repõe</small></span></label>
+    <!-- "Estoque mínimo" só faz sentido com o aviso ligado; solto, era
+         preenchido como se fosse a quantidade em estoque -->
+    <label class="campo p-minimo" id="pMinimoBox" hidden>Avisar quando sobrar <input type="number" id="pMinimo" step="any" value="0">
+      <small class="mut">peça(s) ou menos</small></label>
     <!-- 04/12 item 2: trio que sai um par só, conjunto que sai só o colar -->
-    <div class="campo span2 p-partes" id="pPartesBox">
-      <label class="linha"><input type="checkbox" id="pSeparado" onchange="pSeparadoMudou()"> ✂️ <b>Também vendo separado</b>
-        <span class="mut" style="font-size:.76rem">— trio que sai só um par, conjunto que sai só o colar</span></label>
+    <div class="p-partes" id="pPartesBox">
+      <label class="linha lin-chave"><input type="checkbox" id="pSeparado" onchange="pSeparadoMudou()"><span>✂️ Também vendo separado<small class="mut">trio que sai só um par, conjunto que sai só o colar</small></span></label>
       <div id="pPartesCorpo" hidden>
-        <p class="mut" style="font-size:.78rem;margin:.35rem 0 .1rem">Cada peça inteira vem com:</p>
+        <p class="mut" style="font-size:.85rem;margin:.35rem 0 .1rem">Cada peça inteira vem com:</p>
         <div id="pPartesRows"></div>
         <button type="button" class="bt mini" onclick="addParteRow()">＋ outra parte</button>
         <div id="pSoltasBox"></div>
         <p class="mut p-partes-dica" id="pPartesDica"></p>
       </div>
     </div>
-    <label class="campo span2">Descrição (aparece na loja) <textarea id="pDesc"></textarea></label>
-    <div class="campo span2">
-      <span>Fotos (até 3) e vídeo — aparecem na loja</span>
-      <div id="pMidia" class="midia-grade"></div>
-      <input type="file" id="pFotoInput" accept="image/*" hidden onchange="addFotoProduto(this)">
-      <input type="file" id="pVideoInput" accept="video/*" hidden onchange="addVideoProduto(this)">
-      <p class="mut" style="font-size:.74rem;margin-top:.3rem">💡 Arraste as fotos para mudar a ordem — a primeira é a capa que aparece na loja. Vídeo até 15 MB (10 a 20 segundos bastam).</p>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-cab"><span class="bic roxo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1 11H5z"/><path d="M4 9l2-5h12l2 5"/></svg></span><h4>Na loja</h4></div>
+    <div class="fgrid">
+      <label class="campo">Situação <select id="pStatus"><option value="ativo">À venda</option><option value="esgotado">Esgotado</option><option value="oculto">Oculto na loja</option></select></label>
+      <div class="campo-div" id="pColecoesBox">Coleções <button type="button" class="aj" data-ajuda="Toque para abrir a lista: dá para marcar várias e criar uma coleção nova ali mesmo." aria-label="Ajuda">?</button>
+        <div id="pColecoes" class="chk-tags"></div>
+      </div>
+      <label class="campo span2">Descrição (aparece na loja) <textarea id="pDesc"></textarea></label>
+      <div class="campo-div span2">Fotos (até 3) e vídeo — aparecem na loja
+        <div id="pMidia" class="midia-grade"></div>
+        <input type="file" id="pFotoInput" accept="image/*" hidden onchange="addFotoProduto(this)">
+        <input type="file" id="pVideoInput" accept="video/*" hidden onchange="addVideoProduto(this)">
+        <p class="mut p-midia-dica">💡 Arraste as fotos para mudar a ordem — a primeira é a capa. Vídeo até 15 MB (10 a 20 segundos bastam).</p>
+      </div>
     </div>
-  </div>
-  <div class="rodape">
+  </section>
+
+  <div class="rodape dlg-rodape">
     <button type="button" class="bt" onclick="dlgProduto.close()">Cancelar</button>
     <button type="submit" class="bt primario" id="pBtSalvar">Salvar</button>
   </div>
@@ -5991,6 +6056,7 @@ function renderInsumosProduto(soResumo){
       <button type="button" class="bt mini perigo" onclick="removerInsumoRow(${i})">✕</button></div>`).join('')
       ||'<p class="mut" style="font-size:.8rem">Nenhum insumo nesta peça — o custo de embalagem dela será zero.</p>';
   }
+  try{pLucroPintar();}catch(e){}
   const res=$('pCustoResumo');if(!res)return;
   const compra=$('pCusto').value===''?0:r2($('pCusto').value);
   const proprio=$('pInsProprios').checked;
@@ -6021,6 +6087,25 @@ function pSemContagemMudou(){
   const s=$('pSemContagem'),e=$('pEstoque');if(!s||!e)return;
   e.disabled=s.checked;if(s.checked)e.value='';
   pEstoqueDica();
+}
+/* v53 (ficha em blocos, rascunho A): botões − e + do "Quantas você tem" */
+function pEstPasso(d){
+  const e=$('pEstoque');if(!e||e.disabled)return;
+  const v=parseFloat(String(e.value).replace(',','.'));
+  e.value=Math.max(0,(isNaN(v)?0:v)+d);
+  pEstoqueDica();
+}
+/* v53: "↗ Lucro de R$ 10,00 por peça · 67%" embaixo do preço. Custo = o que pagou + a embalagem
+   (a mesma conta do "Custo real por peça"); sem preço ou sem custo, não mostra nada */
+function pLucroPintar(){
+  const el=$('pLucro');if(!el)return;
+  const pv=$('pPreco').value,pc=$('pCusto').value;
+  if(pv===''||pc===''||!(+pv>0)){el.hidden=true;el.innerHTML='';el.classList.remove('neg');return;}
+  let ins=0;try{ins=$('pInsProprios').checked?somaInsRows():insumosPadraoPorPeca();}catch(e){}
+  const custo=r2(+pc+ins),lucro=r2(+pv-custo);
+  el.hidden=false;el.classList.toggle('neg',lucro<0);
+  el.innerHTML=lucro<0?`↘ Prejuízo de ${fmt(-lucro)} por peça`
+    :`↗ Lucro de ${fmt(lucro)} por peça · ${Math.round(lucro/(+pv)*100)}%`+(ins>0?`<small>já tirando ${fmt(ins)} de embalagem</small>`:'');
 }
 /* ---- a ficha do produto também é a da peça nova da venda (09/12/2026) ----
    "A maior parte do cadastro é na hora da venda" (Luan): o "✎ detalhar" da
@@ -6075,6 +6160,7 @@ function abrirQuickProd(idx){
   if(np)preencherFichaProduto(np);
   else{limparFichaProduto();$('pNome').value=it.nome||'';}
   if(!(np&&+np.preco>0))$('pPreco').value=+it.preco>0?it.preco:'';
+  pLucroPintar();
   $('pId').value='';
   modoFichaProduto(idx);
   $('dlgProdutoTitulo').textContent='Peça nova nesta venda';
@@ -15031,7 +15117,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-11 01:27';
+const VERSAO_APP='2026-12-11 01:58';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
