@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Logo do Cadernota (12/2026), redesenhada em vetor a partir da imagem do Luan:
+       o "C" grosso, três linhas onduladas e a espiral de três argolas.
+       Os ícones do app saem daqui (ferramentas/gerar-icones.ps1): o grupo "glifo"
+       é reaproveitado em cada formato (sem <g> dentro dele). -->
+  <defs>
+    <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7D693"/>
+      <stop offset="0.55" stop-color="#DDB16C"/>
+      <stop offset="1" stop-color="#B98B4C"/>
+    </linearGradient>
+  </defs>
+  <rect id="fundo" x="0" y="0" width="512" height="512" rx="112" fill="url(#ouro)"/>
+  <g id="glifo" fill="#15130F" transform="matrix(.94465 0 0 .94465 -466.66 -205.93)">
+    <path d="M740 312 H869 A32.5 32.5 0 0 1 869 377 H752 C692 377 644 427 644 489 C644 551 692 601 752 601 H869 A32 32 0 0 1 869 665 H740 C645 665 568 586 568 489 C568 391 645 312 740 312 Z"/>
+    <path d="M718 456 C735 446 750 440 770 443 C792 447 806 451 835 440 M719 508 C736 498 751 492 771 495 C793 499 807 503 835 493 M721 560 C737 550 752 545 772 548 C794 552 807 556 835 545" fill="none" stroke="#15130F" stroke-width="18" stroke-linecap="round"/>
+    <path d="M946 420 C958 416 955 396 928 396 H920 C902 396 892 403 892 413 C892 422 901 426 912 423 V437 M946 482 C958 478 955 458 928 458 H920 C902 458 892 465 892 475 C892 484 901 488 912 485 V503 M946 552 C958 548 955 528 928 528 H920 C902 528 892 535 892 545 C892 554 901 558 912 555 V606" fill="none" stroke="#15130F" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M903 367 L916 377 L903 381 Z M902.5 560 H921.5 V601 C921.5 609 917 616 910 620 L902.5 606 Z"/>
+  </g>
+</svg>
