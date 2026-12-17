@@ -9486,7 +9486,7 @@ function renderVendasTab(){
     <td class="titulo" data-rot="Cliente">${esc(v.clienteNome)||'<span class="mut">sem cliente</span>'}${v.localId?`<div class="mut" style="font-size:.72rem">📍${esc(localNome(v.localId))}</div>`:''}</td>
     <td data-rot="Data">${fmtData(v.data)}</td>
     <td data-rot="Itens">${esc(resumoItens(v))}${v.desconto>0?` <span class="mut" style="font-size:.72rem">(desc. ${fmt(v.desconto)})</span>`:''}${v.ajuste?` <span class="mut" style="font-size:.72rem">(${v.ajuste>0?'+':'−'}${fmt(Math.abs(v.ajuste))} ajuste)</span>`:''}${v.obs?`<div class="mut" style="font-size:.74rem">${esc(v.obs)}</div>`:''}</td>
-    <td class="num" data-rot="Valor"><b>${fmt(v.total)}</b>${(v.parteDe||v.divididaCom)?`<div class="mut v-div-bd">${esc(textoDivisao(v))}</div>`:''}</td>
+    <td class="num" data-rot="Valor"><b>${fmt(v.total)}</b>${(v.parteDe||v.divididaCom)?`<div class="mut v-div-bd">${esc(textoDivisao(v))}</div>`:''}${textoCreditoVenda(v)?`<div class="mut v-div-bd">${esc(textoCreditoVenda(v))}</div>`:''}</td>
     <td data-rot="Situação">${statusVendaBadge(v)}</td>
     <td class="acoes"><button class="bt mini" title="recibo da venda" aria-label="Recibo da venda" onclick="abrirReciboVenda('${v.id}')">🧾</button><button class="bt mini" onclick="editarVenda('${v.id}')">✎</button><button class="bt mini perigo" onclick="excluirVenda('${v.id}')">✕</button></td>
   </tr>`).join('');
@@ -10425,6 +10425,15 @@ function caberCreditoNaVenda(v){
 }
 /* "Ela trocou por outra peça" (pergunta da devolução): a venda antiga já salvou o crédito —
    abre a venda nova da mesma cliente, com o crédito já descontando */
+/* 17/12 (pedido do Luan: "por que no histórico das vendas fica R$ 190, diferente dos outros?"): a lista de Vendas mostra o
+   VALOR da venda; o Financeiro, o dinheiro que entrou. Venda à vista paga em parte com crédito (troca/devolução) ou com o
+   sinal da encomenda ganha a linha "R$ 155 pagos + R$ 35 de crédito" embaixo do valor. */
+function textoCreditoVenda(v){
+  const f=formaDe(v.formaId)||{};if(f.ehFiado)return '';
+  const cr=Math.min(+v.creditoUsado||0,+v.total||0);if(!(cr>0.005))return '';
+  const sinal=typeof encomendas==='function'&&encomendas().some(e=>e.vendaId===v.id);
+  return fmt(r2((+v.total||0)-cr))+' pagos + '+fmt(cr)+(sinal?' do sinal':v.trocaDe?' do crédito da troca':' de crédito');
+}
 function abrirVendaDaTroca(t){
   abrirNovaVenda();
   window.VENDA_DA_TROCA=t.vendaId;window.VENDA_DA_TROCA_DEV=t.devId||null;
@@ -15955,7 +15964,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-17 02:30';
+const VERSAO_APP='2026-12-17 03:22';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -19112,6 +19121,9 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":57.3,"data":"2026-12-17","itens":[
+"Lista de Vendas: venda paga em parte com crédito (troca ou devolução) ou com o sinal de uma encomenda mostra, embaixo do valor, quanto foi pago e quanto veio do crédito — por exemplo \"R$ 155,00 pagos + R$ 35,00 do crédito da troca\". O valor da venda continua o das peças; o Financeiro mostra só o que entrou de dinheiro."
+]},
 {"n":57.2,"data":"2026-12-17","itens":[
 "Desconto na própria peça: o botão \"%\" ao lado do preço dá desconto só naquela peça, em R$ ou em %. A linha mostra \"de R$ 95,00 por R$ 90,00\", o rodapé soma o \"Desconto nas peças\" e o recibo mostra o preço cheio e o desconto. Se ela devolver ou trocar essa peça, volta o que ela pagou por ela. No celular, é só tocar no preço da peça.",
 "Venda paga com crédito ou sinal: o número grande do rodapé é o que ela paga agora (ou pagou, na venda reaberta) — o total da venda e o crédito ficam na linha de baixo.",
