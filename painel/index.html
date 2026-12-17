@@ -517,6 +517,9 @@ tr.zerado:hover td{opacity:1}
 .dup-grupo table{font-size:.84rem}
 .dup-grupo td,.dup-grupo th{padding:.45rem .55rem}
 /* clientes que parecem repetidos (V12): um cartão por par, os dois lado a lado */
+.ls-lin{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;background:var(--painel2);border:1px solid var(--borda);border-radius:10px;margin-bottom:.6rem;padding:.6rem .7rem}
+.ls-lin .ls-nome{flex:1 1 220px;min-width:0}.ls-lin .ls-nome .mut{font-size:.85rem}
+.ls-lin>select,.ls-lin>.combo{flex:1 1 200px;max-width:320px}
 .par-cli{background:var(--painel2);border:1px solid var(--borda);border-radius:10px;margin-bottom:.7rem;padding:.6rem .7rem}
 .par-por{font-size:.72rem;margin-bottom:.35rem}
 .par-lados{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
@@ -988,6 +991,8 @@ main.larga{max-width:1480px}
 .pd-passos li.ok:not(:last-child)::after{background:var(--verde)}
 .pd-alerta{margin:0 1rem .75rem;padding:.6rem .75rem;border-radius:10px;font-size:.82rem;line-height:1.45;background:color-mix(in srgb,var(--vermelho) 10%,var(--painel));border:1px solid color-mix(in srgb,var(--vermelho) 30%,var(--borda))}
 .pd-nota{margin:0 1rem .75rem;font-size:.8rem;color:var(--texto2)}
+.pd-troca{margin:0 1rem .75rem;padding:.55rem .75rem;border-radius:10px;font-size:.84rem;line-height:1.45;background:color-mix(in srgb,var(--acento) 10%,var(--painel));border:1px solid color-mix(in srgb,var(--acento) 30%,var(--borda))}
+.pd-troca p{margin:0}.pd-troca p+p{margin-top:.25rem}.pd-troca a{font-weight:600}
 .pd-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;padding:.6rem 1rem;border-top:1px solid var(--borda);background:var(--painel2)}
 .pd-acoes .esp{flex:1}
 .pd-acoes a.bt{text-decoration:none}
@@ -1028,7 +1033,7 @@ main.larga{max-width:1480px}
   .pd-linha>summary{grid-template-columns:2.6em minmax(0,1fr) auto 1em;padding:.6rem .85rem}
   .pd-linha>summary .bd{display:none}
   .pd-linha>summary .n small .pd-st-cel{display:inline}
-  .pd-alerta,.pd-nota{margin-left:.85rem;margin-right:.85rem}
+  .pd-alerta,.pd-nota,.pd-troca{margin-left:.85rem;margin-right:.85rem}
 }
 .pd-comp{font-size:.78rem;margin-top:.35rem}
 /* V16 (item 3): frete pelo correio no Site da loja */
@@ -2244,7 +2249,7 @@ try{
   <!-- V18: pago na hora (Pix na tela / aproximação) e ainda não salvo -->
   <p id="vCobrancaInfo" class="v-cob-info" hidden></p>
   <div class="rodape venda-rodape">
-    <div class="v-tot"><small>Total da venda</small><b class="pos" id="vTotal">R$ 0,00</b>
+    <div class="v-tot"><small id="vTotRot">Total da venda</small><b class="pos" id="vTotal">R$ 0,00</b>
       <p id="vAjusteInfo" class="mut"></p><p id="vLucro"></p></div>
     <button type="button" class="bt" onclick="dlgVenda.close()">Cancelar</button>
     <button type="button" class="bt cobrar-hora" id="vBtCobrar" hidden onclick="cobrarNaHora()"></button>
@@ -2631,7 +2636,7 @@ try{
     <button type="button" class="vr-completo" onclick="vrFormularioCompleto()">abrir o formulário completo (cupom, acréscimo, parcelas à mão…)</button>
   </div>
   <div class="vr-rodape">
-    <div class="vr-tot"><div><small>Total</small><b id="vrTotal">R$ 0,00</b><small id="vrTotDica"></small></div>
+    <div class="vr-tot"><div><small id="vrTotRot">Total</small><b id="vrTotal">R$ 0,00</b><small id="vrTotDica"></small></div>
       <button type="button" class="vr-salvar off" id="vrBtSalvar" onclick="vrSalvar()">Salvar venda</button></div>
     <button type="button" class="vr-mais" id="vrMaisBt" onclick="vrMaisDetalhes()">＋ desconto · observação · data · onde vendeu</button>
   </div>
@@ -6758,6 +6763,7 @@ function renderClientes(){
   }
   // repetidos têm tela própria (V12), como em Produtos
   if(u.dups){$('tab-clientes').innerHTML=cabClientes()+painelClientesRepetidos();return;}
+  if(u.locSite){$('tab-clientes').innerHTML=cabClientes()+painelLocalSite();if(typeof ativarBuscaSelects==='function')ativarBuscaSelects($('tab-clientes'));return;}
   $('tab-clientes').innerHTML=cabClientes()+`<div id="clientesTabela"></div>`;
   renderClientesTab();
 }
@@ -6786,11 +6792,44 @@ function renderClientesTab(){
     <div class="rolagem"><table class="lista-cli"><thead><tr><th>Cliente</th><th>Telefone</th><th class="num">Compras</th><th class="num">Total</th><th class="num">Fiado</th><th>Última</th><th></th></tr></thead>
     ${linhas||'<tr><td colspan="7" class="centro">Nenhum cliente encontrado.</td></tr>'}</table></div></div>`;
 }
+/* ---- 17/12/2026: cliente com "Site da loja" no CADASTRO ----
+   Até a v57 a cliente que nascia de um pedido do site ganhava o local "Site da loja" no cadastro — e o
+   local do cadastro é onde ela MORA: é o que o Fiado agrupa, o que a cobrança mostra na linha da 🏠 e o
+   que a venda nova preenche sozinha (caso real: a cliente comprou no site e depois no condomínio, e a
+   venda presencial veio com "Site da loja"). Agora ela nasce sem local; as antigas aparecem aqui para a
+   loja escolher. Nada muda nas VENDAS: a do site continua "Site da loja" (Resumo, filtro, Pedidos). */
+function clientesComLocalSite(){return dados.clientes.filter(c=>c.localId===LOCAL_SITE&&!c.localSiteOk);}
+function podeArrumarClientes(){try{return podeEscrever('clientes');}catch(e){return true;}}
+function painelLocalSite(){
+  const cs=clientesComLocalSite();
+  const fechar=`<div class="rodape"><button class="bt" onclick="ui.c.locSite=false;renderClientes()">Fechar</button></div>`;
+  if(!cs.length)return `<div class="painel"><h3 style="margin-top:0">📍 Onde cada cliente mora</h3>
+    <p class="mut">Pronto — nenhuma cliente com "Site da loja" no cadastro.</p>${fechar}</div>`;
+  const pode=podeArrumarClientes();
+  return `<div class="painel" style="border-color:var(--laranja)">
+    <h3 style="margin-top:0;display:flex;align-items:center;gap:.4rem">📍 Clientes com "Site da loja" no cadastro <span class="bd fiadoP">${cs.length}</span>
+      ${ajuda('Elas nasceram de um pedido do site, e o painel anotou "Site da loja" como o lugar delas. O local do cadastro é onde a cliente <b>mora</b>: é o que o Fiado usa e o que a venda nova preenche sozinha. Escolha o lugar de cada uma (ou deixe em branco). As compras feitas pelo site <b>continuam</b> marcadas como "Site da loja" nas vendas e nos relatórios.')}</h3>
+    ${cs.map(c=>{const g=aggCliente(c.id);return `<div class="ls-lin" id="ls_${c.id}">
+      <div class="ls-nome"><b>${esc(c.nome)}</b><div class="mut">${c.tel?'📱 '+esc(c.tel)+' · ':''}${g.n===1?'1 compra':g.n+' compras'} · ${fmt(g.total)}</div></div>
+      ${pode?`<select id="lsSel_${c.id}" data-rotulo="Onde ${esc(c.nome)} mora" aria-label="Onde ${esc(c.nome)} mora"><option value="">— sem local</option>${opcoesLocais('')}</select>
+      <button class="bt mini primario" onclick="salvarLocalSite('${c.id}')">Salvar</button>`:''}</div>`;}).join('')}
+    ${pode?'':'<p class="mut">Seu acesso só deixa ver os clientes — peça a quem cuida da loja para arrumar.</p>'}${fechar}</div>`;
+}
+function salvarLocalSite(id){
+  const c=clientePorId(id),s=$('lsSel_'+id);if(!c||!s)return;
+  c.localId=s.value||null;
+  if(c.localId===LOCAL_SITE)c.localSiteOk=true;   // escolheu deixar "Site da loja": não pergunta mais
+  salvar();
+  toast(c.localId?'📍 '+c.nome+': '+localNome(c.localId):'📍 '+c.nome+': sem local');
+  if(!clientesComLocalSite().length)ui.c.locSite=false;
+  renderClientes();
+}
 function cabClientes(){
-  const nd=clientesRepetidos().length;
+  const nd=clientesRepetidos().length,ns=podeArrumarClientes()?clientesComLocalSite().length:0;
   return `<div class="barra"><h2 style="margin:0">Clientes</h2><span class="esp"></span>
-    ${nd?`<button class="bt" style="color:var(--laranja)" onclick="ui.c.dups=true;renderClientes()" title="cadastros que parecem ser a mesma pessoa">🔀 ${nd} repetido(s)</button>`:''}
-    ${ui.c.dups?'':`<input placeholder="🔎 buscar..." value="${esc(ui.c.busca)}" oninput="ui.c.busca=this.value;renderClientesTab()" style="min-width:160px">`}
+    ${nd?`<button class="bt" style="color:var(--laranja)" onclick="ui.c.dups=true;ui.c.locSite=false;renderClientes()" title="cadastros que parecem ser a mesma pessoa">🔀 ${nd} repetido(s)</button>`:''}
+    ${ns&&!ui.c.locSite?`<button class="bt" style="color:var(--laranja)" onclick="ui.c.locSite=true;ui.c.dups=false;renderClientes()" title="clientes que nasceram de um pedido do site: escolha onde cada uma mora">📍 ${ns} sem o local de verdade</button>`:''}
+    ${ui.c.dups||ui.c.locSite?'':`<input placeholder="🔎 buscar..." value="${esc(ui.c.busca)}" oninput="ui.c.busca=this.value;renderClientesTab()" style="min-width:160px">`}
     <button class="bt primario" onclick="abrirCliente('')">+ Novo cliente</button></div>`;
 }
 /* ---- menu de ações do cliente (⋮, V12) ----
@@ -7587,7 +7626,7 @@ function prepararNovaVenda(){
   window.VENDA_DO_PEDIDO=null;   // V15: só a venda aberta por "Registrar venda" do pedido online leva o vínculo
   if(typeof COBRANCA!=="undefined")COBRANCA.ok=null;   // V18: pagamento da hora é desta venda só
   window.VENDA_DA_ENCOMENDA=null;   // V19: só o "Fazer a venda" da encomenda marca
-  window.VENDA_DA_TROCA=null;       // 17/12: só a venda aberta pela troca (abrirVendaDaTroca) marca
+  window.VENDA_DA_TROCA=null;window.VENDA_DA_TROCA_DEV=null;   // 17/12: só a venda aberta pela troca (abrirVendaDaTroca) marca
   $('formVenda').reset();preencherSelectsVenda();
   $('dlgVendaTitulo').textContent='Nova venda';$('vId').value='';$('vData').value=hoje();$('vDesconto').value=0;$('vDescontoTipo').value='valor';marcarCupomVenda('');
   $('vAjuste').value=0;$('vAjusteTipo').value='valor';
@@ -7600,7 +7639,7 @@ function prepararNovaVenda(){
 function editarVenda(id){
   window.VENDA_DO_PEDIDO=null;
   if(typeof COBRANCA!=="undefined")COBRANCA.ok=null;
-  window.VENDA_DA_ENCOMENDA=null;window.VENDA_DA_TROCA=null;
+  window.VENDA_DA_ENCOMENDA=null;window.VENDA_DA_TROCA=null;window.VENDA_DA_TROCA_DEV=null;
   const v=vendaPorId(id);if(!v)return;
   if(v.receber&&recParcelas(v).some(parcTocada)){avisar('Este fiado já tem valor recebido ou desconto aplicado. Ajuste em "✎ parcelas" na aba Fiado, ou desfaça o recebimento primeiro.');return;}
   $('formVenda').reset();preencherSelectsVenda(v.localId);
@@ -8236,7 +8275,8 @@ function vClienteMudou(){
   const nome=$('vCliente').value.trim(),ex=dados.clientes.find(c=>c.nome.toLowerCase()===nome.toLowerCase()),novo=nome&&!ex;
   $('vTelBox').hidden=!novo;
   $('vClienteHint').innerHTML=!nome?'':ex?('<span class="linkok">✓ cliente cadastrado</span>'+(ex.localId?(' · 📍'+esc(localNome(ex.localId))):'')):'<span class="linknovo">＋ novo cliente — será cadastrado ao salvar</span>';
-  if(ex&&ex.localId&&!$('vLocal').value)$('vLocal').value=ex.localId;
+  // (17/12) "Site da loja" no cadastro (cliente que nasceu de pedido do site) não vem sozinho: é canal, não onde ela mora
+  if(ex&&ex.localId&&ex.localId!==LOCAL_SITE&&!$('vLocal').value)$('vLocal').value=ex.localId;
   // a cliente tem dia de pagamento: o vencimento sugerido acompanha (V13)
   // (só em venda nova: editar não mexe na data que já estava)
   if(formaAtualFiado()&&!$('vId').value&&vencEhAuto())sugerirVencimento();else pintarDicaPaga();
@@ -8290,7 +8330,15 @@ function recalcVenda(){
   const total=totalVenda();
   if(typeof VR!=='undefined'&&VR.aberta&&typeof vrPintar==='function')vrPintar();
   if(typeof vDivPintar==='function')vDivPintar();   // 15/12: compra dividida — a dica acompanha o total
-  $('vSubtotal').textContent=fmt(subtotalVenda());$('vTotal').textContent=fmt(total);
+  $('vSubtotal').textContent=fmt(subtotalVenda());
+  // 17/12 (pedido do Luan): com crédito da cliente ou sinal de encomenda, o número GRANDE é o que ela paga agora —
+  // como faz o desconto; o total da venda vai para a linha de baixo ("Total da venda R$ 140 − crédito R$ 35")
+  // venda reaberta que foi paga em parte com crédito/sinal: o grande é o que ela pagou (o resto foi o crédito)
+  const vEdT=$('vId').value?vendaPorId($('vId').value):null,credEd=(vEdT&&!formaAtualFiado())?Math.min(+vEdT.creditoUsado||0,total):0;
+  const pagaAgora=vEdT?r2(total-credEd):(!formaAtualFiado()&&typeof valorACobrarAgora==='function')?valorACobrarAgora():total;
+  const abatido=r2(total-pagaAgora)>0.005;
+  $('vTotal').textContent=fmt(abatido?pagaAgora:total);
+  if($('vTotRot'))$('vTotRot').textContent=abatido?(vEdT?'Ela pagou':'Ela paga agora'):'Total da venda';
   pintarPermuta();
   if(typeof pintarBotaoCobrar==="function")pintarBotaoCobrar();
   if(typeof pintarEncNaVenda==="function")pintarEncNaVenda();
@@ -8308,8 +8356,10 @@ function recalcVenda(){
   // 17/12: crédito da cliente pagando parte da venda (nova: o que vai usar; reaberta: o que usou)
   const crNovo=vDev?0:creditoNaVendaAtual(),crUsou=vDev?(+vDev.creditoUsado||0):0;
   const vTroca=vDev&&vDev.trocaDe?vendaPorId(vDev.trocaDe):null;
-  const txCred=crNovo>0.005?`💰 Crédito: <b>${fmt(crNovo)}</b> — ela paga agora <b>${fmt(r2(total-crNovo))}</b>.`
-    :crUsou>0.005?`${vTroca?'🔄 Troca da compra de '+fmtData(vTroca.data)+' — ':''}💰 <b>${fmt(crUsou)}</b> pagos com o crédito dela.`:'';
+  // venda nova com crédito/sinal: o número grande já é o que ela paga — aqui embaixo vai a conta
+  const snl=vDev?0:(typeof sinalNaVendaAtual==='function'?sinalNaVendaAtual():0);
+  const txCred=(crNovo>0.005||snl>0.005)?`Total da venda <b>${fmt(total)}</b>${snl>0.005?` − sinal já pago <b>${fmt(snl)}</b>`:''}${crNovo>0.005?` − ${window.VENDA_DA_TROCA?'🔄 crédito da troca':'💰 crédito dela'} <b>${fmt(crNovo)}</b>`:''}.`
+    :crUsou>0.005?`Total da venda <b>${fmt(total)}</b> − ${(typeof encomendas==='function'&&encomendas().some(e=>e.vendaId===vDev.id))?'sinal já pago':vTroca?'🔄 crédito da troca':'💰 crédito dela'} <b>${fmt(Math.min(crUsou,total))}</b>${vTroca?' (compra de '+fmtData(vTroca.data)+')':''}.`:'';
   if(ai)ai.innerHTML=[txCred,txDev,txBrinde,txPromo,txDesc,txAj].filter(Boolean).join(' ');
   if(formaAtualFiado()&&$('vDividir').checked&&parcelasVenda.length>1)vAtualizaSoma();
   // resumo honesto do que sobra: custo das peças + embalagem + taxa da maquininha
@@ -8471,7 +8521,8 @@ function salvarVenda(){
       it.variacaoId=va.id;it.tamanho=va.rotulo;
     }else{it.variacaoId=null;it.tamanho='';}
   }
-  const cliente=acharOuCriarCliente(nome,localId,$('vTelNovo').value.trim());
+  // (17/12) cliente nova numa venda do site não ganha "Site da loja" como local do cadastro (é canal, não onde ela mora)
+  const cliente=acharOuCriarCliente(nome,localId===LOCAL_SITE?null:localId,$('vTelNovo').value.trim());
   const sub=subtotalVenda(),desc=descontoVenda(),dsc=descontoVendaBruto();
   const aj=ajusteVendaBruto(),ajValor=calcAjuste(r2(sub-desc),aj.tipo,aj.n),total=r2(Math.max(0,sub-desc+ajValor));
   // 17/12: venda nova à vista de quem tem crédito (troca, devolução): o crédito paga parte — lido AGORA,
@@ -8597,7 +8648,7 @@ function salvarVenda(){
         const d={id:novoId(),valor:r2(totalAntigo-total),data:respDev.data||hoje(),contaId:respDev.conta||null,
           credito:respDev.como!=='devolvi',motivo:motivoDaDevolucao(itensAntes,v.itens)};
         // 17/12: "ela trocou por outra peça" = crédito + a venda nova abre em seguida (abrirVendaDaTroca)
-        if(respDev.como==='troca'){d.troca=true;trocaDe={nome:v.clienteNome,vendaId:v.id,valor:d.valor};}
+        if(respDev.como==='troca'){d.troca=true;trocaDe={nome:v.clienteNome,vendaId:v.id,valor:d.valor,devId:d.id,data:d.data};}
         (v.devolucoes||(v.devolucoes=[])).push(d);
         if(d.credito)creditoDaDevolucao(v,d);
       }else if(respDev&&respDev.como==='cobrei'&&v.liquidoManual!=null&&cobradoAntes>0&&v.liquidoManual>cobradoDaVenda(v)){
@@ -8605,6 +8656,7 @@ function salvarVenda(){
         v.liquidoManual=r2(v.liquidoManual*cobradoDaVenda(v)/cobradoAntes);
       }
       caberCreditoNaVenda(v);   // 17/12: paga com crédito e ficou menor — o crédito usado não passa do valor
+      if(v.trocaDe)acertarDataDaTroca(v);   // mudou o dia da venda da troca: o dia da troca vai junto
       lancarVendaAvista(v,forma);
       if(caiuEm&&v.recebivelId){const r=recebiveis().find(x=>x.id===v.recebivelId);if(r&&!r.recebido)baixarRecebivel(r,caiuEm);}
     }
@@ -8631,7 +8683,7 @@ function salvarVenda(){
     if(window.VENDA_DA_ENCOMENDA&&typeof ligarVendaEncomenda==='function')ligarVendaEncomenda(v,forma);
     // 17/12: à vista de quem tem crédito (troca, devolução, pagou a mais) — o crédito paga parte; só o resto entra no caixa
     const usouAv=(credVenda>0.005&&!v.creditoUsado)?usarCreditoAvista(v,credVenda):null;
-    if(window.VENDA_DA_TROCA){v.trocaDe=window.VENDA_DA_TROCA;window.VENDA_DA_TROCA=null;}
+    if(window.VENDA_DA_TROCA){v.trocaDe=window.VENDA_DA_TROCA;if(window.VENDA_DA_TROCA_DEV)v.trocaDev=window.VENDA_DA_TROCA_DEV;window.VENDA_DA_TROCA=null;window.VENDA_DA_TROCA_DEV=null;acertarDataDaTroca(v);}
     if(!forma.ehFiado)lancarVendaAvista(v,forma);
     if(jaBaixou){v.baixaSite=true;registrarBaixaDoSite(v);if(typeof talvezResincronizar==='function')talvezResincronizar(1);}
     else aplicarEstoque(v,1);
@@ -10267,9 +10319,21 @@ function caberCreditoNaVenda(v){
    abre a venda nova da mesma cliente, com o crédito já descontando */
 function abrirVendaDaTroca(t){
   abrirNovaVenda();
-  window.VENDA_DA_TROCA=t.vendaId;
+  window.VENDA_DA_TROCA=t.vendaId;window.VENDA_DA_TROCA_DEV=t.devId||null;
+  // a venda nova abre no dia da troca (o "Em que dia" da pergunta), não no dia de hoje
+  if(t.data&&t.data<=hoje()){$('vData').value=t.data;if(typeof vDataMudou==='function')vDataMudou();}
   $('vCliente').value=t.nome;vClienteMudou();recalcVenda();
   toast('Agora as peças que ela levou — os '+fmt(t.valor)+' de crédito já descontam.');
+}
+/* 17/12 (caso real: a troca foi no dia 16 e foi lançada no 17): o dia da troca acompanha o dia da venda nova —
+   mudar a data da venda da troca leva junto a data da troca na compra antiga e a dos pagamentos de crédito */
+function acertarDataDaTroca(v){
+  const vo=vendaPorId(v.trocaDe);if(!vo||!v.data||v.data<(vo.data||''))return;
+  const trocas=devolucoesDe(vo).filter(d=>d.troca);
+  const d=trocas.find(x=>x.id===v.trocaDev)||(trocas.length===1?trocas[0]:null);
+  const pgs=dados.pagamentosFiado||[];
+  if(d&&d.data!==v.data){d.data=v.data;const pg=d.pgId&&pgs.find(x=>x.id===d.pgId);if(pg)pg.data=v.data;}
+  const pu=v.creditoPgId&&pgs.find(x=>x.id===v.creditoPgId);if(pu)pu.data=v.data;
 }
 function cliqueDesfazerPagamento(id){
   const pg=(dados.pagamentosFiado||[]).find(x=>x.id===id);if(!pg)return;
@@ -15780,7 +15844,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-17 01:29';
+const VERSAO_APP='2026-12-17 02:16';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -18940,7 +19004,9 @@ function painelApp(){
 {"n":57,"data":"2026-12-17","itens":[
 "Troca de peça: ao tirar uma peça de uma venda já paga, escolha \"Ela trocou por outra peça\". O valor vira crédito da cliente e a venda nova dela já abre, com o crédito descontando.",
 "O crédito da cliente agora vale também em venda à vista (Pix, dinheiro, cartão): a venda mostra quanto o crédito paga e quanto ela paga agora. O Pix na tela e a maquininha cobram só o resto, e só o resto entra no Financeiro.",
-"Ao editar uma venda que já foi paga, o botão \"Cobrar no Pix\" não aparece mais (ele cobraria a cliente de novo)."
+"Ao editar uma venda que já foi paga, o botão \"Cobrar no Pix\" não aparece mais (ele cobraria a cliente de novo).",
+"Cliente que compra pelo site não fica mais com \"Site da loja\" como o lugar dela no cadastro — a venda presencial dela não vem mais preenchida com o site. As que já estavam assim aparecem em Clientes (\"📍 sem o local de verdade\") para você escolher onde cada uma mora. As compras do site continuam marcadas como \"Site da loja\" nos relatórios.",
+"Troca de compra do site: o cartão do pedido continua mostrando o que ela comprou no site e ganha o recado da troca, com o link da venda nova. A venda da troca abre no dia que você puser na pergunta — e mudar a data dela leva junto a data da troca."
 ]},
 {"n":56,"data":"2026-12-16","itens":[
 "Cartão de crédito da empresa: cadastre em Configurações → Contas (dia que fecha e dia que vence). No Financeiro, \"+ Saída\" com o cartão em \"Pagou com\" pergunta em quantas vezes — cada parcela conta no \"Deu lucro?\" do mês da fatura dela.",
@@ -19605,6 +19671,20 @@ function passosPedidoHTML(p){
   return `<ol class="pd-passos"><li class="ok">Pago</li><li class="${reg?'ok':apagada?'':'agora'}">${apagada?'Venda apagada':'Venda registrada'}</li><li class="${p.status==='entregue'?'ok':reg||apagada?'agora':''}">Entregue</li></ol>`
     +(nota?`<p class="pd-nota">${nota}</p>`:'');
 }
+/* 17/12/2026 (pedido do Luan): a compra do site teve troca ou devolução DEPOIS. O pedido continua mostrando o que ela
+   comprou e pagou no site (peças e total não mudam); este recado conta o que mudou na venda e leva à venda nova da troca. */
+function devolucaoPedidoHTML(p){
+  const v=vendaDoPedido(p);if(!v||typeof devolucoesDe!=='function'||!devolucoesDe(v).length)return '';
+  const linhas=devolucoesDe(v).map(d=>{
+    const pecas=esc(String(d.motivo||'').replace(/ — (devolvida|defeito|brinde)/g,''));
+    return d.troca?`🔄 <b>Troca em ${fmtData(d.data)}</b>${pecas?': '+pecas:''} — ${fmt(d.valor)} viraram crédito da cliente.`
+      :d.credito?`↩ <b>Devolução em ${fmtData(d.data)}</b>${pecas?': '+pecas:''} — ${fmt(d.valor)} ficaram de crédito para a cliente.`
+      :`↩ <b>Devolução em ${fmtData(d.data)}</b>${pecas?': '+pecas:''} — ${fmt(d.valor)} devolvidos à cliente.`;
+  });
+  const novas=dados.vendas.filter(x=>x.trocaDe===v.id);
+  if(novas.length)linhas.push(novas.map(x=>`<a href="javascript:void 0" onclick="editarVenda('${x.id}')">Ver a venda da troca (${fmtData(x.data)} · ${fmt(x.total)})</a>`).join(' · '));
+  return `<div class="pd-troca">${linhas.map(l=>'<p>'+l+'</p>').join('')}</div>`;
+}
 function acoesPedidoHTML(p){
   const d=p.dados||{},cli=d.cliente||{},fone=foneWa(cli.telefone),pode=podeEscrever('vendas');
   const v=vendaDoPedido(p),outro=!v&&vendaEmOutroAparelho(p),apagada=!v&&!outro&&!!(p.painel||{}).semVenda;
@@ -19632,7 +19712,7 @@ function cartaoPedidoHTML(p){
         ${cli.telefone?`<div class="pd-contato">📱 ${esc(foneBonito(cli.telefone))}</div>`:''}</div>
       <div class="pd-valor"><b>${fmt(+d.total||0)}</b>${seloPedido(p)}</div>
     </div>
-    ${alertaPedidoHTML(p)}${miolePedidoHTML(p)}${passosPedidoHTML(p)}${acoesPedidoHTML(p)}
+    ${alertaPedidoHTML(p)}${miolePedidoHTML(p)}${devolucaoPedidoHTML(p)}${passosPedidoHTML(p)}${acoesPedidoHTML(p)}
   </article>`;
 }
 /* histórico: uma linha; tocar abre o pedido inteiro */
@@ -19644,7 +19724,7 @@ function linhaPedidoHTML(p){
       <span class="pd-num">Nº ${p.numero}</span>
       <span class="n"><b>${esc(cli.nome||'—')}</b><small>${dia} · ${nPecas(n)}<span class="pd-st-cel"> · ${st}</span></small></span>
       ${seloPedido(p)}<span class="v">${fmt(+d.total||0)}</span><span class="seta">›</span></summary>
-    ${alertaPedidoHTML(p)}${miolePedidoHTML(p)}${p.status==='entregue'||pedidoAbandonado(p)?passosPedidoHTML(p):''}${acoesPedidoHTML(p)}</details>`;
+    ${alertaPedidoHTML(p)}${miolePedidoHTML(p)}${devolucaoPedidoHTML(p)}${p.status==='entregue'||pedidoAbandonado(p)?passosPedidoHTML(p):''}${acoesPedidoHTML(p)}</details>`;
 }
 /* cartões + a lista do filtro escolhido (renderPedidos e testes) */
 function painelPedidosHTML(){
@@ -19921,9 +20001,10 @@ function montarVendaDoPedido(p,vid,forma){
   const cartao=/credit|debit|card|cart/i.test(metodoDoPedido(p));
   // cliente: a já cadastrada com o mesmo telefone; senão, pelo nome (cria se não houver)
   const tel=String(cli.telefone||''),fim=tel.replace(/\D/g,'').slice(-9);
-  const loc={id:LOCAL_SITE};   // V16 (item 4): onde vendeu = Site da loja
+  // 17/12: o local do CADASTRO é onde a cliente mora (Fiado, cobrança, a próxima venda) — "Site da loja" é por onde ela
+  // comprou, e isso fica só na VENDA (localId:LOCAL_SITE lá embaixo). Cliente nova do site nasce sem local.
   let c=fim.length>=8?dados.clientes.find(x=>String(x.tel||'').replace(/\D/g,'').slice(-9)===fim):null;
-  if(!c)c=acharOuCriarCliente(String(cli.nome||'').trim()||'Cliente do site',loc?loc.id:null,tel);
+  if(!c)c=acharOuCriarCliente(String(cli.nome||'').trim()||'Cliente do site',null,tel);
   const itens=(d.itens||[]).map(it=>{
     const pr=it.id?prodPorId(it.id):null;
     const o={produtoId:pr?pr.id:null,variacaoId:null,tamanho:'',nome:String(it.nome||(pr&&pr.nome)||'Peça do site').trim(),
@@ -22274,10 +22355,12 @@ function vrFalta(){
 }
 function vrPintarTotal(){
   const t=totalVenda(),d=descontoVenda(),aj=ajusteVenda();
-  $('vrTotal').textContent=fmt(t);
-  // 17/12: crédito da cliente (troca, devolução) paga parte — aparece aqui o que ela paga agora
+  // 17/12: crédito da cliente (troca, devolução) paga parte — o número grande é o que ela paga agora
+  // (como o desconto), e a dica mostra a conta
   const cr=typeof creditoNaVendaAtual==='function'?creditoNaVendaAtual():0;
-  $('vrTotDica').textContent=[cr>0.005?'💰 crédito − '+fmt(cr)+' · paga agora '+fmt(r2(t-cr)):'',d>0?'desconto '+fmt(d):'',aj?(aj>0?'+ ':'− ')+fmt(Math.abs(aj)):'',$('vObs').value.trim()?'📝 obs.':''].filter(Boolean).join(' · ');
+  $('vrTotal').textContent=fmt(cr>0.005?r2(t-cr):t);
+  if($('vrTotRot'))$('vrTotRot').textContent=cr>0.005?'Ela paga agora':'Total';
+  $('vrTotDica').textContent=[cr>0.005?'total '+fmt(t)+' − 💰 crédito '+fmt(cr):'',d>0?'desconto '+fmt(d):'',aj?(aj>0?'+ ':'− ')+fmt(Math.abs(aj)):'',$('vObs').value.trim()?'📝 obs.':''].filter(Boolean).join(' · ');
   const falta=vrFalta();
   $('vrBtSalvar').classList.toggle('off',!!falta);
   $('vrBtSalvar').title=falta;
