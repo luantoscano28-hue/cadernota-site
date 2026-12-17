@@ -1120,6 +1120,9 @@ main.larga{max-width:1480px}
 .lc-it img,.lc-it .lc-sem{width:48px;height:48px;object-fit:cover;border-radius:8px}.lc-it .lc-sem{border:1px dashed var(--borda);display:grid;place-items:center;color:var(--texto2)}
 .lc-it small{display:block;color:var(--texto2);font-size:.76rem}.lc-it input{width:20px;height:20px}
 #dlgListaCompras{max-width:480px}
+.v-cred{margin:.6rem 0 .2rem;padding:.55rem .75rem;border-radius:10px;background:color-mix(in srgb,var(--verde) 10%,var(--painel));border:1px solid color-mix(in srgb,var(--verde) 35%,var(--borda))}
+.v-cred-fiado{margin:0;font-size:.9rem}
+.v-cred label.linha.lin-chave{border-top:0;padding:.15rem 0}
 .v-enc-info{margin:.2rem 0 .4rem;font-size:.84rem;padding:.45rem .65rem;border-radius:8px;background:color-mix(in srgb,var(--acento) 12%,var(--painel));border:1px solid color-mix(in srgb,var(--acento) 35%,var(--borda))}
 .v-enc-dica{font-size:.8rem;margin:.1rem 0 .4rem;padding:.45rem .65rem;border-radius:8px;background:color-mix(in srgb,var(--laranja) 12%,var(--painel));border:1px solid color-mix(in srgb,var(--laranja) 35%,var(--borda))}
 .v-enc-dica a{font-weight:700}
@@ -2179,6 +2182,11 @@ try{
       <div class="campo-div">Acréscimo / ajuste <button type="button" class="aj" data-ajuda="Soma ou tira um valor do total que não pertence a nenhuma peça (ex.: a cliente pagou R$ 1 a mais). Use número negativo para tirar." aria-label="Ajuda">?</button>
         <span class="seg"><input type="number" id="vAjuste" step="0.01" value="0" oninput="recalcVenda()" aria-label="Acréscimo ou ajuste">
         <select id="vAjusteTipo" onchange="recalcVenda()" aria-label="acréscimo em reais ou em porcentagem"><option value="valor">R$</option><option value="perc">%</option></select></span></div>
+    </div>
+    <!-- 17/12: crédito da cliente (troca, devolução, pagou a mais) também paga venda à vista — part4 pintarCreditoNaVenda -->
+    <div id="vCredBox" class="v-cred" hidden>
+      <label class="linha lin-chave" id="vCredChave"><input type="checkbox" id="vCredUsar" checked onchange="recalcVenda()"><span id="vCredTit">💰 Usar o crédito dela<small class="mut" id="vCredDica"></small></span></label>
+      <p id="vCredFiado" class="v-cred-fiado" hidden></p>
     </div>
     <div id="vFiadoBox" class="sub-bloco" hidden>
       <h4 class="sub-tit">Fiado — quando ela vai pagar</h4>
@@ -7579,6 +7587,7 @@ function prepararNovaVenda(){
   window.VENDA_DO_PEDIDO=null;   // V15: só a venda aberta por "Registrar venda" do pedido online leva o vínculo
   if(typeof COBRANCA!=="undefined")COBRANCA.ok=null;   // V18: pagamento da hora é desta venda só
   window.VENDA_DA_ENCOMENDA=null;   // V19: só o "Fazer a venda" da encomenda marca
+  window.VENDA_DA_TROCA=null;       // 17/12: só a venda aberta pela troca (abrirVendaDaTroca) marca
   $('formVenda').reset();preencherSelectsVenda();
   $('dlgVendaTitulo').textContent='Nova venda';$('vId').value='';$('vData').value=hoje();$('vDesconto').value=0;$('vDescontoTipo').value='valor';marcarCupomVenda('');
   $('vAjuste').value=0;$('vAjusteTipo').value='valor';
@@ -7591,7 +7600,7 @@ function prepararNovaVenda(){
 function editarVenda(id){
   window.VENDA_DO_PEDIDO=null;
   if(typeof COBRANCA!=="undefined")COBRANCA.ok=null;
-  window.VENDA_DA_ENCOMENDA=null;
+  window.VENDA_DA_ENCOMENDA=null;window.VENDA_DA_TROCA=null;
   const v=vendaPorId(id);if(!v)return;
   if(v.receber&&recParcelas(v).some(parcTocada)){avisar('Este fiado já tem valor recebido ou desconto aplicado. Ajuste em "✎ parcelas" na aba Fiado, ou desfaça o recebimento primeiro.');return;}
   $('formVenda').reset();preencherSelectsVenda(v.localId);
@@ -8233,6 +8242,8 @@ function vClienteMudou(){
   if(formaAtualFiado()&&!$('vId').value&&vencEhAuto())sugerirVencimento();else pintarDicaPaga();
   // 09/12 (Bruna → Simone): trocar a cliente de uma compra que está num parcelamento
   if($('vId').value&&VENDA_PLANO)planoConfereCliente();
+  // 17/12: a cliente tem crédito (ou tinha a anterior) — a caixa do crédito e o "ela paga agora" acompanham
+  if(($('vCredBox')&&!$('vCredBox').hidden)||(nome&&creditoDe(nome)>0.005))recalcVenda();
 }
 /* avisos de dia não útil: cobrança quase sempre é em dia útil, então vale
    avisar (sem impedir) quando a data cai em feriado nacional ou fim de semana */
@@ -8283,6 +8294,7 @@ function recalcVenda(){
   pintarPermuta();
   if(typeof pintarBotaoCobrar==="function")pintarBotaoCobrar();
   if(typeof pintarEncNaVenda==="function")pintarEncNaVenda();
+  pintarCreditoNaVenda();   // 17/12: crédito da cliente na venda à vista
   // explica em R$ quanto o ajuste representa (útil quando está em %)
   const aj=ajusteVenda(),ai=$('vAjusteInfo');
   const dv=descontoVenda(),dsc=descontoVendaBruto();
@@ -8292,8 +8304,13 @@ function recalcVenda(){
   const br=brindeDaVenda(),txBrinde=br>0.005?`🎁 Brinde: <b>${fmt(br)}</b> não cobrado (o custo da peça entra no lucro).`:'';
   // V21: o que já foi devolvido desta venda (aparece ao reabrir para editar)
   const vDev=$('vId').value?vendaPorId($('vId').value):null;
-  const txDev=vDev&&devolucoesDe(vDev).length?devolucoesDe(vDev).map(d=>`↩ <b>${fmt(d.valor)}</b> ${d.credito?'ficou de crédito para a cliente':'devolvido'+(d.contaId?' ('+esc(contaNome(d.contaId))+')':'')} em ${fmtData(d.data)}.`).join(' '):'';
-  if(ai)ai.innerHTML=[txDev,txBrinde,txPromo,txDesc,txAj].filter(Boolean).join(' ');
+  const txDev=vDev&&devolucoesDe(vDev).length?devolucoesDe(vDev).map(d=>`↩ <b>${fmt(d.valor)}</b> ${d.troca?'virou crédito na troca':d.credito?'ficou de crédito para a cliente':'devolvido'+(d.contaId?' ('+esc(contaNome(d.contaId))+')':'')} em ${fmtData(d.data)}.`).join(' '):'';
+  // 17/12: crédito da cliente pagando parte da venda (nova: o que vai usar; reaberta: o que usou)
+  const crNovo=vDev?0:creditoNaVendaAtual(),crUsou=vDev?(+vDev.creditoUsado||0):0;
+  const vTroca=vDev&&vDev.trocaDe?vendaPorId(vDev.trocaDe):null;
+  const txCred=crNovo>0.005?`💰 Crédito: <b>${fmt(crNovo)}</b> — ela paga agora <b>${fmt(r2(total-crNovo))}</b>.`
+    :crUsou>0.005?`${vTroca?'🔄 Troca da compra de '+fmtData(vTroca.data)+' — ':''}💰 <b>${fmt(crUsou)}</b> pagos com o crédito dela.`:'';
+  if(ai)ai.innerHTML=[txCred,txDev,txBrinde,txPromo,txDesc,txAj].filter(Boolean).join(' ');
   if(formaAtualFiado()&&$('vDividir').checked&&parcelasVenda.length>1)vAtualizaSoma();
   // resumo honesto do que sobra: custo das peças + embalagem + taxa da maquininha
   const cProd=r2(itensVenda.filter(i=>!itemVoltaEstoque(i)).reduce((s,i)=>s+(+i.qtd||0)*(+i.custo||0),0));
@@ -8302,15 +8319,19 @@ function recalcVenda(){
   const liq=fiado?null:liquidoManualVenda(),perc=fiado?0:taxaEfetivaVenda();
   // V21: venda já paga que ficou menor — a taxa continua sendo a do valor COBRADO
   const vEd=$('vId').value?vendaPorId($('vId').value):null;
-  const cobrado=(!fiado&&vEd&&vendaJaPaga(vEd))?Math.max(total,cobradoDaVenda(vEd)):total;
-  const tx=liq!=null?r2(cobrado-Math.min(liq,cobrado)):r2(total*perc/100);
+  const cobrado0=(!fiado&&vEd&&vendaJaPaga(vEd))?Math.max(total,cobradoDaVenda(vEd)):total;
+  // 17/12: o que o crédito (ou o sinal da encomenda) paga não passa pela maquininha — a taxa é só sobre o resto
+  const credPaga=fiado?0:vEd?Math.min(+vEd.creditoUsado||0,cobrado0)
+    :r2(creditoNaVendaAtual()+(typeof sinalNaVendaAtual==='function'?sinalNaVendaAtual():0));
+  const cobrado=r2(Math.max(0,cobrado0-credPaga));
+  const tx=liq!=null?r2(cobrado-Math.min(liq,cobrado)):r2((credPaga>0.005?cobrado:total)*perc/100);
   const lucro=r2(total-cProd-cIns-tx);
   // dica do campo "Vai cair na conta" (V14: sem tabela de taxas — o valor é obrigatório no cartão)
   const inpL=$('vLiquido');
   if(inpL){
     inpL.placeholder='o valor que o app mostrou';
-    $('vTaxaDica').innerHTML=liq!=null&&liq>cobrado?'<span style="color:var(--laranja)">maior que o total da venda — confira</span>'
-      :liq!=null&&cobrado>0?(cobrado>total+0.005?'cobrado '+fmt(cobrado)+' · ':'')+'taxa: '+fmt(r2(cobrado-liq))+' ('+(r2((cobrado-liq)/cobrado*1000)/10).toLocaleString('pt-BR')+'%)'
+    $('vTaxaDica').innerHTML=liq!=null&&liq>cobrado?'<span style="color:var(--laranja)">'+(credPaga>0.005?'maior que o que ela paga agora ('+fmt(cobrado)+')':'maior que o total da venda')+' — confira</span>'
+      :liq!=null&&cobrado>0?(Math.abs(cobrado-total)>0.005?'cobrado '+fmt(cobrado)+' · ':'')+'taxa: '+fmt(r2(cobrado-liq))+' ('+(r2((cobrado-liq)/cobrado*1000)/10).toLocaleString('pt-BR')+'%)'
       :'veja no app da maquininha quanto você recebe';
   }
   const box=$('vLucro');if(!box)return;
@@ -8453,6 +8474,9 @@ function salvarVenda(){
   const cliente=acharOuCriarCliente(nome,localId,$('vTelNovo').value.trim());
   const sub=subtotalVenda(),desc=descontoVenda(),dsc=descontoVendaBruto();
   const aj=ajusteVendaBruto(),ajValor=calcAjuste(r2(sub-desc),aj.tipo,aj.n),total=r2(Math.max(0,sub-desc+ajValor));
+  // 17/12: venda nova à vista de quem tem crédito (troca, devolução): o crédito paga parte — lido AGORA,
+  // antes de a encomenda/pedido serem desligados lá embaixo
+  const credVenda=(!$('vId').value&&!forma.ehFiado)?creditoNaVendaAtual():0;
   const dv={data:$('vData').value,clienteId:cliente?cliente.id:null,clienteNome:nome,localId,formaId:forma.id,
     // V16 (item 4): o grupo sai do local; o canal da v35 só fica em venda antiga sem local
     canalVendaId:localId?null:(($('vId').value&&(vendaPorId($('vId').value)||{}).canalVendaId)||null),
@@ -8542,7 +8566,7 @@ function salvarVenda(){
       return;
     }
   }
-  let contaDe=null;let salva=null;
+  let contaDe=null;let salva=null;let trocaDe=null;
   if(id){
     const v=vendaPorId(id);if(!v)return;
     const totalAntigo=r2(v.total),nomeAntes=v.clienteNome||'',itensAntes=v.itens||[],cobradoAntes=cobradoDaVenda(v);
@@ -8556,7 +8580,11 @@ function salvarVenda(){
     tirarLancDevolucoes(v);
     Object.assign(v,dv);
     salva=v;
-    if(receber){v.receber=receber;devolucoesDe(v).slice().forEach(d=>tirarDevolucao(v,d));}
+    if(receber){
+      v.receber=receber;devolucoesDe(v).slice().forEach(d=>tirarDevolucao(v,d));
+      // 17/12: era à vista paga com crédito e virou fiado — o crédito volta e desconta das parcelas
+      if(soltarCreditoDaVenda(v))usarCreditoNaVenda(v);
+    }
     else{
       delete v.receber;
       // voltou a cobrar o que tinha devolvido (desmarcou o defeito): a devolução diminui
@@ -8565,15 +8593,18 @@ function salvarVenda(){
         const desfeito=encolherDevolucoes(v,subiu);
         if(desfeito>0.005)setTimeout(()=>toast('A devolução de '+fmt(desfeito)+' foi desfeita — a peça voltou a ser cobrada.'),1200);
       }
-      if(respDev&&(respDev.como==='devolvi'||respDev.como==='credito')){
+      if(respDev&&(respDev.como==='devolvi'||respDev.como==='credito'||respDev.como==='troca')){
         const d={id:novoId(),valor:r2(totalAntigo-total),data:respDev.data||hoje(),contaId:respDev.conta||null,
-          credito:respDev.como==='credito',motivo:motivoDaDevolucao(itensAntes,v.itens)};
+          credito:respDev.como!=='devolvi',motivo:motivoDaDevolucao(itensAntes,v.itens)};
+        // 17/12: "ela trocou por outra peça" = crédito + a venda nova abre em seguida (abrirVendaDaTroca)
+        if(respDev.como==='troca'){d.troca=true;trocaDe={nome:v.clienteNome,vendaId:v.id,valor:d.valor};}
         (v.devolucoes||(v.devolucoes=[])).push(d);
         if(d.credito)creditoDaDevolucao(v,d);
       }else if(respDev&&respDev.como==='cobrei'&&v.liquidoManual!=null&&cobradoAntes>0&&v.liquidoManual>cobradoDaVenda(v)){
         // a venda foi cobrada já com o valor novo: o "vai cair" acompanha (mesma % de taxa)
         v.liquidoManual=r2(v.liquidoManual*cobradoDaVenda(v)/cobradoAntes);
       }
+      caberCreditoNaVenda(v);   // 17/12: paga com crédito e ficou menor — o crédito usado não passa do valor
       lancarVendaAvista(v,forma);
       if(caiuEm&&v.recebivelId){const r=recebiveis().find(x=>x.id===v.recebivelId);if(r&&!r.recebido)baixarRecebivel(r,caiuEm);}
     }
@@ -8583,7 +8614,7 @@ function salvarVenda(){
     // …e a conta da cliente nova abre (como na compra nova), com a opção de juntar ao parcelamento dela
     if(forma.ehFiado&&nome&&(saiuDoPlano||!mesmoNome(nomeAntes,nome))&&podeEscrever('fiado'))contaDe={nome,id:v.id,passou:true};
     const novaDev=respDev&&respDev.como!=='cobrei'?devolucoesDe(v)[devolucoesDe(v).length-1]:null;
-    toast('Venda atualizada ✓'+(novaDev?(novaDev.credito?' — '+fmt(novaDev.valor)+' ficou de crédito para '+(v.clienteNome||'a cliente')
+    if(!trocaDe)toast('Venda atualizada ✓'+(novaDev?(novaDev.credito?' — '+fmt(novaDev.valor)+' ficou de crédito para '+(v.clienteNome||'a cliente')
       :' — devolução de '+fmt(novaDev.valor)+' lançada no Financeiro'):''));
   }else{
     const v=Object.assign({id:novoId(),seq:novaSeq(),origem:'app',lancId:null},dv);
@@ -8598,12 +8629,15 @@ function salvarVenda(){
     dados.vendas.push(v);
     // V19: venda que saiu de uma encomenda — a encomenda vira "entregue" e o sinal paga parte dela
     if(window.VENDA_DA_ENCOMENDA&&typeof ligarVendaEncomenda==='function')ligarVendaEncomenda(v,forma);
+    // 17/12: à vista de quem tem crédito (troca, devolução, pagou a mais) — o crédito paga parte; só o resto entra no caixa
+    const usouAv=(credVenda>0.005&&!v.creditoUsado)?usarCreditoAvista(v,credVenda):null;
+    if(window.VENDA_DA_TROCA){v.trocaDe=window.VENDA_DA_TROCA;window.VENDA_DA_TROCA=null;}
     if(!forma.ehFiado)lancarVendaAvista(v,forma);
     if(jaBaixou){v.baixaSite=true;registrarBaixaDoSite(v);if(typeof talvezResincronizar==='function')talvezResincronizar(1);}
     else aplicarEstoque(v,1);
     // crédito da cliente (pagou a mais antes, docx V15 item 8) desconta sozinho da compra no fiado
     const parteB=(div&&forma.ehFiado&&v.receber)?dividirVenda(v,div.nome,div.valor):null;
-    const usouCred=forma.ehFiado?usarCreditoNaVenda(v):null;
+    const usouCred=forma.ehFiado?usarCreditoNaVenda(v):usouAv;
     if(parteB)usarCreditoNaVenda(parteB);
     toast('Venda registrada ✓'+(forma.ehFiado?' (fiado)':'')+(parteB?' — dividida: '+nome+' '+fmt(v.total)+' · '+parteB.clienteNome+' '+fmt(parteB.total):'')+(usouCred?' — usei '+fmt(usouCred.valor)+' de crédito dela':''));
   }
@@ -8612,6 +8646,7 @@ function salvarVenda(){
   acFechar();salvar();dlgVenda.close();renderTudo();
   if(salva&&typeof vrDepoisDeSalvar==='function')vrDepoisDeSalvar(salva);
   if(contaDe&&vendasEmAbertoDe(contaDe.nome).length>1)abrirContaFiado(contaDe.nome,contaDe.id,contaDe.passou);
+  if(trocaDe)abrirVendaDaTroca(trocaDe);
   }
 }
 /* ---- docx V16 item 2 (caso da Vilma): compra nova no fiado de quem já tinha conta ----
@@ -9115,6 +9150,8 @@ function perguntarDevolucao(v,dif,forma,feito,desistiu){
   const nome=$('vCliente').value.trim();
   const ops=[['devolvi','Devolvi o dinheiro para a cliente']];
   if(nome)ops.push(['credito','Ficou de crédito para a próxima compra']);
+  // 17/12: troca na hora — o valor vira crédito e a venda nova dela abre em seguida, já descontando
+  if(nome)ops.push(['troca','Ela trocou por outra peça']);
   ops.push(['cobrei','Não cobrei — ela já pagou o valor novo']);
   // testes antigos respondiam pela caixa de confirmar do navegador: OK = devolvi; Cancelar = não devolvi (vira crédito)
   if(caixaModoTeste()){
@@ -9123,12 +9160,12 @@ function perguntarDevolucao(v,dif,forma,feito,desistiu){
   }
   pedir({titulo:'A venda ficou '+fmt(dif)+' menor',
     html:`Ela tinha sido paga com <b>${fmt(cobradoDaVenda(v))}</b>${cartao?' no cartão':''}. O que aconteceu com os <b>${fmt(dif)}</b>?`
-      +`<div class="mut2" style="margin-top:.35rem;font-size:.85rem">Devolveu pelo app da maquininha, por Pix ou em dinheiro? Escolha "Devolvi". O valor cobrado e a taxa continuam como foram — a devolução entra separada no Financeiro.</div>`,
+      +`<div class="mut2" style="margin-top:.35rem;font-size:.85rem">Devolveu pelo app da maquininha, por Pix ou em dinheiro? Escolha "Devolvi". O valor cobrado e a taxa continuam como foram — a devolução entra separada no Financeiro.${nome?'<br>Trocou por outra peça? O valor vira crédito dela e a venda nova já abre, descontando.':''}</div>`,
     ok:'Salvar a venda',
     campos:[
       {id:'como',tipo:'lista',rotulo:'O dinheiro',soTela:true,valor:'devolvi',opcoes:ops},
       {id:'conta',tipo:'lista',rotulo:'Saiu de qual conta',soTela:true,valor:dest.conta,opcoes:contas,mostrarSe:x=>x.como==='devolvi'},
-      {id:'data',tipo:'data',rotulo:'Em que dia',soTela:true,valor:hoje(),mostrarSe:x=>x.como==='devolvi'||x.como==='credito'}
+      {id:'data',tipo:'data',rotulo:'Em que dia',soTela:true,valor:hoje(),mostrarSe:x=>x.como==='devolvi'||x.como==='credito'||x.como==='troca'}
     ],
     validar:x=>(x.como!=='cobrei'&&!x.data)?'Escolha o dia.':(x.data&&x.data>hoje())?'Esse dia ainda não chegou.':''},feito,desistiu);
 }
@@ -9646,9 +9683,11 @@ function renderFiadoCorpo(){
     if(termos.length)pgs=pgs.filter(p=>casaBusca(p.clienteNome,termos));
     pgs.sort(cmpDataDesc(gD,gId));
     const lp=pgs.slice(0,300).map(p=>`<tr><td>${fmtData(p.data)}</td><td>${esc(p.clienteNome)}</td>
-      <td class="mut">${p.deVenda?'devolução de uma compra':p.alocacoes.length+' parcela(s)'}${+p.acrescimo>0.005?` <span class="bd" style="border-color:var(--laranja);color:var(--laranja)">+${fmt(p.acrescimo)} acréscimo</span>`:''}${+p.credito>0.005?` <span class="bd ok">+${fmt(p.credito)} virou crédito</span>`:''}</td><td>${p.doCredito?'<span class="bd ok">crédito dela</span>':esc(nomeDe(C().formas,p.formaId,'—'))}</td>
+      <td class="mut">${p.deVenda?'devolução de uma compra':(p.vendaId&&!p.alocacoes.length)?'pagou parte de uma compra à vista':p.alocacoes.length+' parcela(s)'}${+p.acrescimo>0.005?` <span class="bd" style="border-color:var(--laranja);color:var(--laranja)">+${fmt(p.acrescimo)} acréscimo</span>`:''}${+p.credito>0.005?` <span class="bd ok">+${fmt(p.credito)} virou crédito</span>`:''}</td><td>${p.doCredito?'<span class="bd ok">crédito dela</span>':esc(nomeDe(C().formas,p.formaId,'—'))}</td>
       <td class="num"><b class="pos">${fmt(p.valor)}</b></td>
       <td class="acoes">${p.deVenda&&vendaPorId(p.deVenda)?`<button class="bt mini" title="o crédito veio desta venda — mude por ela" onclick="trocarTab('vendas');editarVenda('${p.deVenda}')">✎ venda</button>`
+        // 17/12: crédito usado numa compra à vista — desfazer por aqui deixaria a venda sem o pagamento; muda pela venda
+        :(p.vendaId&&!p.alocacoes.length&&vendaPorId(p.vendaId))?`<button class="bt mini" title="o crédito pagou parte desta venda — mude por ela" onclick="trocarTab('vendas');editarVenda('${p.vendaId}')">✎ venda</button>`
         :`<button class="bt mini" onclick="cliqueDesfazerPagamento('${p.id}')">↩ Desfazer</button>`}</td></tr>`).join('');
     pagosHtml=`<div class="painel" id="fiadoPagos" style="border-color:var(--verde)">
       <div class="barra" style="margin-bottom:.4rem"><h2 style="margin:0">✅ Pagamentos recebidos (${pgs.length})</h2>
@@ -10133,7 +10172,8 @@ function desfazerPagamento(id){
   // (a compra que ele pagou volta a ficar em aberto — senão o crédito ficaria negativo)
   if(+pg.credito>0.005){
     let falta=r2(-creditoBruto(pg.clienteNome));
-    const usos=(dados.pagamentosFiado||[]).filter(x=>x.doCredito&&x.clienteNome===pg.clienteNome).sort(cmpDataDesc(gD,gId));
+    // (17/12) o crédito que pagou uma compra À VISTA fica: a venda já contou com ele (v.creditoUsado)
+    const usos=(dados.pagamentosFiado||[]).filter(x=>x.doCredito&&x.clienteNome===pg.clienteNome&&!(x.vendaId&&!(x.alocacoes||[]).length)).sort(cmpDataDesc(gD,gId));
     for(const u of usos){if(falta<=0.005)break;falta=r2(falta-(+u.valor||0));desfazerPagamento(u.id);}
   }
 }
@@ -10162,6 +10202,74 @@ function usarCreditoNaVenda(v){
   if(!dados.pagamentosFiado)dados.pagamentosFiado=[];
   dados.pagamentosFiado.push(pg);
   return pg;
+}
+/* ---- 17/12/2026: o crédito da cliente também paga venda À VISTA (caso da troca) ----
+   Caso real: a cliente trocou uma pulseira de R$ 35 (já paga, no site) por outra de R$ 50 e levou
+   mais uma de R$ 90. A pulseira devolvida vira crédito (R$ 35) e, na venda nova de R$ 140, o crédito
+   paga R$ 35: só os R$ 105 entram no caixa — o Pix na tela, a maquininha, o "Vai cair na conta" e o
+   Financeiro olham esse valor. Antes o crédito só descontava sozinho no fiado. Mesmo jeito do sinal
+   da encomenda: v.creditoUsado + um pagamento doCredito com vendaId, sem lançamento (o dinheiro
+   entrou quando o crédito nasceu). A chave #vCredUsar deixa NÃO usar (fica para a próxima). */
+function creditoParaVendaAtual(){
+  if(!$('vCliente')||$('vId').value||window.VENDA_DA_ENCOMENDA||window.VENDA_DO_PEDIDO||formaAtualFiado())return 0;
+  const f=formaDe($('vForma').value);if(!f||formaEhPermuta(f))return 0;
+  const nome=$('vCliente').value.trim();if(!nome)return 0;
+  return r2(Math.max(0,Math.min(creditoDe(nome),totalVenda())));
+}
+function creditoNaVendaAtual(){const ch=$('vCredUsar');return ch&&!ch.checked?0:creditoParaVendaAtual();}
+/* "Roberta" (ou o apelido) — o nome inteiro em maiúsculas não cabe na linha da chave */
+function credNome(n){
+  const c=dados.clientes.find(x=>x.nome===n);if(c&&c.apelido&&c.apelido.trim())return c.apelido.trim();
+  const w=String(n||'').trim().split(/\s+/)[0]||'';return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+}
+function pintarCreditoNaVenda(){
+  const box=$('vCredBox');if(!box)return;
+  const nome=$('vCliente').value.trim(),fiado=formaAtualFiado();
+  const fv=formaDe($('vForma').value);
+  const tem=(nome&&!$('vId').value&&!window.VENDA_DA_ENCOMENDA&&!window.VENDA_DO_PEDIDO&&!(fv&&formaEhPermuta(fv)))?creditoDe(nome):0;
+  const pode=creditoParaVendaAtual();
+  // aparece já sem peças (a venda da troca abre vazia): ela vê de cara que tem crédito
+  box.hidden=!(tem>0.005);
+  if(box.hidden)return;
+  const troca=!!window.VENDA_DA_TROCA;
+  $('vCredChave').hidden=fiado;$('vCredFiado').hidden=!fiado;
+  if(fiado){$('vCredFiado').innerHTML=(troca?'🔄 ':'💰 ')+esc(credNome(nome))+' tem <b>'+fmt(tem)+'</b> de crédito'+(troca?' da troca':'')+' — ele desconta sozinho das parcelas desta compra.';return;}
+  const usa=$('vCredUsar').checked;
+  $('vCredTit').firstChild.textContent=troca?'🔄 Usar o crédito da troca ('+fmt(tem)+')':'💰 Usar o crédito de '+credNome(nome)+' ('+fmt(tem)+')';
+  $('vCredDica').innerHTML=!usa?'desligado: ela paga o total e o crédito fica para a próxima compra'
+    :totalVenda()<=0.005?'ponha as peças — o crédito desconta do total'
+    :'o crédito paga '+fmt(pode)+' — ela paga agora <b>'+fmt(r2(totalVenda()-pode))+'</b>';
+}
+function usarCreditoAvista(v,quanto){
+  const nome=v&&v.clienteNome;if(!nome||v.receber)return null;
+  const usa=r2(Math.min(+quanto||0,creditoDe(nome),+v.total||0));if(usa<=0.005)return null;
+  const pg={id:novoId(),seq:novaSeq(),data:v.data||hoje(),clienteNome:nome,valor:usa,aplicado:usa,acrescimo:0,doCredito:true,
+    formaId:null,lancId:null,alocacoes:[],vendaId:v.id};
+  (dados.pagamentosFiado||(dados.pagamentosFiado=[])).push(pg);
+  v.creditoUsado=usa;v.creditoPgId=pg.id;
+  return pg;
+}
+/* editar a venda: o crédito usado acompanha. Virou fiado → volta a ser crédito (e desconta das
+   parcelas); ficou menor que o crédito → só usa o que cabe (o resto volta para ela). */
+function soltarCreditoDaVenda(v){
+  if(!v||!v.creditoPgId)return false;
+  dados.pagamentosFiado=(dados.pagamentosFiado||[]).filter(x=>x.id!==v.creditoPgId);
+  delete v.creditoUsado;delete v.creditoPgId;return true;
+}
+function caberCreditoNaVenda(v){
+  if(!v||!v.creditoPgId)return;
+  const cab=r2(Math.min(+v.creditoUsado||0,cobradoDaVenda(v)));
+  if(cab>=(+v.creditoUsado||0)-0.005)return;
+  const pg=(dados.pagamentosFiado||[]).find(x=>x.id===v.creditoPgId);
+  v.creditoUsado=cab;if(pg){pg.valor=cab;pg.aplicado=cab;}
+}
+/* "Ela trocou por outra peça" (pergunta da devolução): a venda antiga já salvou o crédito —
+   abre a venda nova da mesma cliente, com o crédito já descontando */
+function abrirVendaDaTroca(t){
+  abrirNovaVenda();
+  window.VENDA_DA_TROCA=t.vendaId;
+  $('vCliente').value=t.nome;vClienteMudou();recalcVenda();
+  toast('Agora as peças que ela levou — os '+fmt(t.valor)+' de crédito já descontam.');
 }
 function cliqueDesfazerPagamento(id){
   const pg=(dados.pagamentosFiado||[]).find(x=>x.id===id);if(!pg)return;
@@ -11035,6 +11143,12 @@ function specReciboVenda(v){
     if(Math.abs(aj)>0.005)conta.push({e:aj>0?'Acréscimo':'Ajuste',d:(aj>0?'+ ':'− ')+fmt(Math.abs(aj))});
   }
   conta.push({e:'Total',d:fmt(v.total),tot:true});
+  // 17/12: parte paga com o crédito dela (troca, devolução, sinal de encomenda)
+  const crV=f.ehFiado?0:Math.min(+v.creditoUsado||0,+v.total||0);
+  if(crV>0.005){
+    conta.push({e:v.trocaDe?'Crédito da troca':'Pago com o crédito',d:'− '+fmt(crV),ok:true});
+    conta.push({e:'Pago agora',d:fmt(r2((+v.total||0)-crV))});
+  }
   sec.push({tit:'Valor',linhas:conta});
   const parc=f.ehFiado?recParcelas(v):[];let pix='';
   if(parc.length){
@@ -15666,7 +15780,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-16 09:46';
+const VERSAO_APP='2026-12-17 01:29';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -18823,6 +18937,11 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":57,"data":"2026-12-17","itens":[
+"Troca de peça: ao tirar uma peça de uma venda já paga, escolha \"Ela trocou por outra peça\". O valor vira crédito da cliente e a venda nova dela já abre, com o crédito descontando.",
+"O crédito da cliente agora vale também em venda à vista (Pix, dinheiro, cartão): a venda mostra quanto o crédito paga e quanto ela paga agora. O Pix na tela e a maquininha cobram só o resto, e só o resto entra no Financeiro.",
+"Ao editar uma venda que já foi paga, o botão \"Cobrar no Pix\" não aparece mais (ele cobraria a cliente de novo)."
+]},
 {"n":56,"data":"2026-12-16","itens":[
 "Cartão de crédito da empresa: cadastre em Configurações → Contas (dia que fecha e dia que vence). No Financeiro, \"+ Saída\" com o cartão em \"Pagou com\" pergunta em quantas vezes — cada parcela conta no \"Deu lucro?\" do mês da fatura dela.",
 "Tela do cartão: a fatura do mês, o que ainda vai cair, as compras parceladas correndo e o gasto por categoria. Em \"Conferir e pagar a fatura\" você digita o total do app do banco, classifica o que faltar e marca \"Paguei\" — só aí o dinheiro sai da conta.",
@@ -20285,6 +20404,8 @@ function formaEhPix(f){if(f&&typeof f!=='object')f=formaDe(f);return !!f&&!f.ehF
 function pixBalcaoDisponivel(){const L=lojaOn();return nuvemOn()&&!!(L.mp&&L.mp.ligada)&&podeEscrever('vendas');}
 function modoCobrarNaHora(){
   if(COBRANCA.ok)return '';
+  // 17/12: venda reaberta para editar já foi paga — "Cobrar R$ 50 no Pix" cobraria a cliente de novo
+  if($('vId')&&$('vId').value)return '';
   const f=formaDe($('vForma')&&$('vForma').value);if(!f)return '';
   if(formaEhPix(f)&&pixBalcaoDisponivel())return 'pix';
   if(f.usaCanal&&(f.tipoCartao==='credito'||f.tipoCartao==='debito')&&tapDisponivel())return 'tap';
@@ -21007,7 +21128,8 @@ function sinalNaVendaAtual(){
   const nome=$('vCliente').value.trim();
   return r2(Math.min(+e.sinal,nome?creditoDe(nome):0,totalVenda()));
 }
-function valorACobrarAgora(){return r2(Math.max(0,totalVenda()-sinalNaVendaAtual()));}
+// 17/12: o crédito da cliente (troca, devolução) também sai do que se cobra agora
+function valorACobrarAgora(){return r2(Math.max(0,totalVenda()-sinalNaVendaAtual()-(typeof creditoNaVendaAtual==='function'?creditoNaVendaAtual():0)));}
 function pintarEncNaVenda(){
   const info=$('vEncInfo');
   if(info){
@@ -22153,7 +22275,9 @@ function vrFalta(){
 function vrPintarTotal(){
   const t=totalVenda(),d=descontoVenda(),aj=ajusteVenda();
   $('vrTotal').textContent=fmt(t);
-  $('vrTotDica').textContent=[d>0?'desconto '+fmt(d):'',aj?(aj>0?'+ ':'− ')+fmt(Math.abs(aj)):'',$('vObs').value.trim()?'📝 obs.':''].filter(Boolean).join(' · ');
+  // 17/12: crédito da cliente (troca, devolução) paga parte — aparece aqui o que ela paga agora
+  const cr=typeof creditoNaVendaAtual==='function'?creditoNaVendaAtual():0;
+  $('vrTotDica').textContent=[cr>0.005?'💰 crédito − '+fmt(cr)+' · paga agora '+fmt(r2(t-cr)):'',d>0?'desconto '+fmt(d):'',aj?(aj>0?'+ ':'− ')+fmt(Math.abs(aj)):'',$('vObs').value.trim()?'📝 obs.':''].filter(Boolean).join(' · ');
   const falta=vrFalta();
   $('vrBtSalvar').classList.toggle('off',!!falta);
   $('vrBtSalvar').title=falta;
