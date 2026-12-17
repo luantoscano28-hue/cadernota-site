@@ -1462,13 +1462,21 @@ main.larga{max-width:1480px}
 /* cadastro: "✂️ Também vendo separado" */
 .p-partes{border:1px dashed var(--borda);border-radius:12px;padding:.55rem .7rem;background:var(--painel2)}
 .p-partes .linha{font-size:.9rem}
-.parte-cab,.parte-row{display:grid;grid-template-columns:62px minmax(0,1fr) 96px 34px;gap:.35rem;align-items:center}
-.parte-cab{font-size:.7rem;color:var(--texto2);margin-top:.35rem}
-.parte-row{margin-top:.3rem}
-.parte-row input{width:100%;min-width:0}
-.p-soltas-form{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;font-size:.8rem;margin:.45rem 0 .1rem}
+.parte-tit{font-weight:600;margin:.55rem 0 .1rem}
+.parte-row{margin-top:.4rem;padding:.5rem .6rem;border:1px solid var(--borda);border-radius:10px;background:var(--painel2)}
+.parte-l1{display:grid;grid-template-columns:3.4rem auto minmax(0,1fr) auto;gap:.45rem;align-items:center}
+.parte-l1 input{width:100%;min-width:0}
+.parte-q{text-align:center}
+.parte-x{color:var(--texto2);font-weight:700}
+.parte-l2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem .6rem;margin-top:.45rem;font-size:.9rem;color:var(--texto2)}
+.parte-rs{display:inline-flex;align-items:center;gap:.35rem;color:var(--texto)}
+.parte-rs input{width:7.5rem}
+.parte-rot-box{display:flex;flex-direction:column;gap:.1rem}
+.parte-auto{font-size:.78rem;color:var(--texto2)}
+.parte-auto:empty{display:none}
+.p-soltas-form{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;font-size:.88rem;margin:.6rem 0 .1rem}
 .p-soltas-form input{width:52px;text-align:center}
-.p-partes-dica{font-size:.78rem;margin:.45rem 0 0;line-height:1.4;color:var(--texto)}
+.p-partes-dica{font-size:.88rem;margin:.6rem 0 0;line-height:1.5;color:var(--texto);background:var(--painel2);border-radius:10px;padding:.55rem .7rem}
 /* venda no computador */
 .parte-sel{margin-top:.3rem}
 .parte-sel select{width:100%;font-size:.82rem}
@@ -1638,7 +1646,6 @@ main.larga{max-width:1480px}
 @media(max-width:700px){
   #dlgVendaRapida{max-width:100vw;width:100vw;margin:0;max-height:100dvh;border-radius:0}
   #dlgVendaRapida[open]{animation:sobeFolha .2s ease-out}
-  .parte-cab,.parte-row{grid-template-columns:52px minmax(0,1fr) 84px 34px}
   .rf-grade>button,.rf-grade>span{min-height:30px;font-size:.74rem}
 }
 @media print{.lateral,.topo-cel,.nav-cel,.barra,.acoes,.aviso,.rodape{display:none!important}.app{display:block}body{background:#fff;color:#000}}
@@ -2356,7 +2363,7 @@ try{
     <div class="p-partes" id="pPartesBox">
       <label class="linha lin-chave"><input type="checkbox" id="pSeparado" onchange="pSeparadoMudou()"><span>✂️ Também vendo separado<small class="mut">trio que sai só um par, conjunto que sai só o colar</small></span></label>
       <div id="pPartesCorpo" hidden>
-        <p class="mut" style="font-size:.85rem;margin:.35rem 0 .1rem">Cada peça inteira vem com:</p>
+        <p class="parte-tit" id="pPartesTit">Cada peça inteira vem com:</p>
         <div id="pPartesRows"></div>
         <button type="button" class="bt mini" onclick="addParteRow()">＋ outra parte</button>
         <div id="pSoltasBox"></div>
@@ -6313,6 +6320,7 @@ function pEstPasso(d){
 /* v53: "↗ Lucro de R$ 10,00 por peça · 67%" embaixo do preço. Custo = o que pagou + a embalagem
    (a mesma conta do "Custo real por peça"); sem preço ou sem custo, não mostra nada */
 function pLucroPintar(){
+  if(typeof partesPrecoMudou==='function')partesPrecoMudou();   // 17/12: preço do par = trio ÷ 3
   const el=$('pLucro');if(!el)return;
   const pv=$('pPreco').value,pc=$('pCusto').value;
   if(pv===''||pc===''||!(+pv>0)){el.hidden=true;el.innerHTML='';el.classList.remove('neg');return;}
@@ -15964,7 +15972,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-17 03:22';
+const VERSAO_APP='2026-12-17 20:21';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -19121,6 +19129,9 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":57.4,"data":"2026-12-17","itens":[
+"Peça que você vende separado (trio que sai só um par, conjunto que sai só o colar): o bloco do cadastro ficou mais claro — \"Cada trio vem com: [3] × [Par de brinco]\" e embaixo \"Preço de 1 par de brinco sozinho\". O preço do par já vem sozinho do preço do trio (trio de R$ 30 = R$ 10 o par) e o custo também é repartido; dá para mudar se quiser vender por outro preço. Embaixo aparece o que acontece na venda, com o custo e o lucro do par."
+]},
 {"n":57.3,"data":"2026-12-17","itens":[
 "Lista de Vendas: venda paga em parte com crédito (troca ou devolução) ou com o sinal de uma encomenda mostra, embaixo do valor, quanto foi pago e quanto veio do crédito — por exemplo \"R$ 155,00 pagos + R$ 35,00 do crédito da troca\". O valor da venda continua o das peças; o Financeiro mostra só o que entrou de dinheiro."
 ]},
@@ -21532,7 +21543,7 @@ function palavraInteira(p){
   return pega(p.nome)||(p.tipoId&&typeof tipoNome==='function'?pega(tipoNome(p.tipoId)):'');
 }
 function pluralPal(w){
-  w=String(w||'');if(!w)return w;
+  w=String(w||'');if(!w||/^\d/.test(w))return w;
   if(/ão$/i.test(w))return w.replace(/ão$/i,'ões');
   if(/el$/i.test(w))return w.replace(/el$/i,'éis');
   if(/al$/i.test(w))return w.replace(/al$/i,'ais');
@@ -21634,6 +21645,7 @@ function aplicarEstoqueParte(p,it,sinal,v){
 var partesRows=[],partesSoltasForm={};
 function partesNoForm(p){
   partesRows=(p&&Array.isArray(p.partes)?p.partes:[]).map(x=>({id:x.id,qtd:x.qtd,nome:x.nome,preco:x.preco}));
+  { const s=sugestaoPrecoParte(); partesRows.forEach(x=>{x.auto=s!=null&&x.preco!=null&&Math.abs((+x.preco)-s)<0.005;}); }
   partesSoltasForm=Object.assign({},(p&&p.soltas)||{});
   if($('pSeparado'))$('pSeparado').checked=partesRows.length>0;
   pintarPartesBox();
@@ -21645,25 +21657,84 @@ function pintarPartesBox(){
   const on=!!$('pSeparado').checked&&!grade;
   $('pPartesCorpo').hidden=!on;
   if(!on)return;
-  $('pPartesRows').innerHTML=(partesRows.length?'<div class="parte-cab"><span>Quantas</span><span>Parte</span><span>Preço de cada</span><span></span></div>':'')
-    +partesRows.map((x,i)=>`<div class="parte-row">
-      <input type="text" inputmode="numeric" value="${x.qtd==null?'':esc(String(x.qtd))}" aria-label="Quantas vêm na peça" oninput="parteRowSet(${i},'qtd',this.value)">
-      <input type="text" value="${esc(x.nome||'')}" placeholder="ex.: Par de brinco" aria-label="Nome da parte" oninput="parteRowSet(${i},'nome',this.value)">
-      <input type="text" inputmode="decimal" value="${x.preco==null||x.preco===''?'':esc(fmtNum(x.preco))}" placeholder="R$" aria-label="Preço de cada" oninput="parteRowSet(${i},'preco',this.value)">
-      <button type="button" class="bt mini" onclick="removerParteRow(${i})" aria-label="Tirar esta parte">✕</button></div>`).join('');
+  // 17/12/2026: "ficou muito confuso" — cada parte vira uma frase: "[3] × [Par de brinco]" e
+  // embaixo "Preço de 1 par de brinco sozinho: R$ [ ]" (antes: tabela Quantas | Parte | Preço de cada)
+  const w=nomeInteiraForm();
+  if($('pPartesTit'))$('pPartesTit').textContent='Cada '+(w||'peça inteira')+' vem com:';
+  $('pPartesRows').innerHTML=partesRows.map((x,i)=>`<div class="parte-row">
+      <div class="parte-l1"><input class="parte-q" type="text" inputmode="numeric" value="${x.qtd==null?'':esc(String(x.qtd))}" aria-label="Quantas vêm na peça" oninput="parteRowSet(${i},'qtd',this.value)"><span class="parte-x">×</span>
+      <input class="parte-n" type="text" value="${esc(x.nome||'')}" placeholder="ex.: Par de brinco" aria-label="Nome da parte" oninput="parteRowSet(${i},'nome',this.value)" onchange="parteNomeLimpar(${i},this)">
+      <button type="button" class="bt mini" onclick="removerParteRow(${i})" aria-label="Tirar esta parte">✕</button></div>
+      <label class="parte-l2"><span class="parte-rot-box"><span class="parte-rot">${esc(rotPrecoParte(x))}</span><small class="parte-auto">${autoPrecoTexto(x)}</small></span><span class="parte-rs">R$ <input class="parte-p" type="text" inputmode="decimal" value="${x.preco==null||x.preco===''?'':esc(fmtNum(x.preco))}" placeholder="0,00" aria-label="Preço de cada" oninput="parteRowSet(${i},'preco',this.value)" onchange="partePrecoSaiu(${i},this)"></span></label></div>`).join('');
   pintarSoltasForm();pintarDicaPartes();
+}
+function nomeInteiraForm(){return palavraInteira({nome:$('pNome')?$('pNome').value:'',tipoId:$('pTipo')?$('pTipo').value:''});}
+/* "Preço de 1 par de brinco sozinho:" / "Preço do colar sozinho:" */
+function rotPrecoParte(x){
+  const t=String(x&&x.nome||'').trim().toLowerCase();
+  if(!t)return 'Preço de cada uma vendida sozinha:';
+  const f=feminina(t),soz=f?' sozinha:':' sozinho:';
+  return +x.qtd>1?'Preço de 1 '+t+soz:'Preço '+(f?'da ':'do ')+t+soz;
 }
 function parteRowSet(i,campo,val){
   const x=partesRows[i];if(!x)return;
-  if(campo==='qtd'){const n=parseInt(String(val).replace(/\D/g,''),10);x.qtd=isNaN(n)?null:n;}
-  else if(campo==='preco')x.preco=numDigitado(val);
+  if(campo==='qtd'){const n=parseInt(String(val).replace(/\D/g,''),10);x.qtd=isNaN(n)?null:n;partesPrecoAuto();}
+  else if(campo==='preco'){x.preco=numDigitado(val);x.auto=false;pintarAutoPartes();}
   else x.nome=val;
-  if(campo==='nome')pintarSoltasForm();
+  if(campo!=='preco'){pintarSoltasForm();pintarRotulosPartes();}
   pintarDicaPartes();
 }
-function addParteRow(){partesRows.push({id:novoId(),qtd:1,nome:'',preco:null});pintarPartesBox();
-  const r=$('pPartesRows').querySelectorAll('.parte-row');const ult=r[r.length-1];if(ult){const c=ult.children[1];if(c)c.focus();}}
-function removerParteRow(i){partesRows.splice(i,1);pintarPartesBox();}
+/* 17/12/2026 (pedido do Luan, trio de R$ 30 com custo de R$ 3,75): o preço da parte já vem do
+   preço da peça inteira ÷ quantas partes (R$ 10 o par). Enquanto ninguém digita outro preço
+   (x.auto) ele acompanha o "Vendo por" e a quantidade. O custo já era repartido (custoDaParte). */
+function totalPartesForm(){return partesRows.reduce((s,y)=>s+(parseInt(y.qtd)>0?parseInt(y.qtd):0),0);}
+function sugestaoPrecoParte(){
+  const inteiro=numDigitado($('pPreco')?$('pPreco').value:'')||0,n=totalPartesForm();
+  return inteiro>0&&n>0?r2(inteiro/n):null;
+}
+function autoPrecoTexto(x){
+  if(!x||!x.auto||x.preco==null)return '';
+  return '= '+fmt(numDigitado($('pPreco').value)||0)+' ÷ '+fmtN(totalPartesForm())+' (pode mudar)';
+}
+function partesPrecoAuto(){
+  const s=sugestaoPrecoParte();
+  partesRows.forEach(x=>{if(x.auto)x.preco=s;});
+  const rows=$('pPartesRows')?$('pPartesRows').querySelectorAll('.parte-row'):[];
+  rows.forEach((r,i)=>{const x=partesRows[i],inp=r.querySelector('.parte-p');
+    if(x&&x.auto&&inp&&document.activeElement!==inp)inp.value=x.preco==null?'':fmtNum(x.preco);});
+  pintarAutoPartes();
+}
+function pintarAutoPartes(){
+  const rows=$('pPartesRows')?$('pPartesRows').querySelectorAll('.parte-row'):[];
+  rows.forEach((r,i)=>{const a=r.querySelector('.parte-auto');if(a)a.textContent=autoPrecoTexto(partesRows[i]);});
+}
+/* apagou o preço e saiu do campo: volta a ser o automático */
+function partePrecoSaiu(i,el){
+  const x=partesRows[i];if(!x||!el||String(el.value).trim()!=='')return;
+  x.auto=true;partesPrecoAuto();pintarDicaPartes();
+}
+/* chamado pelo pLucroPintar (part3) quando o "Vendo por" muda */
+function partesPrecoMudou(){
+  if(!$('pSeparado')||!$('pSeparado').checked||!partesRows.length)return;
+  if(partesRows.some(x=>x.auto))partesPrecoAuto();pintarDicaPartes();
+}
+function pintarRotulosPartes(){
+  const rs=$('pPartesRows')?$('pPartesRows').querySelectorAll('.parte-row .parte-rot'):[];
+  rs.forEach((el,i)=>{if(partesRows[i])el.textContent=rotPrecoParte(partesRows[i]);});
+}
+/* caso real (17/12): "3 Par de brinco" no nome, com 3 em Quantas — o número vai para Quantas */
+function parteNomeLimpar(i,el){
+  const x=partesRows[i];if(!x||!el)return;
+  const m=String(el.value||'').match(/^\s*(\d+)\s*[x×]?\s+(\S.*)$/i);
+  if(!m||!(parseInt(m[1],10)>0))return;
+  x.qtd=parseInt(m[1],10);x.nome=m[2].trim();x.nome=x.nome.charAt(0).toUpperCase()+x.nome.slice(1);
+  el.value=x.nome;
+  const row=el.closest('.parte-row'),q=row&&row.querySelector('.parte-q');if(q)q.value=String(x.qtd);
+  partesPrecoAuto();pintarSoltasForm();pintarRotulosPartes();pintarDicaPartes();
+}
+function addParteRow(){partesRows.push({id:novoId(),qtd:1,nome:'',preco:null,auto:true});partesPrecoAuto();pintarPartesBox();
+  const r=$('pPartesRows').querySelectorAll('.parte-row');const ult=r[r.length-1];if(ult){const c=ult.querySelector('.parte-n');if(c)c.focus();}}
+function removerParteRow(i){partesRows.splice(i,1);partesPrecoAuto();pintarPartesBox();}
 function pSeparadoMudou(){
   if($('pSeparado').checked&&!partesRows.length){
     const nome=$('pNome').value,w=palavraInteira({nome,tipoId:$('pTipo').value});
@@ -21672,25 +21743,34 @@ function pSeparadoMudou(){
     else if(w==='conjunto')partesRows=[{id:novoId(),qtd:1,nome:'Colar',preco:null},{id:novoId(),qtd:1,nome:'Brinco',preco:null}];
     else if(w==='dupla'||w==='par')partesRows=[{id:novoId(),qtd:2,nome:'',preco:null}];
     else partesRows=[{id:novoId(),qtd:1,nome:'',preco:null},{id:novoId(),qtd:1,nome:'',preco:null}];
+    partesRows.forEach(x=>{x.auto=true;});partesPrecoAuto();
   }
   pintarPartesBox();
 }
 function pintarSoltasForm(){
   const el=$('pSoltasBox');if(!el)return;
   const ok=partesRows.filter(x=>String(x.nome||'').trim());
-  el.innerHTML=!ok.length?'':`<div class="p-soltas-form"><span class="mut">Soltas agora (fora das inteiras):</span>${ok.map(x=>`<label class="linha"><input type="text" inputmode="numeric" value="${+partesSoltasForm[x.id]||0}" aria-label="Soltas de ${esc(x.nome)}" oninput="partesSoltasForm['${esc(x.id)}']=parseInt(this.value)||0;pintarDicaPartes()"> ${esc(String(x.nome).trim().toLowerCase())}</label>`).join('')}</div>`;
+  const w=nomeInteiraForm(),aberta=w?(feminina(w)?'alguma '+w:'algum '+w):'alguma peça';
+  el.innerHTML=!ok.length?'':`<div class="p-soltas-form"><span>Já abriu ${esc(aberta)} antes? Soltos agora:</span>${ok.map(x=>`<label class="linha"><input type="text" inputmode="numeric" value="${+partesSoltasForm[x.id]||0}" aria-label="Soltas de ${esc(x.nome)}" oninput="partesSoltasForm['${esc(x.id)}']=parseInt(this.value)||0;pintarDicaPartes()"> ${esc(pluralNome(String(x.nome).trim().toLowerCase()))}</label>`).join('')}${ajuda('Só se você já vendeu uma parte antes de ligar isto: o que sobrou da peça aberta (ex.: 2 pares de um trio) fica solto. Eles saem primeiro na próxima venda. Na dúvida, deixe 0.')}</div>`;
 }
 function pintarDicaPartes(){
   const el=$('pPartesDica');if(!el)return;
   const ok=partesRows.filter(x=>String(x.nome||'').trim()&&+x.qtd>0);
   if(!ok.length){el.textContent='';return;}
-  const est=numDigitado($('pEstoque').value),sim={nome:$('pNome').value,tipoId:$('pTipo').value,estoque:est==null?10:Math.max(1,est),
+  const est=numDigitado($('pEstoque').value),exemplo=est==null||est<1,sim={nome:$('pNome').value,tipoId:$('pTipo').value,estoque:exemplo?3:est,
     partes:ok.map(x=>({id:x.id,qtd:+x.qtd,nome:x.nome,preco:+x.preco||0})),soltas:Object.assign({},partesSoltasForm)};
-  const x=sim.partes[0];
+  const x=sim.partes[0],w=palavraInteira(sim);
+  const pc=numDigitado($('pCusto')?$('pCusto').value:''),cx=pc==null?0:custoDaParte({custo:pc,partes:sim.partes},x);
   const soma=r2(sim.partes.reduce((s,y)=>s+y.qtd*y.preco,0)),inteiro=numDigitado($('pPreco').value)||0;
+  const antes=textoEstoquePartes(sim),eAntes=+sim.estoque||0;
   mexerNasPartes(sim,x.id,1,1);
-  el.innerHTML=`Vendeu ${qtdNome(1,x.nome)} → o estoque fica <b>${esc(textoEstoquePartes(sim))}</b>. As soltas aparecem na venda e saem primeiro.`
-    +(soma>0&&inteiro>0?` <span class="mut">Separado, tudo junto dá ${fmt(soma)} (inteiro: ${fmt(inteiro)}).</span>`:'')
+  const abriu=(+sim.estoque||0)<eAntes;
+  el.innerHTML=`<b>Na venda</b>, embaixo do nome da peça você escolhe <b>${esc(rotInteira(sim))}</b>${inteiro>0?' ('+fmt(inteiro)+')':''} ou <b>${esc(rotParte(x))}</b>${+x.preco>0?' ('+fmt(x.preco)+')':''}.<br>`
+    +(exemplo?'Exemplo: com '+esc(antes)+', vendendo ':'Vendendo ')+esc(qtdNome(1,x.nome))
+    +(abriu?', abre '+(w?(feminina(w)?'uma ':'um ')+esc(w):'uma peça inteira')+' e':' (sai dos soltos),')
+    +` o estoque fica <b>${esc(textoEstoquePartes(sim))}</b>.`
+    +(+x.preco>0?`<br>Cada ${esc(String(x.nome).trim().toLowerCase())} sai por <b>${fmt(x.preco)}</b>`+(pc!=null?` — custo ${fmt(cx)} (parte do que você pagou), lucro <b>${fmt(r2(x.preco-cx))}</b>.`:'.'):'')
+    +(soma>0&&inteiro>0&&Math.abs(soma-inteiro)>0.005?` <span class="mut">Separado, tudo junto dá ${fmt(soma)} (inteiro: ${fmt(inteiro)}).</span>`:'')
     +' <span class="mut">Na loja online só aparece a peça inteira.</span>';
 }
 /* lido pelo salvarProduto: undefined = não vende separado; null = tem erro (já avisou) */
@@ -21702,6 +21782,7 @@ function partesDoForm(usaGrade,pAntigo){
   for(const x of linhas){
     if(!String(x.nome||'').trim()){toast('Falta o nome de uma das partes.');return null;}
     if(!(parseInt(x.qtd)>0)){toast('Diga quantas "'+esc(x.nome.trim())+'" vêm na peça inteira.');return null;}
+    if((x.preco==null||x.preco==='')&&sugestaoPrecoParte()!=null)x.preco=sugestaoPrecoParte();   // vazio = preço da peça inteira ÷ partes
     if(x.preco==null||x.preco===''||!(+x.preco>=0)){toast('Falta o preço de "'+esc(x.nome.trim())+'" vendido separado.');return null;}
   }
   if(linhas.length===1&&parseInt(linhas[0].qtd)===1){toast('Com uma parte só, ela é a própria peça — diga quantas vêm (ex.: 3 pares) ou ponha a outra parte (ex.: colar + brinco).');return null;}
