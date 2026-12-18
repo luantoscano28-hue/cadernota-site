@@ -1826,6 +1826,26 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
   box-shadow:inset 0 0 0 1px var(--borda)}
 .ab-enche{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--logo1),var(--logo2))}
 .ab-pct{font-size:.85rem;font-weight:600;color:var(--texto2);min-width:2.6em;text-align:left;font-variant-numeric:tabular-nums}
+/* v58.2: sem internet / demorando — a pessoa escolhe entre tentar de novo e entrar sem internet */
+.ab-semnet{width:min(360px,calc(100vw - 32px));margin-top:22px;padding:14px 16px;border:1px solid var(--borda);
+  border-radius:14px;background:var(--painel);text-align:left;box-shadow:var(--sombra2)}
+.ab-semnet[hidden]{display:none}
+.ab-sn-tit{font-weight:700;margin:0 0 6px;color:var(--texto)}
+.ab-sn-txt{font-size:.9rem;line-height:1.45;color:var(--texto2);margin:0 0 12px}
+.ab-sn-bts{display:flex;gap:8px;flex-wrap:wrap}
+.ab-sn-bts .bt{flex:1 1 140px;min-height:44px}
+.ab-sn-bts .bt[hidden]{display:none}
+/* v58.2: busca no celular com o teclado aberto (part2, medirTeclado/levarBuscaAoAlto) —
+   a folha de busca ocupa só o pedaço da tela que o teclado deixa livre: nome do campo, a busca e a
+   lista logo embaixo (antes ela ficava presa no pé da tela, atrás do teclado) */
+@media (max-width:700px){
+  html.teclado-aberto .combo-pop.folha{top:calc(var(--vv-topo,0px) + 6px);bottom:auto;
+    height:calc(var(--vv-altura,100vh) - 6px);max-height:none;border-radius:16px;animation:none}
+  /* Fiado: com texto na busca, os cartões e os avisos saem da frente do resultado */
+  #tab-fiado.com-busca .f-cards,#tab-fiado.com-busca #fiadoCorpo>.aviso-solto,
+  #tab-fiado.com-busca .f-filtros .filtro-chips{display:none}
+}
+.busca-folga{pointer-events:none}
 @media (prefers-reduced-motion:reduce){#abLapis{display:none}.ab-logo.pronto{animation:none}}
 /* ===== V21 (15/12/2026) ===== */
 /* V21 (15/12): compra dividida com outra cliente */
@@ -2045,6 +2065,15 @@ try{
     <div class="ab-barra">
       <div class="ab-trilho"><div class="ab-enche" id="abEnche"></div></div>
       <span class="ab-pct" id="abPct">0%</span>
+    </div>
+    <!-- v58.2: sem internet (ou demorando mais de 20 s): a pessoa escolhe (part7, abrindoEscolha) -->
+    <div class="ab-semnet" id="abSemNet" hidden>
+      <p class="ab-sn-tit" id="abSnTit">Sem conexão com a internet</p>
+      <p class="ab-sn-txt" id="abSnTxt"></p>
+      <div class="ab-sn-bts">
+        <button class="bt primario" id="abBtTentar" type="button" onclick="abrindoTentar()">Tentar de novo</button>
+        <button class="bt" id="abBtOffline" type="button" onclick="abrindoSemInternet()">Entrar sem internet</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3924,7 +3953,7 @@ const ui={tab:'resumo',
 };
 
 /* ---------- navegação ---------- */
-function trocarTab(t){ui.tab=t;renderTudo();window.scrollTo(0,0);}
+function trocarTab(t){ui.tab=t;tirarFolgaDasAbas();renderTudo();window.scrollTo(0,0);}
 function renderNav(){
   // o menu lateral (computador) e a barra de baixo (celular) mostram a mesma seção ativa
   /* atalhos que abrem direto uma aba de Configurações (ex.: Site da loja) só
@@ -4241,6 +4270,98 @@ window.addEventListener('scroll',e=>{
   if(comboFolha||!comboAberto)return;
   if(!(e.target&&e.target.closest&&e.target.closest('#comboPop')))fecharCombo();
 },true);
+/* ---------- v58.2: busca no celular com o teclado aberto ----------
+   Caso real (18/12/2026, prints do Luan): no celular o resultado da busca ficava ATRÁS do teclado
+   ("Onde vendeu": só o campo e o nome do 1º grupo à vista) ou embaixo dos cartões (Fiado: os 4
+   cartões entre a busca e a lista). No Android o teclado não encolhe a página — ele cobre a parte
+   de baixo. Aqui o painel mede o pedaço da tela que SOBRA (visualViewport) e:
+   - a folha de busca (campo com busca, `.combo-pop.folha`) passa a ocupar só esse pedaço
+     (classe `html.teclado-aberto` + `--vv-topo`/`--vv-altura`, CSS no part1);
+   - as sugestões (`acMostrar`, part4) abrem onde cabem (`acPosicionar`);
+   - todo campo de busca (`SEL_BUSCA_CEL`) sobe para o alto da tela quando o teclado abre
+     (`levarBuscaAoAlto`), com o resultado logo embaixo — na página e dentro das janelas. Sem
+     espaço para rolar, ganha uma folga no fim (`busca-folga`/padding da aba), que só sai ao trocar
+     de aba ou fechar a janela (tirar no meio de um toque mexeria a tela e o toque cairia em outro lugar);
+   - no Fiado, os cartões e os avisos somem enquanto há texto na busca (`#tab-fiado.com-busca`).
+   No computador nada disso entra (não há teclado por cima; `telaEstreita`). */
+var TECLADO={alto:0,topo:0,altura:0};
+function medirTeclado(){
+  const vv=window.visualViewport;if(!vv)return;
+  const alto=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
+  TECLADO={alto,topo:Math.max(0,Math.round(vv.offsetTop)),altura:Math.round(vv.height)};
+  const h=document.documentElement;
+  h.style.setProperty('--vv-topo',TECLADO.topo+'px');h.style.setProperty('--vv-altura',TECLADO.altura+'px');
+  h.classList.toggle('teclado-aberto',alto>120);
+  if(typeof acPosicionar==='function')acPosicionar();
+}
+if(window.visualViewport){
+  visualViewport.addEventListener('resize',medirTeclado);
+  visualViewport.addEventListener('scroll',medirTeclado);
+}
+const SEL_BUSCA_CEL='input[placeholder^="🔎"],input.busca-larga,input.f-busca,input.lote-busca,input.multi-busca,'
+  +'#mesclaBusca,#vrCliTxt,#vrPecaTxt,#vCliente,#vDivNome,#encCliente,input[data-busca-cel]';
+var BUSCA_CEL={timers:[]};
+function campoDeBuscaCel(el){return !!(el&&el.tagName==='INPUT'&&el.matches&&el.matches(SEL_BUSCA_CEL));}
+function pararBuscaCel(){BUSCA_CEL.timers.forEach(clearTimeout);BUSCA_CEL.timers=[];}
+document.addEventListener('focusin',e=>{
+  if(!campoDeBuscaCel(e.target)||!telaEstreita())return;
+  pararBuscaCel();
+  // o teclado leva uns 300 ms para subir: confere algumas vezes enquanto ele sobe
+  BUSCA_CEL.timers=[80,350,700].map(ms=>setTimeout(()=>levarBuscaAoAlto(e.target),ms));
+});
+// a pessoa mexeu na tela (rolou a lista): não puxa mais nada
+document.addEventListener('touchstart',e=>{if(!campoDeBuscaCel(e.target))pararBuscaCel();},{passive:true,capture:true});
+document.addEventListener('wheel',pararBuscaCel,{passive:true,capture:true});
+// quem rola: a janela (lista grande dentro dela), a própria janela ou a página (null)
+function rolavelDaBusca(el){
+  const dlg=el.closest('dialog');
+  for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){
+    const oy=getComputedStyle(p).overflowY;
+    if((oy==='auto'||oy==='scroll')&&(p===dlg||p.clientHeight>window.innerHeight*0.4))return p;
+    if(p===dlg)return dlg;
+  }
+  return null;
+}
+function levarBuscaAoAlto(el){
+  if(!el||!el.isConnected||document.activeElement!==el||!telaEstreita())return;
+  const alvo=el.closest('.vr-busca,label.campo')||el;
+  const vv=window.visualViewport,topoV=vv?Math.max(0,vv.offsetTop):0;
+  const sc=rolavelDaBusca(el);
+  if(sc){
+    // o cabeçalho preso da janela (título e data da venda) fica por cima: a busca vai logo abaixo dele
+    const cabD=sc.querySelector(".dlg-cab"),fimCab=cabD&&getComputedStyle(cabD).position==="sticky"?cabD.getBoundingClientRect().bottom:0;
+    const topo=Math.max(sc.getBoundingClientRect().top,topoV,fimCab)+8,d=Math.round(alvo.getBoundingClientRect().top-topo);
+    if(Math.abs(d)<6)return;
+    if(d>0)folgaNoFim(sc,d);
+    sc.scrollTop+=d;
+  }else{
+    const cab=document.querySelector('.topo-cel');
+    const cabFim=cab&&getComputedStyle(cab).position==='sticky'?Math.max(0,cab.getBoundingClientRect().bottom):0;
+    const topo=Math.max(cabFim,topoV)+8,d=Math.round(alvo.getBoundingClientRect().top-topo);
+    if(Math.abs(d)<6)return;
+    if(d>0)folgaNaPagina(d);
+    window.scrollBy(0,d);
+  }
+}
+// espaço a mais no fim, para dar para rolar a busca até o alto (sai ao fechar a janela)
+function folgaNoFim(sc,d){
+  const falta=Math.ceil(sc.scrollTop+d+sc.clientHeight-sc.scrollHeight);
+  if(falta<=0)return;
+  let f=Array.prototype.find.call(sc.children,x=>x.classList.contains('busca-folga'));
+  if(!f){f=document.createElement('div');f.className='busca-folga';f.setAttribute('aria-hidden','true');sc.appendChild(f);}
+  f.style.height=((parseFloat(f.style.height)||0)+falta)+'px';
+  const dlg=sc.closest('dialog');
+  if(dlg&&!dlg._folgaBusca){dlg._folgaBusca=true;dlg.addEventListener('close',()=>dlg.querySelectorAll('.busca-folga').forEach(x=>x.remove()));}
+}
+// na página: espaço no fim da aba (sai ao trocar de aba — trocarTab)
+function folgaNaPagina(d){
+  const doc=document.documentElement,falta=Math.ceil(window.scrollY+d+window.innerHeight-doc.scrollHeight);
+  if(falta<=0)return;
+  const tab=document.querySelector('.tab.ativo');if(!tab)return;
+  tab.style.paddingBottom=((parseFloat(tab.style.paddingBottom)||0)+falta)+'px';
+  tab.dataset.folga='1';
+}
+function tirarFolgaDasAbas(){document.querySelectorAll('.tab[data-folga]').forEach(t=>{t.style.paddingBottom='';delete t.dataset.folga;});}
 function opcoes(lista,sel,rotulo){
   return lista.map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(rotulo?rotulo(x):x.nome)}</option>`).join('');
 }
@@ -7831,20 +7952,34 @@ function acDescricao(p){
   return partes.join(' · ');
 }
 /* desenha a lista; itens = [{nome, desc, realce, dado}] */
+/* v58.2: as sugestões abrem onde CABEM — embaixo do campo, ou em cima quando o teclado do celular
+   (ou o fim da janela) não deixa espaço. A altura acompanha o espaço que sobra (medirTeclado, part2). */
+function acPosicionar(){
+  const pop=$('acPop');if(!pop||!acCtx||!acCtx.el||!acCtx.el.isConnected)return;
+  const r=acCtx.el.getBoundingClientRect(),vv=window.visualViewport;
+  const topoV=vv?Math.max(0,vv.offsetTop):0,fimV=vv?vv.offsetTop+vv.height:window.innerHeight;
+  const embaixo=Math.floor(fimV-r.bottom-8),emcima=Math.floor(r.top-topoV-8);
+  pop.style.left=Math.max(4,Math.min(r.left,window.innerWidth-250))+'px';
+  pop.style.minWidth=Math.max(230,r.width)+'px';
+  if(embaixo>=160||embaixo>=emcima){
+    pop.style.top=(r.bottom+2)+'px';pop.style.bottom='';
+    pop.style.maxHeight=Math.max(110,Math.min(238,embaixo))+'px';
+  }else{
+    pop.style.top='';pop.style.bottom=(window.innerHeight-r.top+2)+'px';
+    pop.style.maxHeight=Math.max(110,Math.min(238,emcima))+'px';
+  }
+}
 function acMostrar(el,itens,aoEscolher){
   acFechar();
   if(!itens.length)return;
   acCtx={itens,hl:0,el,aoEscolher};
-  const r=el.getBoundingClientRect();
   const pop=document.createElement('div');pop.id='acPop';pop.className='ac-pop';
-  pop.style.left=Math.max(4,Math.min(r.left,window.innerWidth-250))+'px';
-  pop.style.top=(r.bottom+2)+'px';
-  pop.style.minWidth=Math.max(230,r.width)+'px';
   pop.innerHTML=itens.map((x,k)=>
     `<div class="ac-item${k===0?' hl':''}" onmousedown="acEscolher(${k})">
       <span class="ac-nome">${esc(x.nome)}</span>
       <span class="ac-cat" ${x.realce?'style="color:var(--ouro2)"':''}>${esc(x.desc||'')||'—'}</span></div>`).join('');
   (el.closest('dialog')||document.body).appendChild(pop);
+  acPosicionar();
 }
 function acAbrir(i,el){
   const termos=termosBusca(el.value);
@@ -8042,7 +8177,7 @@ function pintarDescPeca(i){
 }
 function renderItensVenda(){
   $('vItensBody').innerHTML=itensVenda.map((it,i)=>`<tr>
-    <td><input value="${esc(it.nome)}" placeholder="produto" autocomplete="off" oninput="itemVenda(${i},'nome',this.value);acAbrir(${i},this)" onfocus="acAbrir(${i},this)" onkeydown="acTeclas(event,()=>acAbrir(${i},this))" onblur="acBlur()">${it.produtoId?'':(it.nome.trim()?dicaItemNovo(it):'')}${gradeSelHTML(i)}${typeof parteSelHTML==='function'?parteSelHTML(i):''}${dicaPromoItem(it)}${descPecaHTML(i)}${typeof rifaNumsHTML==='function'?rifaNumsHTML(i):''}</td>
+    <td><input value="${esc(it.nome)}" placeholder="produto" autocomplete="off" data-busca-cel oninput="itemVenda(${i},'nome',this.value);acAbrir(${i},this)" onfocus="acAbrir(${i},this)" onkeydown="acTeclas(event,()=>acAbrir(${i},this))" onblur="acBlur()">${it.produtoId?'':(it.nome.trim()?dicaItemNovo(it):'')}${gradeSelHTML(i)}${typeof parteSelHTML==='function'?parteSelHTML(i):''}${dicaPromoItem(it)}${descPecaHTML(i)}${typeof rifaNumsHTML==='function'?rifaNumsHTML(i):''}</td>
     <td><input class="qtd" type="number" min="0" step="any" value="${it.qtd}" oninput="itemVenda(${i},'qtd',this.value)"${it.numeros?' readonly title="a quantidade é a dos números escolhidos"':''}></td>
     <td><span class="prc-box"><input class="prc" type="number" min="0" step="0.01" value="${it.preco}" oninput="itemVenda(${i},'preco',this.value)">${itemCobra(it)&&!it.numeros?`<button type="button" class="prc-desc${descUnitItem(it)>0.005?' on':''}" title="dar desconto nesta peça (em R$ ou %)" aria-label="Desconto nesta peça" onclick="abrirDescPeca(${i})">%</button>`:''}</span></td>
     <td class="num">${itemCobra(it)?fmt((+it.qtd||0)*(+it.preco||0)):'<span class="riscado">'+fmt((+it.qtd||0)*(+it.preco||0))+'</span><div class="st-aviso">'+esc(ROT_STATUS[it.status]||'')+'</div>'}</td>
@@ -9865,6 +10000,8 @@ function editarParcelasCliente(n){escolherAlvo(n,true,'Editar as parcelas de qua
 const ORDENS_FIADO=[['vence','Vence primeiro'],['valor','Maior valor'],['nome','Nome (A–Z)'],['local','Local']];
 function renderFiadoCorpo(){
   const u=ui.f,modo=u.filtro||'todos',loc=u.local||'',termos=termosBusca(u.busca),ord=u.ordem||'vence';
+  // v58.2: com texto na busca, no celular os cartões e avisos saem da frente do resultado (CSS)
+  if($('tab-fiado'))$('tab-fiado').classList.toggle('com-busca',termos.length>0);
   let pend=fiadosPendentes();
   if(modo!=='todos')pend=pend.filter(v=>recParcelas(v).some(p=>parcNoFiltro(p,modo)));
   if(loc)pend=pend.filter(v=>localDaVenda(v)===loc);
@@ -16040,7 +16177,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-18 04:08';
+const VERSAO_APP='2026-12-18 04:38';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -16143,8 +16280,7 @@ async function fazerLogin(){
     $('loginSenha').value='';
     atualizarChipNuvem();
     await sincronizarComNuvem({completo:true});
-    esperandoAcesso(false);
-    abrindoFim();
+    abrindoDepoisDoSync();   // v58.2: abre o painel — ou pergunta, se faltou internet
   }catch(e){
     esperandoAcesso(false);abrindoParar();
     erro.hidden=false;
@@ -17001,6 +17137,7 @@ async function sincronizarComNuvem(op){
   // enquanto estiver com o sistema antigo, nem sobe nem desce: só trabalha local
   if(NUVEM.desatualizado&&!o.completo)return;
   NUVEM.sincronizando=true;NUVEM.ultimoErro=null;atualizarChipNuvem();
+  if(o.completo)abrindoTentando();   // v58.2: a pergunta "sem internet" estava na tela
   try{
     await garantirToken();
     if(o.completo){
@@ -17036,6 +17173,8 @@ async function sincronizarComNuvem(op){
     }
   }finally{
     NUVEM.sincronizando=false;NUVEM.progresso=null;atualizarChipNuvem();
+    // v58.2: a tela "Abrindo sua loja" está na frente: abre o painel, ou pergunta se faltou internet
+    if(o.completo&&abrindoLigado())abrindoDepoisDoSync();
     // alguém pediu a sincronização completa enquanto esta (só de subida) rodava: vai agora
     if(NUVEM.pedeCompleto){NUVEM.pedeCompleto=false;if(!o.completo)setTimeout(()=>sincronizarComNuvem({completo:true}),100);}
   }
@@ -17511,12 +17650,13 @@ function esperandoAcesso(on){
    passa. A última linha termina = 100% → o lápis some, a logo dá um pulinho e o painel aparece.
    Só ao ENTRAR na conta (fazerLogin) e ao abrir um aparelho sem nada guardado ou sem a
    permissão guardada (iniciarNuvem) — no dia a dia o painel abre na hora, como sempre.
-   Nunca prende: sai sozinha em 30 s (internet caiu no meio). v58.1: o "abrir mesmo assim" de 8 s
+   v58.2: sem internet (ou nada chegando há 20 s) a pessoa ESCOLHE: "Tentar de novo" ou "Entrar sem
+   internet" (só com os dados e a permissão já no aparelho) — pedido do Luan. v58.1: o "abrir mesmo assim" de 8 s
    SAIU (o Luan: "nunca vi um site mostrar isso") — ele aparecia porque as listas vinham uma por
    uma (8–10 s), não por internet lenta; agora vêm 4 por vez (baixarDaNuvem). */
 var ABRINDO=null;
-// quanto esperar: o máximo na tela (a internet caiu no meio) e, depois do fim, se os quadros não andarem
-var ABRINDO_TEMPOS={maximo:30000,fimMax:3500};
+// quanto esperar: sem chegar nenhuma parte (aí pergunta) e, depois do fim, se os quadros não andarem
+var ABRINDO_TEMPOS={parado:20000,fimMax:3500};
 const AB_TEXTOS={produtos:'Trazendo as suas peças…',clientes:'Trazendo as clientes…',vendas:'Trazendo as vendas…',
   lancamentos:'Trazendo o financeiro…',mov_estoque:'Trazendo o estoque…',recebiveis:'Trazendo a maquininha…',
   pagamentos_fiado:'Trazendo o fiado…',descontos_fiado:'Trazendo o fiado…',planos_fiado:'Trazendo o fiado…',
@@ -17539,27 +17679,28 @@ function abrindoTexto(n){
 }
 function abrindoComecar(){
   if(abrindoLigado())return;
-  ABRINDO={on:true,feitos:0,desde:Date.now(),mostrado:0,alvo:0,fim:false,ult:0,timers:[]};
+  ABRINDO={on:true,feitos:0,desde:Date.now(),mostrado:0,alvo:0,fim:false,ult:0,timers:[],escolha:null};
+  abrindoEscolhaEsconder();
   const h=document.documentElement;
   h.classList.remove('abrindo-saindo');h.classList.add('abrindo-on');
   const lp=$('abLapis');if(lp){lp.style.transition='';lp.style.opacity='';}
   const lg=$('abLogo');if(lg)lg.classList.remove('pronto');
   abrindoPasso(0);abrindoDesenhar(0,0);
-  // a internet caiu no meio: o painel abre com o que está no aparelho e a sincronização segue por trás
-  ABRINDO.timers.push(setTimeout(()=>{esperandoAcesso(false);abrindoFechar();},ABRINDO_TEMPOS.maximo));
+  // nada chegando há muito tempo: pergunta o que fazer (v58.2)
+  ABRINDO.vigia=setInterval(abrindoVigiar,1000);
   requestAnimationFrame(abrindoQuadro);
 }
 // mais uma parte chegou (n = quantas já chegaram; texto = o que mostrar, senão o da ordem)
 function abrindoPasso(n,texto){
   if(!abrindoLigado())return;
   const tot=abrindoTotal(),k=Math.max(ABRINDO.feitos,Math.min(n,tot));
-  if(k!==ABRINDO.feitos||n===0){ABRINDO.feitos=k;ABRINDO.desde=Date.now();}
+  if(k!==ABRINDO.feitos||n===0){ABRINDO.feitos=k;ABRINDO.desde=Date.now();if(ABRINDO.escolha==="lenta")abrindoEscolhaEsconder();}
   if($('abOque')&&!ABRINDO.fim)$('abOque').textContent=(ABRINDO.feitos<abrindoTotal()&&texto)||abrindoTexto(ABRINDO.feitos);
 }
 // tudo chegou e o painel já está desenhado: termina a última linha e sai
 function abrindoFim(){
   if(!abrindoLigado()||ABRINDO.fim)return;
-  ABRINDO.fim=true;
+  ABRINDO.fim=true;abrindoEscolhaEsconder();
   if($('abOque'))$('abOque').textContent='Pronto!';
   // nos testes não há o que olhar: fecha na hora
   if(typeof caixaModoTeste==='function'&&caixaModoTeste()){abrindoFechar();return;}
@@ -17612,7 +17753,7 @@ function abrindoTerminou(){
 }
 function abrindoFechar(){
   if(!abrindoLigado())return;
-  ABRINDO.on=false;ABRINDO.timers.forEach(clearTimeout);
+  ABRINDO.on=false;ABRINDO.timers.forEach(clearTimeout);clearInterval(ABRINDO.vigia);
   const h=document.documentElement;
   if(typeof caixaModoTeste==='function'&&caixaModoTeste()){h.classList.remove('abrindo-on','abrindo-saindo');return;}
   h.classList.add('abrindo-saindo');
@@ -17626,8 +17767,69 @@ function abrindoFechar(){
 }
 // a tela de entrada vai aparecer: sai sem animação
 function abrindoParar(){
-  if(ABRINDO){ABRINDO.on=false;ABRINDO.timers.forEach(clearTimeout);}
+  if(ABRINDO){ABRINDO.on=false;ABRINDO.timers.forEach(clearTimeout);clearInterval(ABRINDO.vigia);}
+  abrindoEscolhaEsconder();
   document.documentElement.classList.remove('abrindo-on','abrindo-saindo');
+}
+/* ---------- v58.2: sem internet na hora de abrir, a pessoa escolhe ----------
+   Pedido do Luan (18/12/2026): "é bom ser escolha do cliente… a opção de entrar offline ou tentar
+   a conexão de novo, e avisa só os riscos do offline brevemente". Aparece na tela "Abrindo sua
+   loja" quando: a internet falhou (na hora — o aparelho sabe em 1 s que está sem rede) ou nenhuma
+   parte chegou há ABRINDO_TEMPOS.parado (20 s). "Entrar sem internet" só aparece com os dados E a
+   permissão já guardados neste aparelho (sem eles não há o que mostrar, e a pessoa poderia ver abas
+   que não são dela). Nada entra sozinho: a pessoa decide. Se a internet voltar enquanto a pergunta
+   está na tela, a sincronização que começar resolve sozinha (abrindoDepoisDoSync no fim dela). */
+function podeEntrarSemInternet(){return !!NUVEM.acesso&&!aparelhoSemDados();}
+function abrindoVigiar(){
+  if(!abrindoLigado()||ABRINDO.fim||ABRINDO.escolha)return;
+  if(Date.now()-ABRINDO.desde>=ABRINDO_TEMPOS.parado)abrindoEscolha('lenta');
+}
+function abrindoEscolha(qual){
+  if(!abrindoLigado()||ABRINDO.fim)return;
+  ABRINDO.escolha=qual;
+  const pode=podeEntrarSemInternet(),lenta=qual==='lenta';
+  if($('abSnTit'))$('abSnTit').textContent=lenta?'A internet está muito lenta':'Sem conexão com a internet';
+  if($('abSnTxt'))$('abSnTxt').textContent=pode
+    ?'Dá para entrar e usar o que está guardado neste aparelho. O que você fizer fica salvo aqui e vai para a nuvem sozinho quando a internet voltar — só que vendas e estoque feitos em outro aparelho não aparecem até lá.'
+    :'Este aparelho ainda não tem os dados da loja: na primeira vez é preciso internet. Confira o Wi-Fi ou os dados móveis e tente de novo.';
+  if($('abBtOffline'))$('abBtOffline').hidden=!pode;
+  if($('abOque'))$('abOque').textContent=lenta?'Os dados estão demorando…':'Sem internet';
+  if($('abSemNet'))$('abSemNet').hidden=false;
+}
+function abrindoEscolhaEsconder(){
+  const b=$('abSemNet');if(b)b.hidden=true;
+  if(ABRINDO)ABRINDO.escolha=null;
+}
+// a sincronização da abertura terminou (bem ou mal): abre o painel ou pergunta
+function abrindoDepoisDoSync(){
+  if(!abrindoLigado()){esperandoAcesso(false);return;}
+  if(ABRINDO.fim)return;
+  const e=NUVEM.ultimoErro;
+  if(e&&erroDeRede(e)){abrindoEscolha('rede');return;}
+  esperandoAcesso(false);abrindoFim();
+}
+// uma sincronização completa começou com a pergunta na tela (a internet voltou, ou "Tentar de novo")
+function abrindoTentando(){
+  if(!abrindoLigado()||ABRINDO.fim||ABRINDO.escolha!=='rede')return;
+  abrindoEscolhaEsconder();ABRINDO.desde=Date.now();
+  if($('abOque'))$('abOque').textContent='Tentando de novo…';
+}
+function recarregarPainel(){location.reload();}
+async function abrindoTentar(){
+  if(!abrindoLigado())return;
+  // conexão travada no meio do caminho não tem como ser cancelada daqui: recarregar é o "de novo" de verdade
+  if(NUVEM.sincronizando&&ABRINDO.escolha==='lenta'){recarregarPainel();return;}
+  ABRINDO.escolha='rede';abrindoTentando();
+  if(NUVEM.sincronizando)return;   // uma já está a caminho: o fim dela decide
+  await sincronizarComNuvem({completo:true});
+  abrindoDepoisDoSync();
+}
+function abrindoSemInternet(){
+  if(!abrindoLigado()||!podeEntrarSemInternet())return;
+  abrindoEscolhaEsconder();
+  esperandoAcesso(false);abrindoFechar();
+  atualizarChipNuvem();
+  toast('Sem internet: usando os dados deste aparelho. Quando a internet voltar, tudo vai para a nuvem sozinho.');
 }
 async function buscarAcesso(){
   try{
@@ -18149,14 +18351,17 @@ async function iniciarNuvem(){
   try{
     await garantirToken();
     await sincronizarComNuvem({completo:true});
-    esperandoAcesso(false);abrindoFim();
+    abrindoDepoisDoSync();   // v58.2: abre o painel — ou pergunta, se faltou internet
   }catch(e){
-    esperandoAcesso(false);abrindoFim();
     if(erroDeRede(e)){
       // offline com sessão válida: segue trabalhando local e tenta depois
       NUVEM.ultimoErro=e;atualizarChipNuvem();
+      // v58.2: com a tela "Abrindo sua loja" na frente, a pessoa escolhe (tentar de novo / entrar sem internet)
+      if(abrindoLigado()){abrindoDepoisDoSync();return;}
+      esperandoAcesso(false);
       toast('Sem conexão agora — trabalhando com os dados deste aparelho.');
     }else{
+      esperandoAcesso(false);abrindoFim();
       limparSessao();NUVEM.modo='indefinido';mostrarLogin();
     }
   }
@@ -19347,6 +19552,10 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":58.2,"data":"2026-12-18","itens":[
+"Busca no celular: o campo sobe para o alto da tela e o resultado aparece logo embaixo, sem ficar atrás do teclado — nas listas de escolha, nas sugestões de cliente e de peça e na busca de cada tela. No Fiado, os cartões saem da frente enquanto você busca.",
+"Sem internet na hora de entrar: a tela pergunta se você quer tentar de novo ou entrar com o que está guardado no aparelho, e avisa que o que for feito em outro aparelho só aparece quando a internet voltar."
+]},
 {"n":58.1,"data":"2026-12-18","itens":[
 "Entrar na conta ficou bem mais rápido: o painel agora traz várias listas da nuvem ao mesmo tempo (antes vinha uma por uma). E a barrinha só chega a 100% quando o painel está pronto de verdade."
 ]},
