@@ -1804,6 +1804,32 @@ label.linha.lin-chave{flex-direction:row-reverse;justify-content:space-between;a
   .painel{padding:1.1rem 1rem}
 }
 
+/* ===== v58 (18/12/2026): "Abrindo sua loja" — o lápis escreve as 3 linhas da logo ===== */
+.abrindo{position:fixed;inset:0;z-index:9000;align-items:center;justify-content:center;
+  background:var(--bg);transition:opacity .45s ease}
+html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
+.abrindo::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:
+    linear-gradient(90deg,transparent 46px,var(--margem) 46px,var(--margem) 48px,transparent 48px),
+    repeating-linear-gradient(180deg,transparent 0,transparent 33px,var(--borda) 33px,var(--borda) 34px)}
+/* o conteúdo só aparece depois de 1/4 de segundo: no dia a dia a tela some antes disso */
+.ab-caixa{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:24px;animation:abAparece .3s ease .25s both}
+@keyframes abAparece{from{opacity:0}to{opacity:1}}
+.ab-logo{width:172px;height:172px;overflow:visible;filter:drop-shadow(0 14px 22px rgba(60,40,5,.18))}
+.ab-logo.pronto{animation:abPop .5s ease}
+@keyframes abPop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.ab-tit{font-family:Literata,Georgia,serif;font-weight:600;font-size:1.3rem;margin:26px 0 4px;color:var(--texto)}
+.ab-oque{font-size:.95rem;color:var(--texto2);min-height:1.4em;margin:0 0 14px}
+.ab-barra{display:flex;align-items:center;gap:10px}
+.ab-trilho{width:220px;height:7px;border-radius:99px;background:var(--painel3);overflow:hidden;
+  box-shadow:inset 0 0 0 1px var(--borda)}
+.ab-enche{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--logo1),var(--logo2))}
+.ab-pct{font-size:.85rem;font-weight:600;color:var(--texto2);min-width:2.6em;text-align:left;font-variant-numeric:tabular-nums}
+.ab-pular{margin-top:22px;font:inherit;font-size:.85rem;color:var(--texto2);background:none;border:0;
+  text-decoration:underline;cursor:pointer;opacity:0;transition:opacity .4s;pointer-events:none;min-height:44px}
+.ab-pular.ver{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){#abLapis{display:none}.ab-logo.pronto{animation:none}}
 /* ===== V21 (15/12/2026) ===== */
 /* V21 (15/12): compra dividida com outra cliente */
 .v-div{margin-top:.6rem}
@@ -1950,8 +1976,10 @@ label.linha.lin-chave{flex-direction:row-reverse;justify-content:space-between;a
 <style>
 html.aguardando-acesso #nav,html.aguardando-acesso #navCel,html.aguardando-acesso main,
 html.aguardando-acesso #avisoCobranca{visibility:hidden}
-html.aguardando-acesso body::after{content:"Carregando sua loja…";position:fixed;left:50%;top:45%;
-  transform:translate(-50%,-50%);color:var(--texto2);font-size:.95rem;letter-spacing:.3px}
+/* v58: no lugar do texto "Carregando sua loja…", a tela "Abrindo sua loja" (#abrindo, logo
+   abaixo). Ela aparece já aqui, antes de qualquer script, e o part7 anima (abrindo*). */
+#abrindo{display:none}
+html.aguardando-acesso #abrindo,html.abrindo-on #abrindo{display:flex}
 </style>
 <script>
 /* aparência do painel (claro/escuro) antes do primeiro desenho — ver aplicarAparencia() no part2 */
@@ -1981,6 +2009,49 @@ try{
     </g>
   </symbol>
 </defs></svg>
+<!-- v58 (pedido do Luan, 18/12): "Abrindo sua loja" — ao entrar na conta e ao abrir um aparelho sem
+     nada guardado, o lápis escreve as 3 linhas da logo enquanto os dados chegam (part7, abrindo*).
+     A logo é a mesma do #marcaCaderneta, com as 3 linhas separadas para o lápis escrever. -->
+<div class="abrindo" id="abrindo" aria-busy="true">
+  <div class="ab-caixa">
+    <svg class="ab-logo" id="abLogo" viewBox="0 0 512 512" role="img" aria-label="Cadernota">
+      <defs><filter id="abSombra" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="5" dy="9" stdDeviation="4" flood-color="#2a1a00" flood-opacity=".28"/></filter></defs>
+      <rect width="512" height="512" rx="110" fill="url(#marcaOuro)"/>
+      <g transform="matrix(.94465 0 0 .94465 -466.66 -205.93)">
+        <path fill="#15130F" d="M740 312 H869 A32.5 32.5 0 0 1 869 377 H752 C692 377 644 427 644 489 C644 551 692 601 752 601 H869 A32 32 0 0 1 869 665 H740 C645 665 568 586 568 489 C568 391 645 312 740 312 Z"/>
+        <g fill="none" stroke="#15130F" stroke-width="18" stroke-linecap="round" opacity=".13">
+          <path d="M718 456 C735 446 750 440 770 443 C792 447 806 451 835 440"/>
+          <path d="M719 508 C736 498 751 492 771 495 C793 499 807 503 835 493"/>
+          <path d="M721 560 C737 550 752 545 772 548 C794 552 807 556 835 545"/>
+        </g>
+        <g fill="none" stroke="#15130F" stroke-width="18" stroke-linecap="round">
+          <path class="ab-linha" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M718 456 C735 446 750 440 770 443 C792 447 806 451 835 440"/>
+          <path class="ab-linha" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M719 508 C736 498 751 492 771 495 C793 499 807 503 835 493"/>
+          <path class="ab-linha" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M721 560 C737 550 752 545 772 548 C794 552 807 556 835 545"/>
+        </g>
+        <path d="M946 420 C958 416 955 396 928 396 H920 C902 396 892 403 892 413 C892 422 901 426 912 423 V437 M946 482 C958 478 955 458 928 458 H920 C902 458 892 465 892 475 C892 484 901 488 912 485 V503 M946 552 C958 548 955 528 928 528 H920 C902 528 892 535 892 545 C892 554 901 558 912 555 V606" fill="none" stroke="#15130F" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+        <path fill="#15130F" d="M903 367 L916 377 L903 381 Z M902.5 560 H921.5 V601 C921.5 609 917 616 910 620 L902.5 606 Z"/>
+        <!-- o lápis, deitado com a ponta no (0,0): o part7 põe a ponta no fim da tinta -->
+        <g id="abLapis" filter="url(#abSombra)" stroke="#FFF6E2" stroke-width="2.5" stroke-linejoin="round" transform="translate(718 456) rotate(-52) scale(1.3)">
+          <polygon points="0,0 11,-4.2 11,4.2" fill="#2A2620"/>
+          <polygon points="11,-4.2 36,-14 36,14 11,4.2" fill="#F1D7A2"/>
+          <rect x="36" y="-14" width="120" height="28" fill="#1E1B15"/>
+          <rect x="36" y="-14" width="120" height="9" fill="#3B352B" stroke="none"/>
+          <rect x="156" y="-14.5" width="15" height="29" fill="#D3CCBC"/>
+          <path d="M161 -14 V14 M166 -14 V14" stroke="#A29B8B" stroke-width="2"/>
+          <rect x="171" y="-13" width="17" height="26" rx="6" fill="#E39B8B"/>
+        </g>
+      </g>
+    </svg>
+    <div class="ab-tit">Abrindo sua loja</div>
+    <p class="ab-oque" id="abOque" role="status" aria-live="polite">Conferindo o seu acesso…</p>
+    <div class="ab-barra">
+      <div class="ab-trilho"><div class="ab-enche" id="abEnche"></div></div>
+      <span class="ab-pct" id="abPct">0%</span>
+    </div>
+    <button class="ab-pular" id="abPular" type="button" onclick="abrindoPular()">A internet está lenta — abrir mesmo assim</button>
+  </div>
+</div>
 <!-- tela de entrada: só aparece quando a nuvem está ligada e não há sessão salva -->
 <div id="telaLogin" class="login-fundo" hidden>
   <form class="login-caixa" id="formLogin" onsubmit="event.preventDefault();fazerLogin()">
@@ -12259,6 +12330,7 @@ function avisoViradaDoMes(){
   try{
     if(caixaModoTeste())return;
     if(document.documentElement.classList.contains('aguardando-acesso'))return;
+    if(typeof abrindoLigado==='function'&&abrindoLigado())return;   // v58: a tela "Abrindo sua loja" ainda está na frente
     if($('telaLogin')&&!$('telaLogin').hidden)return;
     if(!window.dlgVirada||document.querySelector('dialog[open]'))return;
     const v=viradaPendente();if(!v)return;
@@ -15972,7 +16044,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-17 20:21';
+const VERSAO_APP='2026-12-18 03:40';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -16070,13 +16142,15 @@ async function fazerLogin(){
        "carregando" no lugar das abas até a nuvem responder. */
     NUVEM.acesso=lerAcessoLocal();
     if(NUVEM.acesso){aplicarPermissoesNaTela();esperandoAcesso(false);}else esperandoAcesso(true);
+    abrindoComecar();   // v58: o lápis escreve a logo enquanto os dados chegam
     $('telaLogin').hidden=true;
     $('loginSenha').value='';
     atualizarChipNuvem();
     await sincronizarComNuvem({completo:true});
     esperandoAcesso(false);
+    abrindoFim();
   }catch(e){
-    esperandoAcesso(false);
+    esperandoAcesso(false);abrindoParar();
     erro.hidden=false;
     erro.textContent=erroDeRede(e)
       ? 'Sem conexão. Você pode trabalhar sem conexão por agora.'
@@ -16108,6 +16182,7 @@ function sairDaContaAgora(){
   mostrarLogin();
 }
 function mostrarLogin(){
+  abrindoParar();   // v58
   const t=$('telaLogin');if(!t)return;
   t.hidden=false;
   conferirGoogle();
@@ -16602,7 +16677,8 @@ async function baixarTabela(tab){
 }
 async function baixarDaNuvem(){
   const vindo={};
-  for(const t of TABELAS){
+  for(let iT=0;iT<TABELAS.length;iT++){
+    const t=TABELAS[iT];
     try{
       vindo[t.lista]=(await baixarTabela(t.tab)).map(l=>l.dados);
       if(t.opcional&&NUVEM.semTabela)NUVEM.semTabela[t.tab]=false;
@@ -16610,9 +16686,10 @@ async function baixarDaNuvem(){
       // tabela nova que o banco ainda não tem: fica de fora desta vez (null = "não sei")
       if(t.opcional&&e&&e.status===404){(NUVEM.semTabela||(NUVEM.semTabela={}))[t.tab]=true;vindo[t.lista]=null;continue;}
       throw e;
-    }
+    }finally{abrindoPasso(iT+2);}   // v58: mais uma lista chegou (a 1ª parte é o acesso)
   }
   const linhas=await chamarApi('/rest/v1/config?select=id,dados');
+  abrindoPasso(TABELAS.length+2);   // v58: a configuração chegou — agora é só arrumar
   const achar=id=>{const l=(linhas||[]).find(x=>x.id===id);return l?l.dados:null;};
   return {listas:vindo,config:achar('unico'),meta:achar('meta')};
 }
@@ -16918,6 +16995,7 @@ async function sincronizarComNuvem(op){
       // o dono mudou o acesso desta pessoa: a tela precisa acompanhar sem ela sair e entrar
       const ch=a=>a?String(a.papel)+'|'+JSON.stringify(a.ajustes||{}):'',antes=ch(NUVEM.acesso);
       await buscarAcesso();await buscarAssinatura();
+      abrindoPasso(1);   // v58: a 1ª parte (o acesso) chegou
       if(antes&&ch(NUVEM.acesso)&&ch(NUVEM.acesso)!==antes)NUVEM.acessoMudou=true;
     }
     /* Assinatura vencida para a sincronização, nunca o trabalho: o painel
@@ -17412,6 +17490,132 @@ function lerAcessoLocal(){
 }
 function esperandoAcesso(on){
   document.documentElement.classList.toggle('aguardando-acesso',!!on);
+}
+/* ---------- v58: "Abrindo sua loja" ----------
+   Pedido do Luan (18/12/2026): ao entrar na conta, o painel aparecia VAZIO enquanto os dados
+   chegavam. Agora o lápis escreve as 3 linhas da logo (#abrindo, part1) e anda conforme as
+   partes chegam de verdade: o acesso, cada lista de TABELAS e a configuração (13 partes).
+   Quando uma parte demora (vendas), a barra anda devagarzinho até perto do fim dela, nunca
+   passa. A última linha termina = 100% → o lápis some, a logo dá um pulinho e o painel aparece.
+   Só ao ENTRAR na conta (fazerLogin) e ao abrir um aparelho sem nada guardado ou sem a
+   permissão guardada (iniciarNuvem) — no dia a dia o painel abre na hora, como sempre.
+   Nunca prende: "abrir mesmo assim" depois de 8 s e fecha sozinha em 90 s. */
+var ABRINDO=null;
+// quanto esperar: "abrir mesmo assim", o máximo na tela e, depois do fim, se os quadros não andarem
+var ABRINDO_TEMPOS={pular:8000,maximo:90000,fimMax:3500};
+const AB_TEXTOS={produtos:'Trazendo as suas peças…',clientes:'Trazendo as clientes…',vendas:'Trazendo as vendas…',
+  lancamentos:'Trazendo o financeiro…',mov_estoque:'Trazendo o estoque…',recebiveis:'Trazendo a maquininha…',
+  pagamentos_fiado:'Trazendo o fiado…',descontos_fiado:'Trazendo o fiado…',planos_fiado:'Trazendo o fiado…',
+  fechamentos:'Trazendo os fechamentos…',encomendas:'Trazendo as encomendas…'};
+// cada linha: escreve num pedaço e o resto é o lápis voltando para o começo da de baixo
+const AB_ESCREVE=[0.28,0.28,1/3],AB_COMECO=[0,1/3,2/3];
+function abrindoTotal(){return TABELAS.length+2;}     // acesso + as listas + a configuração
+function abrindoLigado(){return !!(ABRINDO&&ABRINDO.on);}
+function aparelhoSemDados(){
+  return !(dados.vendas||[]).length&&!(dados.produtos||[]).length
+       &&!(dados.clientes||[]).length&&!(dados.lancamentos||[]).length;
+}
+// o que está vindo agora, com n partes já recebidas
+function abrindoTexto(n){
+  if(n<=0)return 'Conferindo o seu acesso…';
+  const t=TABELAS[n-1];
+  if(t)return AB_TEXTOS[t.tab]||'Trazendo os seus dados…';
+  if(n===TABELAS.length+1)return 'Trazendo as configurações…';
+  return 'Arrumando tudo…';
+}
+function abrindoComecar(){
+  if(abrindoLigado())return;
+  ABRINDO={on:true,feitos:0,desde:Date.now(),mostrado:0,alvo:0,fim:false,ult:0,timers:[]};
+  const h=document.documentElement;
+  h.classList.remove('abrindo-saindo');h.classList.add('abrindo-on');
+  const lp=$('abLapis');if(lp){lp.style.transition='';lp.style.opacity='';}
+  const lg=$('abLogo');if(lg)lg.classList.remove('pronto');
+  const pl=$('abPular');if(pl)pl.classList.remove('ver');
+  abrindoPasso(0);abrindoDesenhar(0,0);
+  ABRINDO.timers.push(setTimeout(()=>{if(abrindoLigado()&&$('abPular'))$('abPular').classList.add('ver');},ABRINDO_TEMPOS.pular));
+  ABRINDO.timers.push(setTimeout(abrindoFechar,ABRINDO_TEMPOS.maximo));
+  requestAnimationFrame(abrindoQuadro);
+}
+// mais uma parte chegou (n = quantas já chegaram)
+function abrindoPasso(n){
+  if(!abrindoLigado())return;
+  const tot=abrindoTotal(),k=Math.max(ABRINDO.feitos,Math.min(n,tot));
+  if(k!==ABRINDO.feitos||n===0){ABRINDO.feitos=k;ABRINDO.desde=Date.now();}
+  if($('abOque')&&!ABRINDO.fim)$('abOque').textContent=abrindoTexto(ABRINDO.feitos);
+}
+// tudo chegou e o painel já está desenhado: termina a última linha e sai
+function abrindoFim(){
+  if(!abrindoLigado()||ABRINDO.fim)return;
+  ABRINDO.fim=true;
+  if($('abOque'))$('abOque').textContent='Pronto!';
+  // nos testes não há o que olhar: fecha na hora
+  if(typeof caixaModoTeste==='function'&&caixaModoTeste()){abrindoFechar();return;}
+  // celular com a aba em segundo plano não desenha quadros: fecha assim mesmo
+  ABRINDO.timers.push(setTimeout(abrindoFechar,ABRINDO_TEMPOS.fimMax));
+}
+function abrindoPonto(i,f){
+  const L=document.querySelectorAll('#abrindo .ab-linha')[i];
+  try{const n=L.getTotalLength();return L.getPointAtLength(n*Math.max(0,Math.min(1,f)));}
+  catch(e){return {x:718,y:456+52*i};}
+}
+// p = 0..1 do caminho todo; t = relógio (para o lápis balançar)
+function abrindoDesenhar(p,t){
+  const linhas=document.querySelectorAll('#abrindo .ab-linha'),lp=$('abLapis');
+  if(!linhas.length)return;
+  for(let i=0;i<3;i++){
+    const f=Math.max(0,Math.min(1,(p-AB_COMECO[i])/AB_ESCREVE[i]));
+    linhas[i].setAttribute('stroke-dashoffset',String(+(1-f).toFixed(4)));
+  }
+  const i=p>=2/3?2:p>=1/3?1:0,f=(p-AB_COMECO[i])/AB_ESCREVE[i];
+  let x,y,ergue=0;
+  if(f<=1||i===2){const q=abrindoPonto(i,Math.min(f,1));x=q.x;y=q.y;}
+  else{ // voltando para o começo da linha de baixo, com o lápis erguido
+    const k=(p-AB_COMECO[i]-AB_ESCREVE[i])/(1/3-AB_ESCREVE[i]),a=abrindoPonto(i,1),b=abrindoPonto(i+1,0),s=k*k*(3-2*k);
+    x=a.x+(b.x-a.x)*s;y=a.y+(b.y-a.y)*s;ergue=Math.sin(Math.PI*k)*16;
+  }
+  const bal=(ABRINDO&&ABRINDO.fim)?0:Math.sin(t/95)*2.2+Math.sin(t/41)*0.8;
+  if(lp)lp.setAttribute('transform','translate('+x.toFixed(1)+' '+(y-ergue).toFixed(1)+') rotate('+(-52+bal).toFixed(2)+') scale(1.3)');
+  if($('abEnche'))$('abEnche').style.width=(p*100).toFixed(1)+'%';
+  if($('abPct'))$('abPct').textContent=Math.round(p*100)+'%';
+}
+function abrindoQuadro(t){
+  if(!abrindoLigado())return;
+  const A=ABRINDO,dt=Math.max(0,Math.min(0.05,(t-(A.ult||t))/1000));A.ult=t;
+  const tot=abrindoTotal(),base=A.feitos/tot,prox=Math.min(1,(A.feitos+1)/tot);
+  A.alvo=A.fim?1:Math.max(A.alvo,base+(prox-base)*0.85*(1-Math.exp(-(Date.now()-A.desde)/1800)));
+  // velocidade de quem escreve: no máximo meia logo por segundo (no fim, um pouco mais)
+  const vel=A.fim?1.2:0.5,falta=A.alvo-A.mostrado;
+  if(falta>0)A.mostrado+=Math.min(falta,Math.max(0.15*dt,Math.min(vel*dt,falta*dt*4)));
+  abrindoDesenhar(A.mostrado,t);
+  if(A.fim&&A.mostrado>=0.999){abrindoTerminou();return;}
+  requestAnimationFrame(abrindoQuadro);
+}
+function abrindoTerminou(){
+  const lp=$('abLapis'),lg=$('abLogo');
+  if(lp){lp.style.transition='opacity .3s';lp.style.opacity='0';}
+  if(lg)lg.classList.add('pronto');
+  ABRINDO.timers.push(setTimeout(abrindoFechar,550));
+}
+function abrindoFechar(){
+  if(!abrindoLigado())return;
+  ABRINDO.on=false;ABRINDO.timers.forEach(clearTimeout);
+  const h=document.documentElement;
+  if(typeof caixaModoTeste==='function'&&caixaModoTeste()){h.classList.remove('abrindo-on','abrindo-saindo');return;}
+  h.classList.add('abrindo-saindo');
+  setTimeout(()=>{
+    if(abrindoLigado())return;
+    h.classList.remove('abrindo-on','abrindo-saindo');
+    // os avisos que esperaram a tela sair (virada do mês, novidades)
+    if(typeof avisoViradaDoMes==='function')setTimeout(avisoViradaDoMes,500);
+    if(typeof avisoNovidades==='function')setTimeout(avisoNovidades,900);
+  },460);
+}
+// a internet está lenta: mostra o painel agora e os dados continuam chegando por trás
+function abrindoPular(){esperandoAcesso(false);abrindoFechar();}
+// a tela de entrada vai aparecer: sai sem animação
+function abrindoParar(){
+  if(ABRINDO){ABRINDO.on=false;ABRINDO.timers.forEach(clearTimeout);}
+  document.documentElement.classList.remove('abrindo-on','abrindo-saindo');
 }
 async function buscarAcesso(){
   try{
@@ -17925,15 +18129,17 @@ async function iniciarNuvem(){
      tela aparecer. Só no primeiríssimo acesso o painel espera a nuvem. */
   const conhecido=lerAcessoLocal();
   if(conhecido){NUVEM.acesso=conhecido;aplicarPermissoesNaTela();esperandoAcesso(false);}
+  // v58: sem a permissão guardada ou sem nada neste aparelho, a tela "Abrindo sua loja" acompanha
+  if(!conhecido||aparelhoSemDados())abrindoComecar();
   // rede travada nunca pode deixar a pessoa olhando uma tela vazia
   setTimeout(()=>esperandoAcesso(false),10000);
   atualizarChipNuvem();
   try{
     await garantirToken();
     await sincronizarComNuvem({completo:true});
-    esperandoAcesso(false);
+    esperandoAcesso(false);abrindoFim();
   }catch(e){
-    esperandoAcesso(false);
+    esperandoAcesso(false);abrindoFim();
     if(erroDeRede(e)){
       // offline com sessão válida: segue trabalhando local e tenta depois
       NUVEM.ultimoErro=e;atualizarChipNuvem();
@@ -19129,6 +19335,9 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":58,"data":"2026-12-18","itens":[
+"Ao entrar na conta (ou abrir num aparelho novo), o painel não aparece mais vazio enquanto os dados chegam: um lápis escreve as linhas do caderno da logo e a barrinha embaixo mostra quanto falta. Quando a última linha termina, o painel abre já com tudo. No dia a dia ele continua abrindo na hora."
+]},
 {"n":57.4,"data":"2026-12-17","itens":[
 "Peça que você vende separado (trio que sai só um par, conjunto que sai só o colar): o bloco do cadastro ficou mais claro — \"Cada trio vem com: [3] × [Par de brinco]\" e embaixo \"Preço de 1 par de brinco sozinho\". O preço do par já vem sozinho do preço do trio (trio de R$ 30 = R$ 10 o par) e o custo também é repartido; dá para mudar se quiser vender por outro preço. Embaixo aparece o que acontece na venda, com o custo e o lucro do par."
 ]},
@@ -19205,6 +19414,7 @@ function avisoNovidades(){
   try{
     if(!appNoNavegador())return;          // arquivo do computador (testes, prévia): nunca sozinho
     if(typeof caixaModoTeste==='function'&&caixaModoTeste())return;
+    if(typeof abrindoLigado==='function'&&abrindoLigado())return;   // v58
     const atual=novidadeAtual();if(!atual)return;
     const vistas=novidadesVistas();
     if(vistas!=null&&vistas>=atual.n)return;
