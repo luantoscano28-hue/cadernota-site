@@ -1826,9 +1826,6 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
   box-shadow:inset 0 0 0 1px var(--borda)}
 .ab-enche{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--logo1),var(--logo2))}
 .ab-pct{font-size:.85rem;font-weight:600;color:var(--texto2);min-width:2.6em;text-align:left;font-variant-numeric:tabular-nums}
-.ab-pular{margin-top:22px;font:inherit;font-size:.85rem;color:var(--texto2);background:none;border:0;
-  text-decoration:underline;cursor:pointer;opacity:0;transition:opacity .4s;pointer-events:none;min-height:44px}
-.ab-pular.ver{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){#abLapis{display:none}.ab-logo.pronto{animation:none}}
 /* ===== V21 (15/12/2026) ===== */
 /* V21 (15/12): compra dividida com outra cliente */
@@ -2049,7 +2046,6 @@ try{
       <div class="ab-trilho"><div class="ab-enche" id="abEnche"></div></div>
       <span class="ab-pct" id="abPct">0%</span>
     </div>
-    <button class="ab-pular" id="abPular" type="button" onclick="abrindoPular()">A internet está lenta — abrir mesmo assim</button>
   </div>
 </div>
 <!-- tela de entrada: só aparece quando a nuvem está ligada e não há sessão salva -->
@@ -16044,7 +16040,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-18 03:40';
+const VERSAO_APP='2026-12-18 04:08';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -16675,21 +16671,37 @@ async function baixarTabela(tab){
   }
   return todas;
 }
+/* v58.1: as listas vêm VÁRIAS AO MESMO TEMPO (4 por vez, mais a configuração). Antes era uma
+   por uma — ~20 idas ao servidor em fila, 8 a 10 s ao entrar numa loja de verdade (era isso
+   que fazia o "abrir mesmo assim" aparecer até com internet boa). Cada lista continua vindo
+   INTEIRA, página a página (baixarTabela), e nada é juntado antes de TODAS chegarem: o que
+   vem depois (sincronizarTudo) é igual a antes. Uma lista que dá erro derruba tudo, como antes. */
+const BAIXAR_JUNTAS=4;
 async function baixarDaNuvem(){
-  const vindo={};
-  for(let iT=0;iT<TABELAS.length;iT++){
-    const t=TABELAS[iT];
+  const vindo={},feitas=new Set();
+  // a tela "Abrindo sua loja": mais uma parte chegou; o texto diz uma que ainda falta
+  const chegou=nome=>{
+    feitas.add(nome);
+    const falta=TABELAS.find(x=>!feitas.has(x.tab));
+    abrindoPasso(1+feitas.size,falta?AB_TEXTOS[falta.tab]:(feitas.has('config')?'Arrumando tudo…':'Trazendo as configurações…'));
+  };
+  const umaLista=async t=>{
     try{
       vindo[t.lista]=(await baixarTabela(t.tab)).map(l=>l.dados);
       if(t.opcional&&NUVEM.semTabela)NUVEM.semTabela[t.tab]=false;
     }catch(e){
       // tabela nova que o banco ainda não tem: fica de fora desta vez (null = "não sei")
-      if(t.opcional&&e&&e.status===404){(NUVEM.semTabela||(NUVEM.semTabela={}))[t.tab]=true;vindo[t.lista]=null;continue;}
-      throw e;
-    }finally{abrindoPasso(iT+2);}   // v58: mais uma lista chegou (a 1ª parte é o acesso)
-  }
-  const linhas=await chamarApi('/rest/v1/config?select=id,dados');
-  abrindoPasso(TABELAS.length+2);   // v58: a configuração chegou — agora é só arrumar
+      if(t.opcional&&e&&e.status===404){(NUVEM.semTabela||(NUVEM.semTabela={}))[t.tab]=true;vindo[t.lista]=null;}
+      else throw e;
+    }
+    chegou(t.tab);
+  };
+  let prox=0;
+  const ajudante=async()=>{while(prox<TABELAS.length)await umaLista(TABELAS[prox++]);};
+  const pedirConfig=chamarApi('/rest/v1/config?select=id,dados').then(l=>{chegou('config');return l;});
+  const ajudantes=[];for(let k=0;k<BAIXAR_JUNTAS;k++)ajudantes.push(ajudante());
+  const resp=await Promise.all([pedirConfig].concat(ajudantes));
+  const linhas=resp[0];
   const achar=id=>{const l=(linhas||[]).find(x=>x.id===id);return l?l.dados:null;};
   return {listas:vindo,config:achar('unico'),meta:achar('meta')};
 }
@@ -17499,10 +17511,12 @@ function esperandoAcesso(on){
    passa. A última linha termina = 100% → o lápis some, a logo dá um pulinho e o painel aparece.
    Só ao ENTRAR na conta (fazerLogin) e ao abrir um aparelho sem nada guardado ou sem a
    permissão guardada (iniciarNuvem) — no dia a dia o painel abre na hora, como sempre.
-   Nunca prende: "abrir mesmo assim" depois de 8 s e fecha sozinha em 90 s. */
+   Nunca prende: sai sozinha em 30 s (internet caiu no meio). v58.1: o "abrir mesmo assim" de 8 s
+   SAIU (o Luan: "nunca vi um site mostrar isso") — ele aparecia porque as listas vinham uma por
+   uma (8–10 s), não por internet lenta; agora vêm 4 por vez (baixarDaNuvem). */
 var ABRINDO=null;
-// quanto esperar: "abrir mesmo assim", o máximo na tela e, depois do fim, se os quadros não andarem
-var ABRINDO_TEMPOS={pular:8000,maximo:90000,fimMax:3500};
+// quanto esperar: o máximo na tela (a internet caiu no meio) e, depois do fim, se os quadros não andarem
+var ABRINDO_TEMPOS={maximo:30000,fimMax:3500};
 const AB_TEXTOS={produtos:'Trazendo as suas peças…',clientes:'Trazendo as clientes…',vendas:'Trazendo as vendas…',
   lancamentos:'Trazendo o financeiro…',mov_estoque:'Trazendo o estoque…',recebiveis:'Trazendo a maquininha…',
   pagamentos_fiado:'Trazendo o fiado…',descontos_fiado:'Trazendo o fiado…',planos_fiado:'Trazendo o fiado…',
@@ -17530,18 +17544,17 @@ function abrindoComecar(){
   h.classList.remove('abrindo-saindo');h.classList.add('abrindo-on');
   const lp=$('abLapis');if(lp){lp.style.transition='';lp.style.opacity='';}
   const lg=$('abLogo');if(lg)lg.classList.remove('pronto');
-  const pl=$('abPular');if(pl)pl.classList.remove('ver');
   abrindoPasso(0);abrindoDesenhar(0,0);
-  ABRINDO.timers.push(setTimeout(()=>{if(abrindoLigado()&&$('abPular'))$('abPular').classList.add('ver');},ABRINDO_TEMPOS.pular));
-  ABRINDO.timers.push(setTimeout(abrindoFechar,ABRINDO_TEMPOS.maximo));
+  // a internet caiu no meio: o painel abre com o que está no aparelho e a sincronização segue por trás
+  ABRINDO.timers.push(setTimeout(()=>{esperandoAcesso(false);abrindoFechar();},ABRINDO_TEMPOS.maximo));
   requestAnimationFrame(abrindoQuadro);
 }
-// mais uma parte chegou (n = quantas já chegaram)
-function abrindoPasso(n){
+// mais uma parte chegou (n = quantas já chegaram; texto = o que mostrar, senão o da ordem)
+function abrindoPasso(n,texto){
   if(!abrindoLigado())return;
   const tot=abrindoTotal(),k=Math.max(ABRINDO.feitos,Math.min(n,tot));
   if(k!==ABRINDO.feitos||n===0){ABRINDO.feitos=k;ABRINDO.desde=Date.now();}
-  if($('abOque')&&!ABRINDO.fim)$('abOque').textContent=abrindoTexto(ABRINDO.feitos);
+  if($('abOque')&&!ABRINDO.fim)$('abOque').textContent=(ABRINDO.feitos<abrindoTotal()&&texto)||abrindoTexto(ABRINDO.feitos);
 }
 // tudo chegou e o painel já está desenhado: termina a última linha e sai
 function abrindoFim(){
@@ -17582,7 +17595,8 @@ function abrindoQuadro(t){
   if(!abrindoLigado())return;
   const A=ABRINDO,dt=Math.max(0,Math.min(0.05,(t-(A.ult||t))/1000));A.ult=t;
   const tot=abrindoTotal(),base=A.feitos/tot,prox=Math.min(1,(A.feitos+1)/tot);
-  A.alvo=A.fim?1:Math.max(A.alvo,base+(prox-base)*0.85*(1-Math.exp(-(Date.now()-A.desde)/1800)));
+  // tudo chegou mas o painel ainda está arrumando: segura em 96% até o fim de verdade
+  A.alvo=A.fim?1:Math.min(0.96,Math.max(A.alvo,base+(prox-base)*0.85*(1-Math.exp(-(Date.now()-A.desde)/1800))));
   // velocidade de quem escreve: no máximo meia logo por segundo (no fim, um pouco mais)
   const vel=A.fim?1.2:0.5,falta=A.alvo-A.mostrado;
   if(falta>0)A.mostrado+=Math.min(falta,Math.max(0.15*dt,Math.min(vel*dt,falta*dt*4)));
@@ -17610,8 +17624,6 @@ function abrindoFechar(){
     if(typeof avisoNovidades==='function')setTimeout(avisoNovidades,900);
   },460);
 }
-// a internet está lenta: mostra o painel agora e os dados continuam chegando por trás
-function abrindoPular(){esperandoAcesso(false);abrindoFechar();}
 // a tela de entrada vai aparecer: sai sem animação
 function abrindoParar(){
   if(ABRINDO){ABRINDO.on=false;ABRINDO.timers.forEach(clearTimeout);}
@@ -19335,6 +19347,9 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":58.1,"data":"2026-12-18","itens":[
+"Entrar na conta ficou bem mais rápido: o painel agora traz várias listas da nuvem ao mesmo tempo (antes vinha uma por uma). E a barrinha só chega a 100% quando o painel está pronto de verdade."
+]},
 {"n":58,"data":"2026-12-18","itens":[
 "Ao entrar na conta (ou abrir num aparelho novo), o painel não aparece mais vazio enquanto os dados chegam: um lápis escreve as linhas do caderno da logo e a barrinha embaixo mostra quanto falta. Quando a última linha termina, o painel abre já com tudo. No dia a dia ele continua abrindo na hora."
 ]},
