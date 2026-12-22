@@ -1065,6 +1065,7 @@ main.larga{max-width:1480px}
 .ck-campos{border:0;padding:0;margin:0;min-width:0}
 .ck-provs{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.7rem}
 .ck-provs .linha{align-items:flex-start;line-height:1.4}
+.ck-ip-off{background:var(--aviso1);border:1px solid var(--aviso2);color:var(--avisoTx);border-radius:10px;padding:.55rem .7rem;margin:0 0 .8rem;font-size:.86rem;line-height:1.4}
 .ck-mp-conta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;background:var(--painel2);border:1px solid var(--borda);border-radius:10px;padding:.55rem .7rem;margin-bottom:.7rem;font-size:.84rem}
 .ck-campos[disabled]{opacity:.75}
 .r-dica{font-size:.74rem;color:var(--texto2);margin:.5rem 0 0}
@@ -3142,8 +3143,14 @@ function r2(x){return Math.round((+x||0)*100)/100;}
 function fmt(v){return (+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function fmtN(v){return (+v||0).toLocaleString('pt-BR');}
 function pct(x){return (isFinite(x)?(x*100):0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function attr(s){return encodeURIComponent(String(s==null?'':s));}
+/* esc: texto que vai para dentro do HTML (entre tags ou num atributo com aspas).
+   Desde 18/12/2026 (segurança SEG-18) também troca a aspa simples: atributo
+   escrito com ' não abre mais brecha. */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+/* attr: texto que vai dentro de '…' num onclick — quem recebe faz decodeURIComponent.
+   encodeURIComponent deixa passar ' ( ) ! * — a aspa simples fecharia o texto do
+   onclick (nome "D'Ávila" quebrava o botão, e dava para injetar código). */
+function attr(s){return encodeURIComponent(String(s==null?'':s)).replace(/['()!*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());}
 function fmtData(iso){if(!iso)return '';const p=String(iso).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso;}
 function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function toast(m){const t=$('toast');t.innerHTML=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',3200);}
@@ -5531,7 +5538,7 @@ function variacoesDoForm(pref,eixos){
     const v={id:g.id||novoId(),tamanho:tam,cor:cor?{nome:cor.nome||'cor personalizada',hex:cor.hex}:null,estoque:r2(g.estoque)};
     v.rotulo=rotuloVariacao(v);
     if(vs.some(x=>x.rotulo.toLowerCase()===v.rotulo.toLowerCase())){
-      toast('Tem duas linhas iguais na grade: '+v.rotulo);return null;
+      toast('Tem duas linhas iguais na grade: '+esc(v.rotulo));return null;
     }
     vs.push(v);
   }
@@ -7030,7 +7037,7 @@ function salvarLocalSite(id){
   c.localId=s.value||null;
   if(c.localId===LOCAL_SITE)c.localSiteOk=true;   // escolheu deixar "Site da loja": não pergunta mais
   salvar();
-  toast(c.localId?'📍 '+c.nome+': '+localNome(c.localId):'📍 '+c.nome+': sem local');
+  toast(c.localId?'📍 '+esc(c.nome)+': '+esc(localNome(c.localId)):'📍 '+esc(c.nome)+': sem local');
   if(!clientesComLocalSite().length)ui.c.locSite=false;
   renderClientes();
 }
@@ -7581,7 +7588,7 @@ function editarCupom(id){
     const o={codigo:chaveCupom(v.codigo),tipo:v.tipo==='valor'?'valor':'pct',valor:r2(v.valor),minimo:+v.minimo>0?r2(v.minimo):0,somaPromo:!!v.soma,ini:v.ini||'',fim:v.fim||'',
       porCliente:Math.max(0,Math.floor(+v.porCliente||0)),limiteTotal:Math.max(0,Math.floor(+v.total||0))};
     if(c)Object.assign(c,o);else listaCupons().push(Object.assign({id:novoId(),pausado:false},o));
-    salvar();renderConfig();toast('Cupom '+o.codigo+' salvo ✓');
+    salvar();renderConfig();toast('Cupom '+esc(o.codigo)+' salvo ✓');
   });
 }
 function pausarCupom(id){
@@ -8314,7 +8321,7 @@ function escolherCupomVenda(){
       $('vDescontoTipo').value=c.tipo==='valor'?'valor':'perc';
       $('vDesconto').value=+c.valor;
       marcarCupomVenda(c.codigo);recalcVenda();
-      toast('Cupom '+c.codigo+' aplicado ✓');
+      toast('Cupom '+esc(c.codigo)+' aplicado ✓');
       return;
     }
     /* cupom que NÃO soma com promoção: o desconto vale só sobre as peças fora de
@@ -8329,7 +8336,7 @@ function escolherCupomVenda(){
     const d=c.tipo==='valor'?r2(Math.min(base,+c.valor)):r2(base*(+c.valor)/100);
     $('vDescontoTipo').value='valor';$('vDesconto').value=d;
     marcarCupomVenda(c.codigo);recalcVenda();
-    toast('Cupom '+c.codigo+': '+fmt(d)+' de desconto (só nas peças sem promoção) ✓');
+    toast('Cupom '+esc(c.codigo)+': '+fmt(d)+' de desconto (só nas peças sem promoção) ✓');
   });
 }
 function descontoVendaBruto(){
@@ -8514,7 +8521,7 @@ function baixarVencidos(){
 }
 function cliqueBaixarRecebivel(id,data){
   const rec=recebiveis().find(r=>r.id===id);if(!rec)return;
-  baixarRecebivel(rec,data||hoje());salvar();renderTudo();toast('Recebido '+fmt(rec.liquido)+' em '+contaNome(rec.contaId)+(data&&data!==hoje()?' no dia '+fmtData(data):'')+' ✓');
+  baixarRecebivel(rec,data||hoje());salvar();renderTudo();toast('Recebido '+fmt(rec.liquido)+' em '+esc(contaNome(rec.contaId))+(data&&data!==hoje()?' no dia '+fmtData(data):'')+' ✓');
 }
 /* V21 (15/12/2026): "✓ Caiu" pergunta o DIA em que o dinheiro caiu — antes gravava sempre hoje.
    Sugere a data prevista (se já passou) e não aceita antes da venda nem depois de hoje. */
@@ -8835,7 +8842,7 @@ function salvarVenda(){
     const p=prodPorId(it.produtoId);
     if(p&&temGrade(p)){
       const va=p.variacoes.find(x=>x.id===it.variacaoId)||(it.variacaoId?null:p.variacoes[0]);
-      if(!va){toast('Escolha o tamanho de "'+it.nome+'".');return;}
+      if(!va){toast('Escolha o tamanho de "'+esc(it.nome)+'".');return;}
       it.variacaoId=va.id;it.tamanho=va.rotulo;
     }else{it.variacaoId=null;it.tamanho='';}
   }
@@ -8984,7 +8991,7 @@ function salvarVenda(){
     // …e a conta da cliente nova abre (como na compra nova), com a opção de juntar ao parcelamento dela
     if(forma.ehFiado&&nome&&(saiuDoPlano||!mesmoNome(nomeAntes,nome))&&podeEscrever('fiado'))contaDe={nome,id:v.id,passou:true};
     const novaDev=respDev&&respDev.como!=='cobrei'?devolucoesDe(v)[devolucoesDe(v).length-1]:null;
-    if(!trocaDe)toast('Venda atualizada ✓'+(novaDev?(novaDev.credito?' — '+fmt(novaDev.valor)+' ficou de crédito para '+(v.clienteNome||'a cliente')
+    if(!trocaDe)toast('Venda atualizada ✓'+(novaDev?(novaDev.credito?' — '+fmt(novaDev.valor)+' ficou de crédito para '+esc(v.clienteNome||'a cliente')
       :' — devolução de '+fmt(novaDev.valor)+' lançada no Financeiro'):''));
   }else{
     const v=Object.assign({id:novoId(),seq:novaSeq(),origem:'app',lancId:null},dv);
@@ -9009,9 +9016,9 @@ function salvarVenda(){
     const parteB=(div&&forma.ehFiado&&v.receber)?dividirVenda(v,div.nome,div.valor):null;
     const usouCred=forma.ehFiado?usarCreditoNaVenda(v):usouAv;
     if(parteB)usarCreditoNaVenda(parteB);
-    toast('Venda registrada ✓'+(forma.ehFiado?' (fiado)':'')+(parteB?' — dividida: '+nome+' '+fmt(v.total)+' · '+parteB.clienteNome+' '+fmt(parteB.total):'')+(usouCred?' — usei '+fmt(usouCred.valor)+' de crédito dela':''));
+    toast('Venda registrada ✓'+(forma.ehFiado?' (fiado)':'')+(parteB?' — dividida: '+esc(nome)+' '+fmt(v.total)+' · '+esc(parteB.clienteNome)+' '+fmt(parteB.total):'')+(usouCred?' — usei '+fmt(usouCred.valor)+' de crédito dela':''));
   }
-  if(criados.length)setTimeout(()=>toast('Cadastrei no estoque: '+criados.join(', ')+'. Ajuste a categoria depois em Produtos.'),1400);
+  if(criados.length)setTimeout(()=>toast('Cadastrei no estoque: '+esc(criados.join(', '))+'. Ajuste a categoria depois em Produtos.'),1400);
   if(typeof COBRANCA!=='undefined')COBRANCA.ok=null;   // o pagamento da hora já está na venda
   acFechar();salvar();dlgVenda.close();renderTudo();
   if(salva&&typeof vrDepoisDeSalvar==='function')vrDepoisDeSalvar(salva);
@@ -9410,7 +9417,7 @@ function dividirCompraCliente(n){
       const B=dividirVenda(v,nome,X);
       if(!B){toast('Não deu para dividir esta compra.');return;}
       salvar();renderTudo();
-      toast('Compra dividida ✓ — '+n+': '+fmt(v.total)+' · '+nome+': '+fmt(X));
+      toast('Compra dividida ✓ — '+esc(n)+': '+fmt(v.total)+' · '+esc(nome)+': '+fmt(X));
     });
 }
 /* ============================================================
@@ -11644,7 +11651,7 @@ function addLocalOnde(gid){
     const nm=String(v.nome||'').trim();if(!nm)return;
     if(!Array.isArray(C().locais))C().locais=[];
     C().locais.push({id:novoId(),nome:nm,grupo:gid});salvar();renderConfig();
-    toast('"'+nm+'" adicionado em '+g.nome+' ✓');
+    toast('"'+esc(nm)+'" adicionado em '+esc(g.nome)+' ✓');
   });
 }
 function renomearLocalOnde(id){
@@ -11658,7 +11665,7 @@ function moverLocalOnde(id){
   const l=locaisTodos(true).find(x=>x.id===id);if(!l)return;
   const gs=canaisVenda(),atual=grupoDoLocal(l);
   const mover=gid=>{if(!gs.some(g=>g.id===gid)||gid===atual)return;
-    materializarLocal(id).grupo=gid;salvar();renderConfig();toast('"'+l.nome+'" agora está em '+nomeCanalVenda(gid)+' ✓');};
+    materializarLocal(id).grupo=gid;salvar();renderConfig();toast('"'+esc(l.nome)+'" agora está em '+esc(nomeCanalVenda(gid))+' ✓');};
   if(gs.length===2){mover(gs.find(g=>g.id!==atual).id);return;}
   pedir({titulo:'Mudar "'+l.nome+'" de grupo',campos:[{id:'grupo',tipo:'lista',rotulo:'Grupo',opcoes:gs.map(g=>[g.id,g.nome]),valor:atual,pergunta:'Grupo:'}]},v=>mover(v.grupo));
 }
@@ -11671,14 +11678,14 @@ function removerLocalOnde(id){
     // usado (ou padrão, que voltaria sozinho): fica guardado, escondido; senão sai de vez
     if(usado||padrao)materializarLocal(id).oculto=true;
     else{registrarApagado('locais',id);C().locais=(C().locais||[]).filter(x=>x.id!==id);}
-    salvar();renderConfig();toast('"'+l.nome+'" saiu da lista');
+    salvar();renderConfig();toast('"'+esc(l.nome)+'" saiu da lista');
   });
 }
 function addGrupoOnde(){
   pedir({titulo:'Novo grupo',ok:'Criar',campos:[{id:'nome',rotulo:'Nome do grupo',dica:'ex.: Feiras, Revendedoras, Eventos',pergunta:'Nome do grupo:',obrigatorio:true}]},v=>{
     const nm=String(v.nome||'').trim();if(!nm)return;
     listaCanaisVenda().push({id:novoId(),nome:nm});salvar();renderConfig();
-    toast('Grupo "'+nm+'" criado — agora adicione os locais dele ✓');
+    toast('Grupo "'+esc(nm)+'" criado — agora adicione os locais dele ✓');
   });
 }
 function renomearGrupoOnde(gid){
@@ -11697,7 +11704,7 @@ function removerGrupoOnde(gid){
       its.forEach(l=>{materializarLocal(l.id).grupo=GRUPO_PRESENCIAL;});
       registrarApagado('canaisVenda',gid);
       C().canaisVenda=(C().canaisVenda||[]).filter(x=>x.id!==gid);salvar();renderConfig();
-      toast('Grupo "'+g.nome+'" tirado');
+      toast('Grupo "'+esc(g.nome)+'" tirado');
     });
 }
 
@@ -13061,7 +13068,7 @@ function addOrdemLoja(v){
   if(o.some(x=>x.t===t&&x.id===id))return;
   o.splice(o.findIndex(x=>x.t==='resto'),0,{t,id});
   gravarOrdemLoja(o);
-  toast(nomeDe(listaDoItemOrdem(t),id,'')+' entrou na lista ✓');
+  toast(esc(nomeDe(listaDoItemOrdem(t),id,''))+' entrou na lista ✓');
 }
 function tirarOrdemLoja(i){
   const o=ordemLojaComResto();
@@ -15276,6 +15283,7 @@ var LOJA_APP = __LOJA_APP__;
     return m==="muitos"?"Muitos pedidos seguidos deste aparelho. Espere alguns minutos e tente de novo.":
       m==="email"?"Confira o seu e-mail.":
       m==="estoque"?"Que pena: "+(r.peca?"“"+r.peca+"”":"uma peça do seu pedido")+" acabou de esgotar (ou não tem mais essa quantidade). Volte ao pedido e ajuste, por favor.":
+      m==="cupom"?"Esse cupom não vale mais para este pedido. Tire o cupom e tente de novo.":
       m==="pedido"?"Os preços da loja mudaram enquanto você montava o pedido. Feche e abra o pedido de novo, por favor.":
       m==="frete"?(ckFrete.cep="",setTimeout(renderCheckout,0),"O frete mudou ou não está disponível agora para esse CEP. Confira o frete de novo e tente outra vez."):
       "Não consegui abrir o pagamento agora. Tente de novo em instantes — ou combine pelo WhatsApp.";
@@ -15811,7 +15819,7 @@ function escreverDescricaoFiltro(lista,id){
   ]},v=>{
     x.descricaoLoja=String(v.t||'').trim().slice(0,400);
     salvar();renderConfig();
-    toast(x.descricaoLoja?'Explicação salva ✓ — aparece na loja no filtro '+x.nome:'Explicação apagada');
+    toast(x.descricaoLoja?'Explicação salva ✓ — aparece na loja no filtro '+esc(x.nome):'Explicação apagada');
   });
 }
 function addCapaLoja(inp){
@@ -16149,7 +16157,7 @@ function copiarLinkFiltro(qual,id){
     return;
   }
   const l=linkDoFiltro(qual,x.nome);
-  const ok=()=>toast('Link de "'+x.nome+'" copiado — abre a loja já mostrando só isso 📋');
+  const ok=()=>toast('Link de "'+esc(x.nome)+'" copiado — abre a loja já mostrando só isso 📋');
   try{navigator.clipboard.writeText(l).then(ok,()=>{copiarTextoAntigo(l);ok();});}catch(e){copiarTextoAntigo(l);ok();}
 }
 function copiarTextoAntigo(t){
@@ -16177,7 +16185,7 @@ const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem con
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-18 04:38';
+const VERSAO_APP='2026-12-22 18:14';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -16335,7 +16343,7 @@ function conferirEmailCad(){
   if(sug&&sug!==v.toLowerCase()){
     el.hidden=false;
     el.innerHTML='🤔 Você quis dizer <a href="#" onclick="event.preventDefault();'
-      +'document.getElementById(\'cadEmail\').value=\''+esc(sug)+'\';conferirEmailCad()">'
+      +'document.getElementById(\'cadEmail\').value=decodeURIComponent(\''+attr(sug)+'\');conferirEmailCad()">'
       +'<b>'+esc(sug)+'</b></a>?';
     return;
   }
@@ -16688,6 +16696,16 @@ function contaId(){return (NUVEM.sessao&&NUVEM.sessao.user&&NUVEM.sessao.user.id
    Para quem trabalha sozinho os dois são iguais. Para quem divide o acesso
    (a mãe, um funcionário), a loja continua sendo a do dono. */
 function lojaId(){return (NUVEM.acesso&&NUVEM.acesso.loja)||contaId();}
+/* (18/12/2026, segurança SEG-25) Toda leitura e gravação das listas leva o filtro
+   da loja. Antes as leituras iam sem filtro e o banco devolvia as linhas de TODAS
+   as lojas em que a pessoa entra — quem é dona de uma loja e ajuda noutra ficava
+   com as duas misturadas (e o "apagar o que sumiu" podia mexer na outra).
+   Sem loja conhecida, NÃO lê sem filtro: para com erro de dado. */
+function filtroLoja(coluna){
+  const l=lojaId();
+  if(!l)throw {tipo:'dado',msg:'Não sei de qual loja são estes dados — entre na conta de novo.'};
+  return '&'+(coluna||'dono')+'=eq.'+encodeURIComponent(l);
+}
 /* ---- 04/12/2026 (caso da Edilene): o "+" de fornecedor, material, tipo, coleção e local ----
    Esses cadastros moram na configuração da loja. Quem não altera as Configurações (Gerente,
    Estoquista, Vendedora) criava o fornecedor, ele ficava só no aparelho e a sincronização
@@ -16786,7 +16804,7 @@ async function enviarLote(tab,linhas){
 }
 async function apagarSumidos(tab,ids){
   for(const id of ids){
-    await chamarApi('/rest/v1/'+tab+'?id=eq.'+encodeURIComponent(id),
+    await chamarApi('/rest/v1/'+tab+'?id=eq.'+encodeURIComponent(id)+filtroLoja(),
       {metodo:'DELETE',headers:{'Prefer':'return=minimal'}});
   }
 }
@@ -16797,9 +16815,9 @@ async function apagarSumidos(tab,ids){
    sem paginar, o resto do histórico sumiria em silêncio — e "sumir em silêncio"
    aqui significa o merge achar que os registros foram apagados. */
 async function baixarTabela(tab){
-  const T=200,todas=[];
+  const T=200,todas=[],fl=filtroLoja();
   for(let ini=0;;ini+=T){
-    const pag=await chamarApi('/rest/v1/'+tab+'?select=id,dados&order=id',
+    const pag=await chamarApi('/rest/v1/'+tab+'?select=id,dados&order=id'+fl,
       {headers:{'Range-Unit':'items','Range':ini+'-'+(ini+T-1)}});
     if(!pag||!pag.length)break;
     todas.push.apply(todas,pag);
@@ -16834,7 +16852,7 @@ async function baixarDaNuvem(){
   };
   let prox=0;
   const ajudante=async()=>{while(prox<TABELAS.length)await umaLista(TABELAS[prox++]);};
-  const pedirConfig=chamarApi('/rest/v1/config?select=id,dados').then(l=>{chegou('config');return l;});
+  const pedirConfig=chamarApi('/rest/v1/config?select=id,dados'+filtroLoja()).then(l=>{chegou('config');return l;});
   const ajudantes=[];for(let k=0;k<BAIXAR_JUNTAS;k++)ajudantes.push(ajudante());
   const resp=await Promise.all([pedirConfig].concat(ajudantes));
   const linhas=resp[0];
@@ -16979,7 +16997,7 @@ function mesclarConfig(local,remoto,baseCfg){
   return saida;
 }
 async function baixarConfigRemota(){
-  const linhas=await chamarApi('/rest/v1/config?id=eq.unico&select=dados');
+  const linhas=await chamarApi('/rest/v1/config?id=eq.unico&select=dados'+filtroLoja());
   return (linhas&&linhas[0]&&linhas[0].dados)||null;
 }
 
@@ -17888,7 +17906,7 @@ function avisoSomenteLeitura(){
 
 async function buscarAssinatura(){
   try{
-    const r=await chamarApi('/rest/v1/assinaturas?select=*&limit=1');
+    const r=await chamarApi('/rest/v1/assinaturas?select=*&limit=1'+filtroLoja());
     NUVEM.assinatura=(r&&r[0])||null;
   }catch(e){NUVEM.assinatura=null;}
   return NUVEM.assinatura;
@@ -17974,9 +17992,9 @@ async function carregarEquipe(){
   EQUIPE.carregando=true;EQUIPE.erro=null;
   if(ui.tab==='config')renderConfig();
   try{
-    EQUIPE.membros=await chamarApi('/rest/v1/membros?select=*&order=criado_em')||[];
+    EQUIPE.membros=await chamarApi('/rest/v1/membros?select=*&order=criado_em'+filtroLoja('loja'))||[];
     EQUIPE.convites=souDono()
-      ? (await chamarApi('/rest/v1/convites?select=*&order=criado_em')||[])
+      ? (await chamarApi('/rest/v1/convites?select=*&order=criado_em'+filtroLoja('loja'))||[])
       : [];
   }catch(e){
     /* guardar o motivo em vez de engolir: "Carregando..." eterno não diz
@@ -18104,7 +18122,11 @@ function convidarPessoa(){
   prepararDialogoMembro();dlgMembro.showModal();
   setTimeout(()=>$('mbEmail').focus(),50);
 }
+/* o botão manda o valor por attr() (codificado): aqui volta ao normal. Antes o
+   e-mail do convite chegava como "ana%40x.com" e o "✕" nunca achava o convite. */
+function valorDoBotao(s){try{return decodeURIComponent(String(s==null?'':s));}catch(e){return String(s==null?'':s);}}
 function editarMembro(usuario){
+  usuario=valorDoBotao(usuario);
   const m=EQUIPE.membros.find(x=>x.usuario===usuario);if(!m)return;
   MB={modo:'editar',usuario,papel:m.papel||'estoquista',escolhas:Object.assign({},m.ajustes||{}),titulo:tituloDoAcesso(m.papel,m.ajustes)};
   delete MB.escolhas.titulo;
@@ -18113,11 +18135,16 @@ function editarMembro(usuario){
   $('mbNovoBox').hidden=true;$('mbSalvar').textContent='Salvar acesso';
   prepararDialogoMembro();dlgMembro.showModal();
 }
+/* (18/12/2026, segurança SEG-03) o banco não deixa mais transformar em DONA quem já está
+   na loja com outro acesso (supabase-seguranca-lote1.sql). Na tela de acesso de quem já
+   entrou, "Dono" só aparece se ela já é dona; no convite continua podendo. */
+function podeVirarDono(){return MB.modo!=='editar'||MB.papel==='dono';}
 function prepararDialogoMembro(){
-  $('mbPapel').innerHTML=['gerente','estoquista','dono'].map(p=>
+  const papeis=['gerente','estoquista'].concat(podeVirarDono()?['dono']:[]);
+  $('mbPapel').innerHTML=papeis.map(p=>
     `<option value="${p}"${p===MB.papel?' selected':''}>${PAPEIS[p].nome}</option>`).join('');
   $('mbRotulo').value=MB.titulo||'';
-  $('mbModelos').innerHTML=MODELOS_ACESSO.map((m,i)=>
+  $('mbModelos').innerHTML=MODELOS_ACESSO.map((m,i)=>m.papel==='dono'&&!podeVirarDono()?'':
     `<button type="button" title="${esc(m.desc)}" onclick="mbModelo(${i})">${m.nome}</button>`).join('');
   renderAreasMembro();
 }
@@ -18187,6 +18214,7 @@ async function salvarAcessoMembro(){
   finally{bt.disabled=false;}
 }
 async function removerMembro(usuario){
+  usuario=valorDoBotao(usuario);
   const m=EQUIPE.membros.find(x=>x.usuario===usuario);if(!m)return;
   if(!await confirmarP('Ela não vai mais enxergar nada desta loja. Nada é apagado — os dados continuam seus.',
     {titulo:'Tirar o acesso de '+(m.nome||'esta pessoa')+'?',ok:'Tirar o acesso',perigo:true}))return;
@@ -18199,6 +18227,7 @@ async function removerMembro(usuario){
   }catch(e){avisar('Não deu para remover: '+(e.msg||'erro'));}
 }
 async function cancelarConvite(email){
+  email=valorDoBotao(email);
   if(!await confirmarP('A pessoa não vai mais conseguir entrar com esse convite.',
     {titulo:'Cancelar o convite de '+email+'?',ok:'Cancelar o convite',cancelar:'Voltar'}))return;
   try{
@@ -19552,6 +19581,12 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":59,"data":"2026-12-18","itens":[
+"Mais segurança na loja online: o cupom de desconto agora é conferido pelo servidor na hora do pagamento — cupom inventado ou com valor diferente não passa.",
+"Mais segurança no painel: os dados que chegam pelos pedidos do site e os nomes de clientes e peças passam por uma proteção extra antes de aparecer na tela.",
+"Equipe: só entra na sua loja quem você convidou. Quem já está na equipe não vira dono pela tela de acesso — para isso, tire o acesso e convide de novo como Dono.",
+"Pagamento online pela InfinitePay desligado por segurança — use o Mercado Pago em Site da loja → Pagamento online."
+]},
 {"n":58.2,"data":"2026-12-18","itens":[
 "Busca no celular: o campo sobe para o alto da tela e o resultado aparece logo embaixo, sem ficar atrás do teclado — nas listas de escolha, nas sugestões de cliente e de peça e na busca de cada tela. No Fiado, os cartões saem da frente enquanto você busca.",
 "Sem internet na hora de entrar: a tela pergunta se você quer tentar de novo ou entrar com o que está guardado no aparelho, e avisa que o que for feito em outro aparelho só aparece quando a internet voltar."
@@ -19731,6 +19766,10 @@ function lojaOn(){
 // o teste troca este endereço por um falso (window.INFINITEPAY_PAINEL)
 function urlInfinitePay(){return window.INFINITEPAY_PAINEL||'https://api.checkout.infinitepay.io';}
 function nuvemOn(){return typeof nuvemLigada==='function'&&nuvemLigada();}
+/* (18/12/2026, SEG-25) pedido lido ou alterado pelo id também leva o filtro da loja.
+   O id do pedido é sorteado pelo banco (não colide entre lojas), então sem loja
+   conhecida segue só pelo id, como antes — a lista em si (carregarPedidos) já filtra. */
+function soDaLoja(){const l=typeof lojaId==='function'?lojaId():null;return l?'&loja=eq.'+encodeURIComponent(l):'';}
 
 /* ---------- configuração ---------- */
 function cfgCheckout(){return (C().loja&&C().loja.checkout)||{};}
@@ -19741,14 +19780,21 @@ function handleInfinite(h){return String(h||'').trim().replace(/^[$@]+/,'').toLo
    Config antiga, só com a InfiniteTag, continua na InfinitePay até a pessoa trocar. */
 function provedorCheckout(c){c=c||cfgCheckout();return c.provedor==='infinitepay'||c.provedor==='mp'?c.provedor:(c.handle?'infinitepay':'mp');}
 function chaveMPValida(k){return /^(APP_USR|TEST)-[0-9A-Za-z-]{20,}$/.test(String(k||'').trim());}
+/* (18/12/2026, segurança SEG-07) A InfinitePay no SITE foi desligada até ser refeita
+   pelo servidor: o pedido dela era criado pela própria página e o "pago" dependia de
+   funções abertas no banco. Loja que estava nela: a vitrine sai SEM o "Finalizar"
+   (volta a só mandar o pedido pelo WhatsApp) e Site da loja pede o Mercado Pago.
+   Os pedidos antigos da InfinitePay continuam sendo conferidos (conferirPagamentos).
+   A aproximação no balcão (Checkout Tap, C().loja.tap) é outra coisa e continua. */
+function infinitePayDesligada(c){return provedorCheckout(c||cfgCheckout())==='infinitepay';}
 function checkoutParaLoja(){
-  const c=cfgCheckout(),prov=provedorCheckout(c),h=handleInfinite(c.handle),pk=String(c.chavePublica||'').trim();
+  const c=cfgCheckout(),prov=provedorCheckout(c),pk=String(c.chavePublica||'').trim();
   if(!c.ativo)return null;
-  if(prov==='mp'?!chaveMPValida(pk):!h)return null;
+  if(prov!=='mp'||!chaveMPValida(pk))return null;
   const o={ativo:true,provedor:prov,
     retirada:{ativo:c.retirada!==false,texto:String(c.retiradaTexto||'').slice(0,120)},
     entrega:{ativo:!!c.entrega,taxa:Math.max(0,r2(+c.taxaEntrega||0)),texto:String(c.entregaTexto||'').slice(0,120)}};
-  if(prov==='mp')o.chavePublica=pk;else o.handle=h;
+  o.chavePublica=pk;
   // V16 (item 3): só o "ligado" e o recado — o CEP de onde sai e o pacote ficam na configuração (fechada)
   const en=c.envio||{};
   if(prov==='mp'&&en.ativo&&/^\d{8}$/.test(String(en.cepOrigem||'')))o.envio={ativo:true,texto:String(en.texto||'').slice(0,120),mostrar:mostrarFretes(en)};
@@ -19774,31 +19820,26 @@ function painelCheckout(){
   const c=cfgCheckout(),pode=podeEscrever('loja'),ligado=!!checkoutParaLoja();
   const fs=(C().formas||[]).filter(f=>!f.ehFiado);
   const opF=sel=>fs.map(f=>`<option value="${f.id}"${f.id===sel?' selected':''}>${esc(f.nome)}</option>`).join('');
-  const prov=provedorCheckout(c);
   if(nuvemOn()&&!lojaOn().mpBuscou)setTimeout(()=>carregarContaMP(),0);
   if(nuvemOn()&&!lojaOn().meBuscou&&cfgEnvio().ativo)setTimeout(()=>carregarContaME(),0);
   return `<div class="painel ck-painel">
-    <h3>💳 Pagamento online na loja ${ajuda('A cliente escolhe as peças, diz como quer receber e paga no próprio site — Pix ou cartão. O pedido chega na aba Pedidos e o dinheiro cai na sua conta (Mercado Pago ou InfinitePay). Se quiser, o botão de mandar o pedido pelo WhatsApp fica junto (opção logo abaixo).')}
+    <h3>💳 Pagamento online na loja ${ajuda('A cliente escolhe as peças, diz como quer receber e paga no próprio site — Pix ou cartão, pelo Mercado Pago. O pedido chega na aba Pedidos e o dinheiro cai na sua conta do Mercado Pago. Se quiser, o botão de mandar o pedido pelo WhatsApp fica junto (opção logo abaixo).')}
       ${ligado?'<span class="bd ok">ligado</span>':''}</h3>
     ${!nuvemOn()?'<p class="mut" style="font-size:.85rem">Disponível com a conta na nuvem — é lá que os pedidos ficam guardados.</p>':`
+    ${infinitePayDesligada(c)?'<p class="ck-ip-off" id="ckIpOff">O pagamento pela InfinitePay foi desligado por segurança — use o Mercado Pago.</p>':''}
     <fieldset class="ck-campos"${pode?'':' disabled'}>
     <label class="linha" style="margin-bottom:.6rem"><input type="checkbox" id="ckAtivo" ${c.ativo?'checked':''}> <b>Deixar a cliente pagar no site</b></label>
     <label class="linha" style="margin-bottom:.6rem"><input type="checkbox" id="ckWhats" ${c.whatsTambem?'checked':''}> No pedido, deixar também o botão "combinar pelo WhatsApp" ${ajuda('Desmarcado: no pedido aparece só "Finalizar pedido e pagar" — a cliente paga aqui (Pix ou cartão). Marcado: aparece também o botão de mandar o pedido pelo WhatsApp, para combinar com você.')}</label>
     <h4>Quem recebe o pagamento</h4>
     <div class="ck-provs">
-      <label class="linha"><input type="radio" name="ckProv" value="mp" ${prov==='mp'?'checked':''} onchange="ckProvMudou()"> <span><b>Mercado Pago</b> — Pix e cartão aqui mesmo, na página da loja</span></label>
-      <label class="linha"><input type="radio" name="ckProv" value="infinitepay" ${prov==='infinitepay'?'checked':''} onchange="ckProvMudou()"> <span><b>InfinitePay</b> — a cliente vai para a página da InfinitePay</span></label>
+      <label class="linha"><input type="radio" name="ckProv" value="mp" checked onchange="ckProvMudou()"> <span><b>Mercado Pago</b> — Pix e cartão aqui mesmo, na página da loja</span></label>
     </div>
-    <div id="ckMpBox"${prov==='mp'?'':' hidden'}>
+    <div id="ckMpBox">
       <div class="ck-mp-conta" id="ckMpStatus">${statusContaMPHTML()}</div>
       <div class="fgrid">
         <label class="campo span2">Chave pública (Public Key) ${ajuda('No Mercado Pago: mercadopago.com.br/developers → Suas integrações → a sua aplicação → Credenciais de produção. A chave pública começa com APP_USR- e pode ficar na loja (é ela que mostra o formulário do cartão). O Access Token é outra coisa: é secreto e vai no botão "Conectar a conta".')}
           <input id="ckChavePublica" value="${esc(c.chavePublica||'')}" placeholder="APP_USR-…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       </div>
-    </div>
-    <div class="fgrid" id="ckIpBox"${prov==='infinitepay'?'':' hidden'}>
-      <label class="campo">Sua InfiniteTag ${ajuda('É o seu nome de usuário na InfinitePay, o que começa com $ (por exemplo $minhaloja). Aparece no app da InfinitePay, no seu perfil. Não é senha: serve só para o pagamento cair na sua conta.')}
-        <input id="ckHandle" value="${esc(c.handle?'$'+handleInfinite(c.handle):'')}" placeholder="$minhaloja" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     </div>
     <h4 style="margin-top:1rem">Como a cliente recebe</h4>
     <div class="fgrid">
@@ -19817,7 +19858,7 @@ function painelCheckout(){
     </fieldset>
     ${pode?'<div class="rodape"><button class="bt primario" onclick="salvarCheckout()">Salvar</button></div>'
       :'<p class="mut" style="font-size:.8rem;margin-top:.6rem">Só quem pode alterar o Site da loja muda isto.</p>'}
-    <p class="mut" style="font-size:.76rem;margin-top:.6rem">Taxas: as da sua conta no Mercado Pago (ou na InfinitePay). O pedido precisa ser de pelo menos R$ 1,00.</p>`}
+    <p class="mut" style="font-size:.76rem;margin-top:.6rem">Taxas: as da sua conta no Mercado Pago. O pedido precisa ser de pelo menos R$ 1,00.</p>`}
   </div>`;
 }
 function ckProvMudou(){
@@ -19891,8 +19932,10 @@ async function conferirLojaOnline(){
 async function salvarCheckout(){
   if(!podeEscrever('loja'))return;
   const l=C().loja,ant=l.checkout||{};
-  const provSel=(document.querySelector('input[name="ckProv"]:checked')||{}).value||provedorCheckout(ant);
-  const novo={ativo:$('ckAtivo').checked,provedor:provSel,handle:handleInfinite($('ckHandle').value),
+  // SEG-07: só o Mercado Pago. A InfiniteTag antiga fica guardada (a conferência dos
+  // pedidos antigos da InfinitePay usa), mas não liga mais nada.
+  const provSel='mp';
+  const novo={ativo:$('ckAtivo').checked,provedor:provSel,handle:handleInfinite(ant.handle),
     chavePublica:String(($('ckChavePublica')||{}).value||'').trim(),
     retirada:$('ckRet').checked,retiradaTexto:$('ckRetTxt').value.trim().slice(0,120),
     entrega:$('ckEnt').checked,taxaEntrega:Math.max(0,r2(numDigitado($('ckTaxa').value)||0)),
@@ -19900,8 +19943,7 @@ async function salvarCheckout(){
     formaPix:$('ckFormaPix').value||'',formaCartao:$('ckFormaCartao').value||'',mpFinanceiro:!!ant.mpFinanceiro,
     whatsTambem:!!($('ckWhats')&&$('ckWhats').checked),
     envio:lerEnvioDaTela(ant.envio),freteGratis:lerFreteGratisDaTela(ant.freteGratis)};
-  if(novo.ativo&&provSel==='infinitepay'&&!novo.handle){avisar('Escreva a sua InfiniteTag — o nome que começa com $ no app da InfinitePay.',{titulo:'Falta a InfiniteTag'});return;}
-  if(novo.ativo&&provSel==='mp'){
+  if(novo.ativo){
     if(!chaveMPValida(novo.chavePublica)){avisar('Cole a chave pública do Mercado Pago (começa com APP_USR-). Ela fica em mercadopago.com.br/developers → Suas integrações → Credenciais de produção.',{titulo:'Falta a chave pública'});return;}
     const cm=await carregarContaMP(true);
     if(cm==='sem'){avisar('O pagamento pelo Mercado Pago ainda não está liberado nesta conta. Fale com o suporte do Cadernota.',{titulo:'Não deu para ligar'});return;}
@@ -19909,7 +19951,6 @@ async function salvarCheckout(){
   }
   // V16 (item 3): correio pelo Melhor Envio — quem calcula e confere o frete é o servidor do Mercado Pago
   if(novo.envio&&novo.envio.ativo){
-    if(provSel!=='mp'){avisar('O envio pelo correio funciona com o Mercado Pago (é o servidor dele que calcula e confere o frete). Escolha o Mercado Pago em "Quem recebe o pagamento".',{titulo:'Correio'});return;}
     if(String(novo.envio.cepOrigem||'').length!==8){avisar('Escreva o CEP de onde sai a encomenda (8 números).',{titulo:'Falta o CEP de onde sai'});return;}
     const cme=await carregarContaME(true);
     if(cme==='sem'){avisar('O frete pelo Melhor Envio ainda não está liberado nesta conta (falta rodar o supabase-melhorenvio.sql no Supabase).',{titulo:'Correio'});return;}
@@ -19999,7 +20040,7 @@ async function conferirPedidoMP(p){
       headers:{'Content-Type':'application/json',apikey:NUVEM_KEY},body:JSON.stringify({acao:'status',id:p.id,token:p.token})});
     const r=await resp.json();
     if(r&&r.status==='pago'){
-      const l=await chamarApi('/rest/v1/pedidos_online?select=status,pagamento&id=eq.'+encodeURIComponent(p.id));
+      const l=await chamarApi('/rest/v1/pedidos_online?select=status,pagamento&id=eq.'+encodeURIComponent(p.id)+soDaLoja());
       if(Array.isArray(l)&&l[0])Object.assign(p,l[0]);else p.status='pago';
       return true;
     }
@@ -20033,7 +20074,7 @@ async function reconferirPagosMP(forcar){
         headers:{'Content-Type':'application/json',apikey:NUVEM_KEY},body:JSON.stringify({acao:'status',id:p.id,token:p.token})});
       const r=await resp.json();
       if(r&&r.mp_status&&r.mp_status!==pg.mp_status){
-        const l=await chamarApi('/rest/v1/pedidos_online?select=status,pagamento,painel&id=eq.'+encodeURIComponent(p.id));
+        const l=await chamarApi('/rest/v1/pedidos_online?select=status,pagamento,painel&id=eq.'+encodeURIComponent(p.id)+soDaLoja());
         if(Array.isArray(l)&&l[0]){Object.assign(p,l[0]);mudou=true;}
       }
     }catch(e){}
@@ -20056,7 +20097,7 @@ async function conferirUmPagamento(p,h){
   const novoPg=Object.assign({},pg,{conferido:conf});
   p.status='pago';p.pagamento=novoPg;
   try{
-    await chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id),{metodo:'PATCH',
+    await chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id)+soDaLoja(),{metodo:'PATCH',
       corpo:{status:'pago',pagamento:novoPg,alterado:new Date().toISOString()},headers:{Prefer:'return=minimal'}});
   }catch(e){p._soAqui=true;}   // quem só vê Vendas: aparece pago aqui; quem pode alterar grava depois
   return true;
@@ -20064,7 +20105,7 @@ async function conferirUmPagamento(p,h){
 async function gravarPedido(p,campos){
   if(!podeEscrever('vendas')){avisar('Para mudar o pedido é preciso poder alterar Vendas.',{titulo:'Sem permissão'});return false;}
   try{
-    await chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id),{metodo:'PATCH',
+    await chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id)+soDaLoja(),{metodo:'PATCH',
       corpo:Object.assign({alterado:new Date().toISOString()},campos),headers:{Prefer:'return=minimal'}});
   }catch(e){
     avisar(erroDeRede(e)?'Sem internet agora — tente de novo em instantes.':'Não consegui gravar o pedido agora. Tente de novo.',{titulo:'Não deu'});
@@ -20084,7 +20125,7 @@ function avisarPedidosNovos(){
   const novos=pagos.filter(p=>vistos.indexOf(p.id)<0);
   if(!novos.length)return;
   guardar(vistos.concat(novos.map(p=>p.id)));
-  const t=novos.length===1?'🛒 Pedido nº '+novos[0].numero+' pago na loja — '+fmt(+(novos[0].dados||{}).total||0)
+  const t=novos.length===1?'🛒 Pedido nº '+esc(novos[0].numero)+' pago na loja — '+fmt(+(novos[0].dados||{}).total||0)
     :'🛒 '+novos.length+' pedidos novos pagos na loja';
   toast(t);
   try{
@@ -20189,12 +20230,20 @@ function seloPedido(p){
     :pg.transaction_nsu?'<span class="bd inv">conferindo o pagamento…</span>'
     :pedidoAbandonado(p)?'<span class="bd aband">abandonado</span>':'<span class="bd inv">não pagou ainda</span>';
 }
-/* peças + entrega: o miolo do pedido (também no histórico aberto) */
+/* (18/12/2026, segurança SEG-28) foto que veio escrita no pedido (peça que não está
+   mais no cadastro) só aparece se for do armazenamento de fotos do próprio Cadernota:
+   endereço de fora abriria a porta para rastrear quem abre o painel. */
+function fotoDoStorage(f){
+  const s=String(f||''),base=String((typeof NUVEM_URL==='string'&&NUVEM_URL)||'').replace(/\/+$/,'');
+  return !!base&&s.indexOf(base+'/storage/v1/object/public/midia/')===0&&!/["'<>\s\\]/.test(s);
+}
+/* peças + entrega: o miolo do pedido (também no histórico aberto).
+   Tudo que vem do pedido foi escrito pela cliente na loja: passa por esc() (SEG-02). */
 function miolePedidoHTML(p){
   const d=p.dados||{},ent=d.entrega||{},e=ent.endereco||{};
   // V21 item 4: a foto da peça ajuda a separar o pedido (tocar abre a foto grande)
-  const fotoIt=it=>{const pr=it.id?prodPorId(it.id):null,f=pr?fotoCapa(pr):(it.foto||'');
-    return f?`<img class="pd-foto" src="${esc(f)}" alt=""${pr?` title="ver a foto grande" onclick="verFotosProduto(event,'${pr.id}')"`:''}>`:'<span class="pd-foto vazio">📷</span>';};
+  const fotoIt=it=>{const pr=it.id?prodPorId(it.id):null,f=pr?fotoCapa(pr):(fotoDoStorage(it.foto)?it.foto:'');
+    return f?`<img class="pd-foto" src="${esc(f)}" alt=""${pr?` title="ver a foto grande" onclick="verFotosProduto(event,'${attr(pr.id)}')"`:''}>`:'<span class="pd-foto vazio">📷</span>';};
   const its=(d.itens||[]).map(it=>`<div class="pd-it com-foto">${fotoIt(it)}<span class="q">${+it.qtd||1}×</span><span class="n">${esc(it.nome||'')}${it.tamanho?`<small>tamanho ${esc(it.tamanho)}</small>`:''}</span><span class="v">${fmt((+it.preco||0)*(+it.qtd||1))}</span></div>`).join('');
   const ext=[];
   const sv=ent.tipo==='envio'?(ent.servico||{}):null;
@@ -20203,7 +20252,9 @@ function miolePedidoHTML(p){
   const l1=[[e.rua,e.numero].filter(Boolean).join(', '),e.complemento].filter(Boolean).join(' — ');
   const l2=[e.bairro,e.cidade,e.cep?'CEP '+e.cep:''].filter(Boolean).join(' · ');
   const mapa=l1?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([l1,e.bairro,e.cidade,e.cep].filter(Boolean).join(', ')):'';
-  const prazo=sv&&sv.prazo?' · até '+sv.prazo+(sv.prazo===1?' dia útil':' dias úteis'):'';
+  // SEG-02: o prazo vem do pedido — só entra se for número (antes, um texto qualquer virava HTML)
+  const pz=sv&&sv.prazo!=null&&sv.prazo!==''&&Number.isFinite(+sv.prazo)?Math.round(+sv.prazo):0;
+  const prazo=pz>0?' · até '+pz+(pz===1?' dia útil':' dias úteis'):'';
   const entHTML=sv
     ?`<div class="pd-rot">📦 Enviar pelo correio</div><div>${esc(l1||'endereço não informado')}</div>${l2?`<div class="mut2">${esc(l2)}</div>`:''}
       ${sv.nome?`<div class="pd-frete">${esc(sv.nome)}${sv.empresa&&String(sv.nome).indexOf(sv.empresa)<0?' ('+esc(sv.empresa)+')':''}${prazo}${sv.gratis?' · frete grátis':''}</div>`:''}`
@@ -20221,6 +20272,11 @@ function alertaPedidoHTML(p){
   if(pg.mp_status==='charged_back')return `<div class="pd-alerta">⚠️ <b>A cliente contestou esta compra</b> com o banco do cartão e o Mercado Pago tirou o dinheiro. A venda continua registrada — confira no Mercado Pago e, se a peça não voltar, deixe como está.</div>`;
   if(pg.estornado)return `<div class="pd-alerta">⚠️ Este pagamento foi devolvido ou contestado no Mercado Pago — confira lá antes de entregar.</div>`;
   if(conf.faltou>0)return `<div class="pd-alerta">⚠️ ${pg.provedor==='mp'?'O Mercado Pago':'A InfinitePay'} mostra ${fmt(conf.pago)} pagos — faltam ${fmt(conf.faltou)} do pedido.</div>`;
+  // SEG-01: pedido com cupom que não existe na configuração (o servidor novo recusa; pedido antigo, confira)
+  const cp=(p.dados||{}).cupom;
+  if(cp&&+cp.desconto>0&&(p.status==='pago'||p.status==='aguardando')&&typeof cupons==='function'
+    &&!cupons().some(c=>chaveCupom(c.codigo)===chaveCupom(cp.codigo)))
+    return `<div class="pd-alerta">⚠️ <b>O cupom ${esc(cp.codigo||'(sem código)')} não existe nos seus cupons</b> — ${fmt(cp.desconto)} de desconto. Confira o valor que caiu antes de entregar.</div>`;
   const faltas=p.status!=='cancelado'?faltasDoPedido(p):[];
   if(faltas.length)return `<div class="pd-alerta">⚠️ <b>Faltou estoque</b>: ${esc(faltas.join(', '))} — outra cliente levou antes. Combine com ela pelo WhatsApp (trocar a peça ou devolver o dinheiro no Mercado Pago).</div>`;
   return '';
@@ -20264,13 +20320,13 @@ function acoesPedidoHTML(p){
   if(fone)ac.push(`<a class="bt mini" href="${esc(linkWhats(fone,mensagemPedidoCliente(p)))}" target="_blank" rel="noopener">📲 ${p.status==='aguardando'?'Chamar no WhatsApp':'WhatsApp'}</a>`);
   if(v)ac.push(`<button class="bt mini" onclick="editarVenda('${v.id}')">🧾 Ver a venda</button>`);
   if(pode&&p.status==='pago'){
-    if(!v&&!outro&&!apagada)pri.push(`<button class="bt primario" onclick="registrarVendaDoPedido('${p.id}')">🧾 Registrar a venda</button>`);
-    else pri.push(`<button class="bt primario" onclick="marcarPedidoEntregue('${p.id}')">✓ Marcar como entregue</button>`);
+    if(!v&&!outro&&!apagada)pri.push(`<button class="bt primario" onclick="registrarVendaDoPedido('${attr(p.id)}')">🧾 Registrar a venda</button>`);
+    else pri.push(`<button class="bt primario" onclick="marcarPedidoEntregue('${attr(p.id)}')">✓ Marcar como entregue</button>`);
   }
-  if(pode&&p.status==='entregue'&&!v&&!outro&&!apagada)ac.push(`<button class="bt mini" onclick="registrarVendaDoPedido('${p.id}')">🧾 registrar a venda</button>`);
-  if(pode&&p.status==='aguardando')ac.push(`<button class="bt mini" onclick="marcarPedidoPago('${p.id}')">Já recebi</button>`);
+  if(pode&&p.status==='entregue'&&!v&&!outro&&!apagada)ac.push(`<button class="bt mini" onclick="registrarVendaDoPedido('${attr(p.id)}')">🧾 registrar a venda</button>`);
+  if(pode&&p.status==='aguardando')ac.push(`<button class="bt mini" onclick="marcarPedidoPago('${attr(p.id)}')">Já recebi</button>`);
   const menu=pode&&p.status!=='cancelado'&&itensMenuPedido(p).length
-    ?`<button class="bt mini bt-tres" title="mais ações" aria-label="Mais ações do pedido ${p.numero}" aria-haspopup="menu" onclick="abrirMenuPedido('${p.id}',this)">${IC_TRES_PONTOS}</button>`:'';
+    ?`<button class="bt mini bt-tres" title="mais ações" aria-label="Mais ações do pedido ${esc(p.numero)}" aria-haspopup="menu" onclick="abrirMenuPedido('${attr(p.id)}',this)">${IC_TRES_PONTOS}</button>`:'';
   if(!ac.length&&!pri.length&&!menu)return '';
   return `<div class="pd-acoes">${ac.join('')}<span class="esp"></span>${menu}${pri.join('')}</div>`;
 }
@@ -20279,7 +20335,7 @@ function cartaoPedidoHTML(p){
   const n=(d.itens||[]).reduce((s,it)=>s+(+it.qtd||1),0);
   return `<article class="pd ${esc(p.status)}">
     <div class="pd-topo">
-      <div class="pd-quem"><div class="pd-meta"><span class="pd-num">Nº ${p.numero}</span> · ${quandoPedido(p.criado)} · ${nPecas(n)}</div>
+      <div class="pd-quem"><div class="pd-meta"><span class="pd-num">Nº ${esc(p.numero)}</span> · ${quandoPedido(p.criado)} · ${nPecas(n)}</div>
         <div class="pd-nome">${esc(cli.nome||'—')}</div>
         ${cli.telefone?`<div class="pd-contato">📱 ${esc(foneBonito(cli.telefone))}</div>`:''}</div>
       <div class="pd-valor"><b>${fmt(+d.total||0)}</b>${seloPedido(p)}</div>
@@ -20293,7 +20349,7 @@ function linhaPedidoHTML(p){
   const dia=quandoPedido(p.criado).split(' ')[0];
   const st=p.status==='entregue'?'entregue':pedidoAbandonado(p)?'abandonado':(p.painel||{}).estorno?'💸 estornado':'cancelado';
   return `<details class="pd-linha ${esc(p.status)}"><summary>
-      <span class="pd-num">Nº ${p.numero}</span>
+      <span class="pd-num">Nº ${esc(p.numero)}</span>
       <span class="n"><b>${esc(cli.nome||'—')}</b><small>${dia} · ${nPecas(n)}<span class="pd-st-cel"> · ${st}</span></small></span>
       ${seloPedido(p)}<span class="v">${fmt(+d.total||0)}</span><span class="seta">›</span></summary>
     ${alertaPedidoHTML(p)}${miolePedidoHTML(p)}${devolucaoPedidoHTML(p)}${p.status==='entregue'||pedidoAbandonado(p)?passosPedidoHTML(p):''}${acoesPedidoHTML(p)}</details>`;
@@ -20342,7 +20398,7 @@ function abrirMenuPedido(id,btn){
   const m=$('menuProduto'),p=pedidoPorId(id);if(!p)return;
   if(!m.hidden&&m.dataset.id===id&&m.dataset.tipo==='ped'){fecharMenuProduto();return;}
   m.dataset.id=id;m.dataset.tipo='ped';
-  m.innerHTML=`<div class="menu-cab">Pedido nº ${p.numero} — ${esc(((p.dados||{}).cliente||{}).nome||'')}</div>`
+  m.innerHTML=`<div class="menu-cab">Pedido nº ${esc(p.numero)} — ${esc(((p.dados||{}).cliente||{}).nome||'')}</div>`
     +itensMenuPedido(p).map(([a,ic,rot])=>`<button type="button" role="menuitem" onclick="acaoPedido('${a}')"><span class="ic-emoji" aria-hidden="true">${ic}</span><span>${rot}</span></button>`).join('');
   m.hidden=false;$('menuProdutoFundo').hidden=false;
   posicionarMenuProduto(m,btn);
@@ -20358,7 +20414,7 @@ function acaoPedido(a){
     else fallbackCopia(t);
   }
   else if(a==='registrar')registrarVendaDoPedido(id);
-  else if(a==='naoEntregue')gravarPedido(p,{status:'pago'}).then(ok=>{if(ok)toast('Pedido nº '+p.numero+' voltou para "Para entregar"');});
+  else if(a==='naoEntregue')gravarPedido(p,{status:'pago'}).then(ok=>{if(ok)toast('Pedido nº '+esc(p.numero)+' voltou para "Para entregar"');});
   else if(a==='cancelar')cancelarPedido(id);
 }
 /* "Registrar venda": abre a venda já preenchida com o que a cliente pediu e pagou */
@@ -20387,7 +20443,7 @@ function registrarVendaDoPedido(id){
   // as peças com o preço que a cliente pagou (o do Pix, se foi no Pix)
   itensVenda=(d.itens||[]).map(it=>{
     const pr=prodPorId(it.id);
-    const item={nome:it.nome||(pr&&pr.nome)||'',produtoId:pr?pr.id:null,qtd:+it.qtd||1,preco:r2(+it.preco||0),
+    const item={nome:(pr&&pr.nome)||it.nome||'',produtoId:pr?pr.id:null,qtd:+it.qtd||1,preco:r2(+it.preco||0),
       custo:pr&&pr.custo!=null?+pr.custo:0};
     if(pr&&temGrade(pr)){
       const vr=(pr.variacoes||[]).find(x=>chaveBusca(x.rotulo)===chaveBusca(it.tamanho||''));
@@ -20408,7 +20464,7 @@ function registrarVendaDoPedido(id){
 function vendaDoPedidoSalva(v){
   const p=pedidoPorId(v.pedidoOnline);if(!p)return;
   p.painel=Object.assign({},p.painel||{},{vendaId:v.id,vendaEm:new Date().toISOString(),semVenda:false});
-  chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id),{metodo:'PATCH',
+  chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id)+soDaLoja(),{metodo:'PATCH',
     corpo:{painel:p.painel,alterado:new Date().toISOString()},headers:{Prefer:'return=minimal'}}).catch(()=>{});
   setTimeout(pintarPedidos,0);
 }
@@ -20554,7 +20610,7 @@ function faltasDoPedido(p){
   return bs.itens.filter(i=>+i.falta>0).map(i=>{
     const it=its.find(x=>String(x.id)===String(i.produtoId)&&String(x.tamanho||'')===String(i.tamanho||''))||its.find(x=>String(x.id)===String(i.produtoId))||{};
     const pr=prodPorId(i.produtoId);
-    return (i.falta>1?i.falta+' × ':'')+(it.nome||(pr&&pr.nome)||'peça')+(i.tamanho?' ('+String(i.tamanho).trim()+')':'');
+    return (i.falta>1?i.falta+' × ':'')+((pr&&pr.nome)||it.nome||'peça')+(i.tamanho?' ('+String(i.tamanho).trim()+')':'');
   });
 }
 function metodoDoPedido(p){
@@ -20579,7 +20635,7 @@ function montarVendaDoPedido(p,vid,forma){
   if(!c)c=acharOuCriarCliente(String(cli.nome||'').trim()||'Cliente do site',null,tel);
   const itens=(d.itens||[]).map(it=>{
     const pr=it.id?prodPorId(it.id):null;
-    const o={produtoId:pr?pr.id:null,variacaoId:null,tamanho:'',nome:String(it.nome||(pr&&pr.nome)||'Peça do site').trim(),
+    const o={produtoId:pr?pr.id:null,variacaoId:null,tamanho:'',nome:String((pr&&pr.nome)||it.nome||'Peça do site').trim().slice(0,120),
       qtd:Math.max(1,+it.qtd||1),preco:r2(+it.preco||0),custo:r2(pr&&pr.custo!=null?+pr.custo:0),status:'ok'};
     if(pr&&temGrade(pr)){
       const vr=(pr.variacoes||[]).find(x=>chaveBusca(x.rotulo)===chaveBusca(it.tamanho||''));
@@ -20621,7 +20677,7 @@ async function registrarVendasDoSite(){
       const vid=novoId(),painel=Object.assign({},p.painel||{},{vendaId:vid,vendaEm:new Date().toISOString(),vendaAuto:true});
       let r;
       try{
-        r=await chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id)+(serv?'&painel->>vendaId=eq.servidor':'&painel->>vendaId=is.null'),
+        r=await chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id)+soDaLoja()+(serv?'&painel->>vendaId=eq.servidor':'&painel->>vendaId=is.null'),
           {metodo:'PATCH',corpo:{painel,alterado:new Date().toISOString()},headers:{Prefer:'return=representation'}});
       }catch(e){continue;}     // sem internet / erro: tenta de novo na próxima busca
       if(!Array.isArray(r)||!r.length){outroPegou=true;continue;}
@@ -20637,7 +20693,7 @@ async function registrarVendasDoSite(){
   }finally{L.registrando=false;}
   if(feitas.length){
     salvar();renderTudo();
-    const t=feitas.length===1?'Venda do site registrada: '+(feitas[0].clienteNome||'pedido')+' — '+fmt(feitas[0].total)
+    const t=feitas.length===1?'Venda do site registrada: '+esc(feitas[0].clienteNome||'pedido')+' — '+fmt(feitas[0].total)
       :feitas.length+' vendas do site registradas ('+fmt(feitas.reduce((s,v)=>s+v.total,0))+')';
     toast(t+' ✓');
   }
@@ -20676,7 +20732,7 @@ async function desfazerEstornados(){
         const painel=Object.assign({},pn,{estorno:agora,vendaDesfeita:v?v.id:(pn.vendaId&&pn.vendaId!=='servidor'?pn.vendaId:null)});
         let r;
         try{
-          r=await chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id)+'&painel->>estorno=is.null',
+          r=await chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id)+soDaLoja()+'&painel->>estorno=is.null',
             {metodo:'PATCH',corpo:{status:'cancelado',painel,alterado:agora},headers:{Prefer:'return=representation'}});
         }catch(e){continue;}
         if(!Array.isArray(r)||!r.length){if(typeof talvezResincronizar==='function')talvezResincronizar(1);continue;}
@@ -20691,7 +20747,7 @@ async function desfazerEstornados(){
   }finally{L.desfazendo=false;}
   if(feitos.length){
     salvar();renderTudo();
-    toast(feitos.length===1?'Estorno do pedido nº '+feitos[0].p.numero+': a venda de '+fmt(feitos[0].v.total)+' foi desfeita e a peça voltou para o estoque'
+    toast(feitos.length===1?'Estorno do pedido nº '+esc(feitos[0].p.numero)+': a venda de '+fmt(feitos[0].v.total)+' foi desfeita e a peça voltou para o estoque'
       :feitos.length+' estornos: as vendas foram desfeitas e as peças voltaram para o estoque');
   }
   return feitos.length;
@@ -20702,14 +20758,14 @@ function pedidoSemVenda(v){
   const p=pedidoPorId(v.pedidoOnline);if(!p)return;
   // v56: a baixa que o servidor tinha feito foi devolvida junto com a venda — não volta sozinha
   p.painel=Object.assign({},p.painel||{},{vendaId:null,semVenda:true},v.baixaSite?{baixaDesfeita:true}:{});
-  if(nuvemOn())chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id),{metodo:'PATCH',
+  if(nuvemOn())chamarApi('/rest/v1/pedidos_online?id=eq.'+encodeURIComponent(p.id)+soDaLoja(),{metodo:'PATCH',
     corpo:{painel:p.painel,alterado:new Date().toISOString()},headers:{Prefer:'return=minimal'}}).catch(()=>{});
   setTimeout(pintarPedidos,0);
 }
 function marcarPedidoEntregue(id){
   const p=pedidoPorId(id);if(!p)return;
   const fazer=()=>gravarPedido(p,{status:'entregue',painel:Object.assign({},p.painel||{},{entregueEm:new Date().toISOString()})})
-    .then(ok=>{if(ok)toast('Pedido nº '+p.numero+' entregue ✓');});
+    .then(ok=>{if(ok)toast('Pedido nº '+esc(p.numero)+' entregue ✓');});
   if(!vendaDoPedido(p)&&!(p.painel||{}).semVenda){
     confirmar('O pedido nº '+p.numero+' ainda não virou venda aqui no painel — '+(baixaDevida(p)?'o estoque já baixou, mas ele ainda não entra':'o estoque não baixou e ele não entra')+' no Resumo. Marcar como entregue mesmo assim?',
       {titulo:'Ainda sem venda registrada',ok:'Marcar entregue'},fazer);
@@ -20722,7 +20778,7 @@ function marcarPedidoPago(id){
   confirmar('Confira no '+((p.pagamento||{}).provedor==='mp'||provedorCheckout(cfgCheckout())==='mp'?'Mercado Pago':'app da InfinitePay')+' se o pagamento de '+fmt(+(p.dados||{}).total||0)+' do pedido nº '+p.numero+' entrou. Só marque se o dinheiro já apareceu lá.',
     {titulo:'Marcar como pago?',ok:'Já recebi'},()=>{
       const pg=Object.assign({},p.pagamento||{},{conferido:{manual:true,em:new Date().toISOString(),por:emailDaConta()}});
-      gravarPedido(p,{status:'pago',pagamento:pg}).then(ok=>{if(ok)toast('Pedido nº '+p.numero+' marcado como pago ✓');});
+      gravarPedido(p,{status:'pago',pagamento:pg}).then(ok=>{if(ok)toast('Pedido nº '+esc(p.numero)+' marcado como pago ✓');});
     });
 }
 function cancelarPedido(id){
@@ -20735,7 +20791,7 @@ function cancelarPedido(id){
       :'Cancelar o pedido nº '+p.numero+'? A cliente não pagou — ele só sai da lista.',
     {titulo:'Cancelar o pedido',ok:'Cancelar o pedido',perigo:true},()=>{
       gravarPedido(p,{status:'cancelado',painel:Object.assign({},p.painel||{},{canceladoEm:new Date().toISOString()})})
-        .then(ok=>{if(!ok)return;toast('Pedido nº '+p.numero+' cancelado');
+        .then(ok=>{if(!ok)return;toast('Pedido nº '+esc(p.numero)+' cancelado');
           // v56: o servidor tinha tirado as peças — a sincronização completa devolve (acertarBaixasDoSite)
           if(baixaServidorDe(p)&&typeof talvezResincronizar==='function')talvezResincronizar(1);});
     });
@@ -23498,7 +23554,7 @@ function concluirFatura(pagou){
         descricao:'Fatura '+c.nome+' de '+nomeFatura(f.chave)});
       msg='Fatura de '+nomeFatura(f.chave)+' paga ✓ — '+fmt(valor)+' saiu de '+contaNome(conta);
     }
-    salvar();dlgFatura.close();renderTudo();toast(msg);
+    salvar();dlgFatura.close();renderTudo();toast(esc(msg));
     abrirTelaCartao(c.id,f.chave);
   };
   // pagou sem conferir o total: confirma o valor que vai sair da conta
