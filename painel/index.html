@@ -651,13 +651,21 @@ tr.zerado:hover td{opacity:1}
   .menu-acoes button{padding:.85rem .7rem;font-size:1rem}
 }
 /* ---- tela de entrada (nuvem) ---- */
-.login-fundo{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1rem}
-.login-caixa{background:var(--painel);border:1px solid var(--borda);border-radius:14px;padding:1.6rem;width:100%;max-width:340px;display:flex;flex-direction:column;gap:.7rem;box-shadow:var(--sombra2)}
+.login-fundo{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;padding:1rem;overflow:auto}
+.login-caixa{background:var(--painel);border:1px solid var(--borda);border-radius:14px;padding:1.6rem;width:100%;max-width:340px;display:flex;flex-direction:column;gap:.7rem;box-shadow:var(--sombra2);margin:auto}
+/* o cartão de perguntas da entrada (convite, dados de outra loja, link vencido — part7) */
+#loginRecado{max-width:420px}
+#lrTxt{display:flex;flex-direction:column;gap:.6rem;line-height:1.5;overflow-wrap:anywhere}
+#lrTxt p{margin:0}
+#lrBts{display:flex;flex-direction:column;gap:.55rem;margin-top:.3rem}
+#lrBts .bt{white-space:normal;min-height:2.8rem}
+.lr-atencao{color:var(--laranja)}
 .login-caixa h2{margin:0;font-size:1.3rem;color:var(--texto)}
 .login-caixa p{margin:0 0 .3rem}
 .login-marca{display:flex;justify-content:center;margin-bottom:.4rem}
 .logo-cad{width:64px;height:64px;display:block;filter:drop-shadow(0 4px 10px var(--brilho))}
 .login-erro{background:rgba(178,69,46,.1);border:1px solid var(--vermelho);color:var(--vermelho);border-radius:8px;padding:.5rem .7rem;font-size:.82rem}
+.login-erro.ok{background:color-mix(in srgb,var(--verde) 10%,transparent);border-color:var(--verde);color:var(--verde)}
 .login-caixa .bt{padding:.6rem}
 .login-google{display:flex;align-items:center;justify-content:center;gap:.55rem}
 .login-ou{display:flex;align-items:center;gap:.6rem;color:var(--texto2);font-size:.76rem}
@@ -1794,6 +1802,8 @@ label.linha.lin-chave{flex-direction:row-reverse;justify-content:space-between;a
 
 @media(max-width:600px){
   html{font-size:16px}
+  /* rodapé preso da caixa de perguntas: subia por cima do último campo e escondia a opção de baixo */
+  #dlgCaixa .rodape{bottom:-1.5rem;margin:.8rem -1.5rem -1.5rem;padding:.7rem 1.5rem 1rem}
   dialog.dlg-a>form{padding:0 .8rem}
   .dlg-a .dlg-cab{margin:0 -.8rem .8rem;padding:.8rem}
   .dlg-a .dlg-cab h3{font-size:1.25rem}
@@ -2126,6 +2136,28 @@ try{
     <button class="bt primario" type="submit" id="cadBt">Criar conta</button>
     <button class="bt" type="button" onclick="mostrarLogin()">Já tenho conta</button>
   </form>
+
+  <!-- voltou do link "Esqueci minha senha" (part7, mostrarSenhaNova): só troca a senha, não abre a loja -->
+  <form class="login-caixa" id="formSenhaNova" onsubmit="event.preventDefault();salvarSenhaNova()" hidden>
+    <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
+    <h2>Criar senha nova</h2>
+    <p class="mut">Para a conta <b id="snEmail"></b></p>
+    <label class="campo">Senha nova <small class="mut">no mínimo 6 caracteres</small>
+      <input type="password" id="snSenha" autocomplete="new-password" minlength="6" required></label>
+    <label class="campo">Digite a senha de novo
+      <input type="password" id="snSenha2" autocomplete="new-password" minlength="6" required></label>
+    <div class="login-erro" id="snErro" hidden></div>
+    <button class="bt primario" type="submit" id="snBt">Salvar a senha nova</button>
+    <button class="bt" type="button" onclick="recarregarPainel()">Cancelar</button>
+  </form>
+
+  <!-- uma pergunta no lugar do formulário: convite, dados de outra loja, confirmar o e-mail (part7, recadoNaEntrada) -->
+  <div class="login-caixa" id="loginRecado" role="dialog" aria-labelledby="lrTit" hidden>
+    <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
+    <h2 id="lrTit"></h2>
+    <div id="lrTxt"></div>
+    <div id="lrBts"></div>
+  </div>
 </div>
 <div class="app">
 <!-- menu lateral (computador): a lombada da caderneta -->
@@ -2507,6 +2539,7 @@ try{
     <label class="campo" id="mVarBox" hidden><span id="mVarRotulo">Tamanho</span> <select id="mVar"></select></label>
     <label class="campo"><span id="mQtdeRotulo">Quantidade</span><input type="number" id="mQtde" step="any" required></label>
     <label class="linha span2" id="mCompraBox"><input type="checkbox" id="mCompra"> Foi uma compra — lançar a saída de dinheiro no Financeiro</label>
+    <p class="mut span2" id="mCompraSem" style="margin:0;font-size:.85rem" hidden>Se foi uma compra, avise quem cuida do Financeiro: o valor pago é lançado lá.</p>
     <label class="campo" id="mValorBox" hidden>Valor pago (R$) <input type="number" id="mValor" min="0" step="0.01"></label>
     <label class="campo" id="mFornBox" hidden>Fornecedor <select id="mForn"></select></label>
     <label class="campo span2">Observação <input id="mObs"></label>
@@ -3906,7 +3939,12 @@ let dados=null;
 function carregar(){
   let primeiro=false;
   try{const raw=localStorage.getItem(LS);if(raw)dados=JSON.parse(raw);}catch(e){console.error(e);}
-  if(!dados||!dados.config){dados=estruturaInicial();primeiro=true;salvar(false);}
+  if(!dados||!dados.config){
+    dados=estruturaInicial();primeiro=true;salvar(false);
+    /* começando do zero: a anotação do que já foi combinado com a nuvem (part7, LS_BASE) não vale
+       mais — com ela, a próxima sincronização acharia que tudo foi apagado aqui */
+    try{localStorage.removeItem('g1001_base');}catch(e){}
+  }
   else{
     dados=migrar(dados);
     // conserta nomes que ficaram para trás em renames antigos (ver sincronizarNomesDeClientes)
@@ -6681,6 +6719,8 @@ function gravarProduto(id,o){
 }
 function excluirProduto(id){
   const p=prodPorId(id);if(!p)return;
+  // SEG-06: apagar peça é de quem altera Produtos (o banco recusa de quem só vende)
+  if(!podeEscrever('estoque')){avisar('O seu acesso não permite excluir peça do cadastro. Peça para quem cuida dos Produtos.',{titulo:'Excluir produto'});return;}
   /* Com venda o cadastro não pode sumir: as vendas antigas apontam pra ele.
      Antes a tela só mandava ocultar — mas quem tenta excluir costuma ter
      achado a mesma peça cadastrada com outro nome. Então, além de ocultar,
@@ -6926,9 +6966,10 @@ function abrirMov(id){
   $('mQtde').value=p.estoque==null?'':1;movTipoMudou();dlgMov.showModal();
 }
 function movTipoMudou(){
-  const ent=$('mTipo').value==='entrada';
-  $('mCompraBox').hidden=!ent;$('mQtdeRotulo').textContent=$('mTipo').value==='ajuste'?'Quantidade exata':'Quantidade';
-  if(!ent)$('mCompra').checked=false;movCompraMudou();
+  // quem não altera o Financeiro não lança a compra por aqui (ficaria só no aparelho): a tela diz
+  const ent=$('mTipo').value==='entrada',fin=podeEscrever('financeiro');
+  $('mCompraBox').hidden=!ent||!fin;$('mCompraSem').hidden=!ent||fin;$('mQtdeRotulo').textContent=$('mTipo').value==='ajuste'?'Quantidade exata':'Quantidade';
+  if(!ent||!fin)$('mCompra').checked=false;movCompraMudou();
 }
 function movCompraMudou(){const c=$('mCompra').checked&&!$('mCompraBox').hidden;$('mValorBox').hidden=!c;$('mFornBox').hidden=!c;}
 function salvarMov(){
@@ -11761,7 +11802,16 @@ function lancTipoMudou(){
   lContaMudou();
 }
 function lDataMudou(){pintarAvisoDia('lData','lDataAviso');lCartaoPintar();}
+/* SEG-06 (23/12/2026): despesa, compra, cartão, transferência, ajuste e fechamento são de quem
+   ALTERA o Financeiro — o banco recusa de quem não altera. Avisa na hora em que a pessoa toca,
+   em vez de deixar anotar uma coisa que ficaria só no aparelho dela. */
+function semFinanceiro(){
+  if(podeEscrever('financeiro'))return false;
+  avisar('O seu acesso não altera o Financeiro. O que vem de venda e de fiado entra sozinho; o resto, peça para quem cuida do Financeiro da loja.',{titulo:'Só quem cuida do Financeiro'});
+  return true;
+}
 function abrirNovoLanc(tipo){
+  if(semFinanceiro())return;
   $('formLanc').reset();$('dlgLancTitulo').textContent='Novo lançamento';$('lId').value='';$('lCompraId').value='';$('lData').value=hoje();
   $('lTipo').value=tipo||'saida';preencherSelectsLanc();lDataMudou();dlgLanc.showModal();
 }
@@ -11770,6 +11820,7 @@ function editarLanc(id){
   if(l.origem==='compraCartao'){editarCompraCartao(l.compraId);return;}
   if(l.origem==='fatura'){abrirTelaCartao(l.contraId,l.fatura);return;}
   if(l.origem!=='manual'&&l.origem!=='compra'){avisar('Este lançamento foi gerado automaticamente por uma '+(l.origem==='venda'?'venda':l.origem==='permuta'?'venda em permuta':'operação de fiado')+'. Edite pela aba correspondente.');return;}
+  if(semFinanceiro())return;
   $('formLanc').reset();$('dlgLancTitulo').textContent='Editar lançamento';$('lId').value=l.id;$('lCompraId').value='';$('lTipo').value=l.tipo;$('lData').value=l.data;
   preencherSelectsLanc();
   $('lValor').value=l.valor;$('lConta').value=l.contaId||'';$('lContra').value=l.contraId||'';$('lCat').value=l.catId||'';$('lDesc').value=l.descricao||'';
@@ -11791,6 +11842,7 @@ function excluirLanc(id){
   if(l.origem==='compraCartao'){excluirCompraCartao(l.compraId);return;}
   if(l.origem==='fatura'){desfazerPagamentoFatura(l.id);return;}
   if(l.origem==='venda'||l.origem==='fiado'||l.origem==='permuta'){avisar('Este lançamento vem de uma venda/fiado. Exclua ou edite na aba correspondente.');return;}
+  if(semFinanceiro())return;
   confirmar('Excluir este lançamento de '+fmt(l.valor)+'?',{titulo:'Excluir lançamento',ok:'Excluir',perigo:true},()=>{
     removerLanc(id);salvar();renderTudo();toast('Lançamento excluído');
   });
@@ -11884,7 +11936,7 @@ function painelContas(){
 }
 /* corrige o saldo de uma conta lançando a diferença (não entra como receita/despesa no lucro) */
 function abrirAjusteSaldo(contaId){
-  const c=acha(C().contas,contaId);if(!c)return;
+  const c=acha(C().contas,contaId);if(!c||semFinanceiro())return;
   const atual=saldoConta(c.id,hoje());
   /* Conta de aplicação rende sozinha: o ajuste ali é só acertar o saldo com o
      extrato, não é dinheiro entrando no negócio. Por isso ele fica de fora do
@@ -12490,6 +12542,7 @@ function acaoVirada(acao){
   renderTudo();
 }
 function abrirFechar(){
+  if(semFinanceiro())return;
   $('formFechar').reset();
   const ini=proximoInicioFechamento();
   const f=mesDaLoja(ini,0);
@@ -12529,7 +12582,7 @@ function gravarFechamento(ini,fim){
   toast('Período "'+esc(fe.rotulo)+'" fechado ✓');
 }
 function excluirFechamento(id){
-  const fe=(dados.fechamentos||[]).find(x=>x.id===id);if(!fe)return;
+  const fe=(dados.fechamentos||[]).find(x=>x.id===id);if(!fe||semFinanceiro())return;
   confirmar('Reabrir o período "'+fe.rotulo+'"?\nAs vendas e os lançamentos NÃO são apagados — só o registro do fechamento.',
     {titulo:'Reabrir período',ok:'Reabrir'},()=>{
     dados.fechamentos=dados.fechamentos.filter(x=>x.id!==id);salvar();renderTudo();toast('Fechamento removido');
@@ -16181,11 +16234,14 @@ const NUVEM_URL='https://kzfsoippyzgtyuhuxnzn.supabase.co';
 const NUVEM_KEY='sb_publishable_cmotGXj2IQKeNqvsyyqN2w_HBz_014q';
 const LS_SESSAO='g1001_sessao';
 const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem conexão
+const LS_DADOS_DE='g1001_dados_de';     // de qual loja (e conta) são os dados guardados aqui
+const LS_ENTRADA='g1001_entrada';       // acabou de entrar: falta conferir de quem são os dados
+const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta neste aparelho
 /* Carimbo do momento em que este arquivo foi gerado — o build.ps1 troca o
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-22 18:14';
+const VERSAO_APP='2026-12-23 18:01';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -16195,7 +16251,11 @@ const VERSAO_APP='2026-12-22 18:14';
 var NUVEM={modo:'indefinido',sessao:null,sincronizando:false,ultimoErro:null,ultimoSync:null,progresso:null,appVelho:null,assinatura:null,acesso:null};
 
 function nuvemConfigurada(){return typeof NUVEM_URL!=='undefined'&&!!(NUVEM_URL&&NUVEM_KEY);}
-function nuvemLigada(){return !!NUVEM&&NUVEM.modo==='nuvem'&&!!(NUVEM.sessao&&NUVEM.sessao.access_token);}
+function nuvemComSessao(){return !!NUVEM&&NUVEM.modo==='nuvem'&&!!(NUVEM.sessao&&NUVEM.sessao.access_token);}
+/* NUVEM.trava: a pessoa entrou, mas ainda não se sabe se os dados deste aparelho são da loja
+   dela ('conferindo'), ou há uma pergunta na tela esperando resposta. Até lá NADA sobe nem
+   baixa (SEG-04, 23/12/2026). */
+function nuvemLigada(){return nuvemComSessao()&&!NUVEM.trava;}
 
 /* ---------- sessão guardada neste aparelho ---------- */
 function lerSessao(){
@@ -16206,8 +16266,8 @@ function guardarSessao(s){
   try{localStorage.setItem(LS_SESSAO,JSON.stringify(s));}catch(e){}
 }
 function limparSessao(){
-  NUVEM.sessao=null;
-  try{localStorage.removeItem(LS_SESSAO);}catch(e){}
+  NUVEM.sessao=null;NUVEM.trava='';NUVEM.epoca=(NUVEM.epoca||0)+1;
+  try{localStorage.removeItem(LS_SESSAO);localStorage.removeItem(LS_ENTRADA);}catch(e){}
 }
 function emailDaConta(){return (NUVEM.sessao&&NUVEM.sessao.user&&NUVEM.sessao.user.email)||'';}
 
@@ -16219,6 +16279,7 @@ async function chamarApi(caminho,opcoes){
   const o=opcoes||{};
   const cab=Object.assign({'apikey':NUVEM_KEY,'Content-Type':'application/json'},o.headers||{});
   if(NUVEM.sessao&&NUVEM.sessao.access_token&&!o.semToken)cab['Authorization']='Bearer '+NUVEM.sessao.access_token;
+  const epoca=NUVEM.epoca||0;
   let r;
   try{
     r=await fetch(NUVEM_URL+caminho,{method:o.metodo||'GET',headers:cab,body:o.corpo?JSON.stringify(o.corpo):undefined});
@@ -16226,6 +16287,9 @@ async function chamarApi(caminho,opcoes){
     throw {tipo:'rede',msg:'Sem conexão com a internet.'};
   }
   const txt=await r.text();
+  /* a pessoa saiu da conta, ou os dados deste aparelho foram trocados, enquanto o servidor
+     respondia: quem estava esperando para aqui, sem encostar nos dados de agora */
+  if((NUVEM.epoca||0)!==epoca)throw {tipo:'trocou',msg:'A conta mudou no meio do caminho.',caminho};
   let corpo=null;
   try{corpo=txt?JSON.parse(txt):null;}catch(e){corpo=txt;}
   if(!r.ok){
@@ -16240,7 +16304,7 @@ async function chamarApi(caminho,opcoes){
       : (r.status===401&&falaDeSessao) ? 'credencial'     // o acesso venceu
       : (r.status===400||r.status===409||r.status===422||r.status===403) ? 'dado'
       : 'servidor';
-    throw {tipo,status:r.status,msg,caminho};
+    throw {tipo,status:r.status,msg,caminho,codigo:(corpo&&(corpo.error_code||corpo.code))||''};
   }
   return corpo;
 }
@@ -16275,29 +16339,354 @@ async function fazerLogin(){
   try{
     const s=await chamarApi('/auth/v1/token?grant_type=password',
       {metodo:'POST',corpo:{email,password:senha},semToken:true});
-    guardarSessao(s);
-    NUVEM.modo='nuvem';
-    try{localStorage.removeItem(LS_MODO);}catch(e){}
-    /* A tela de entrada só sai quando o painel já sabe o que esta pessoa vê.
-       Permissão conhecida neste aparelho: aplica na hora. Primeira vez: mostra
-       "carregando" no lugar das abas até a nuvem responder. */
-    NUVEM.acesso=lerAcessoLocal();
-    if(NUVEM.acesso){aplicarPermissoesNaTela();esperandoAcesso(false);}else esperandoAcesso(true);
-    abrindoComecar();   // v58: o lápis escreve a logo enquanto os dados chegam
-    $('telaLogin').hidden=true;
     $('loginSenha').value='';
-    atualizarChipNuvem();
-    await sincronizarComNuvem({completo:true});
-    abrindoDepoisDoSync();   // v58.2: abre o painel — ou pergunta, se faltou internet
+    await entrarCom(s);
   }catch(e){
     esperandoAcesso(false);abrindoParar();
-    erro.hidden=false;
-    erro.textContent=erroDeRede(e)
-      ? 'Sem conexão. Você pode trabalhar sem conexão por agora.'
-      : (e.msg&&/invalid|credential/i.test(e.msg)?'E-mail ou senha incorretos.':(e.msg||'Não deu para entrar.'));
+    // a senha está certa, mas o e-mail ainda não foi confirmado: mostra como resolver
+    if(e&&(e.codigo==='email_not_confirmed'||/not confirmed/i.test(e.msg||''))){recadoConfirmarEmail(email);return;}
+    recadoDoLogin(erroDeRede(e)
+      ? ($('loginOffline')&&!$('loginOffline').hidden?'Sem conexão. Você pode trabalhar sem conexão por agora.'
+        :'Sem conexão com a internet. Confira o Wi-Fi ou os dados móveis e tente de novo.')
+      : (e.msg&&/invalid|credential/i.test(e.msg)?'E-mail ou senha incorretos.':(e.msg||'Não deu para entrar.')));
   }finally{
     bt.disabled=false;bt.textContent='Entrar';
   }
+}
+/* A sessão nova chegou (senha, Google ou conta recém-criada): daqui em diante o caminho é um
+   só. Os dados deste aparelho podem ser de outra pessoa, então antes de juntar qualquer coisa
+   a sincronização completa confere de quem eles são (entradaPendente) — a não ser que a conta
+   e a loja sejam as mesmas da última vez, que é o caso de todo dia. */
+async function entrarCom(s){
+  materializarDono();
+  esquecerSessaoAnterior();
+  guardarSessao(s);
+  NUVEM.modo='nuvem';NUVEM.verConvites=true;
+  try{localStorage.removeItem(LS_MODO);}catch(e){}
+  /* A tela de entrada só sai quando o painel já sabe o que esta pessoa vê.
+     Permissão conhecida neste aparelho: aplica na hora. Primeira vez: mostra
+     "carregando" no lugar das abas até a nuvem responder. */
+  const a=lerAcessoLocal(),m=lerDonoDosDados();
+  if(a&&m&&m.loja===a.loja&&m.usuario===contaId()){
+    NUVEM.acesso=a;NUVEM.trava='';aplicarPermissoesNaTela();esperandoAcesso(false);
+  }else{
+    NUVEM.acesso=null;NUVEM.trava='conferindo';esperandoAcesso(true);
+    try{localStorage.setItem(LS_ENTRADA,'1');}catch(e){}   // recarregou no meio: continua sabendo que falta conferir
+  }
+  abrindoComecar();   // v58: o lápis escreve a logo enquanto os dados chegam
+  $('telaLogin').hidden=true;
+  atualizarChipNuvem();
+  await sincronizarComNuvem({completo:true});
+  abrindoDepoisDoSync();   // v58.2: abre o painel — ou pergunta, se faltou internet
+}
+/* o que o painel sabia da conta de antes não vale para a próxima (sair e entrar sem recarregar) */
+function esquecerSessaoAnterior(){
+  NUVEM.epoca=(NUVEM.epoca||0)+1;
+  NUVEM.acesso=null;NUVEM.assinatura=null;NUVEM.ultimoErro=null;NUVEM.trava='';
+  NUVEM.semAcessoAmplo=false;NUVEM.recusadas=null;NUVEM.erroDeRegra=null;NUVEM.semTabela=null;
+  NUVEM.vitrineBloqueada=false;NUVEM.semRpcVitrine=false;NUVEM.cupomConferido=false;NUVEM.convitesVistos=false;
+  NUVEM.acessoMudou=false;NUVEM.desatualizado=false;NUVEM.ultimoCompleto=null;
+  CUPOM_NO_SERVIDOR=false;
+  EQUIPE={membros:[],convites:[],recebidos:[],carregando:false,erro:null,buscou:false};
+  window.LOJA_ON=null;   // pedidos do site e contas de pagamento da outra loja (part10, lojaOn)
+}
+
+/* ============================================================
+   DE QUEM SÃO OS DADOS DESTE APARELHO (SEG-04 e SEG-15, 23/12/2026)
+   ------------------------------------------------------------
+   Entrar com a conta de OUTRA loja num aparelho com dados juntava as duas: os
+   clientes e as vendas de uma subiam para a outra. Agora os dados daqui têm dono
+   (LS_DADOS_DE) e as lojas nunca se misturam: na dúvida, pergunta — e nada é
+   apagado sem a pessoa confirmar.
+   ============================================================ */
+function lerDonoDosDados(){
+  try{const m=JSON.parse(localStorage.getItem(LS_DADOS_DE)||'null');return m&&m.loja?m:null;}catch(e){return null;}
+}
+function marcarDonoDosDados(){
+  const loja=lojaId();if(!loja)return;
+  const a=NUVEM.acesso;
+  try{
+    localStorage.setItem(LS_DADOS_DE,JSON.stringify({loja,usuario:contaId(),email:emailDaConta(),nome:nomeDaLoja(),
+      acesso:a?{papel:a.papel,ajustes:a.ajustes||{}}:null,em:new Date().toISOString()}));
+    localStorage.setItem(LS_JA_ENTROU,'1');
+  }catch(e){}
+}
+/* Aparelho que já usava o painel antes desta mudança: não tem a anotação, mas tem a permissão
+   da última pessoa que entrou (LS_ACESSO). Anota ANTES de qualquer entrada nova. */
+function materializarDono(){
+  if(lerDonoDosDados()||!temListas())return;
+  let a=null,s=null;
+  try{a=JSON.parse(localStorage.getItem(LS_ACESSO)||'null');s=lerSessao();}catch(e){}
+  if(!a||!a.loja)return;
+  const mesma=s&&s.user&&s.user.id===a.usuario;
+  try{localStorage.setItem(LS_DADOS_DE,JSON.stringify({loja:a.loja,usuario:a.usuario||'',email:mesma?(s.user.email||''):'',
+    nome:nomeDaLoja(),acesso:{papel:a.papel,ajustes:a.ajustes||{}},em:new Date().toISOString()}));}catch(e){}
+}
+/* alguém já entrou com uma conta neste aparelho? (aí "Trabalhar sem conexão" não aparece:
+   abriria os dados da loja sem senha nenhuma) */
+function jaEntrouAlguem(){
+  try{return [LS_JA_ENTROU,LS_DADOS_DE,LS_ACESSO,LS_SESSAO].some(k=>!!localStorage.getItem(k));}catch(e){return false;}
+}
+function temListas(){return TABELAS.some(t=>(dados[t.lista]||[]).length>0);}
+/* olha com a permissão de outra pessoa (a de quem são os dados), sem trocar a de agora */
+function comAcesso(a,f){const g=NUVEM.acesso;NUVEM.acesso=a||null;try{return f();}finally{NUVEM.acesso=g;}}
+/* O que foi feito neste aparelho e ainda não está na nuvem. {sabe:false} = não há com o que
+   comparar (a conta saiu numa versão antiga, que apagava a base). */
+function pendenciasDoAparelho(){
+  if(!base||base.config===undefined)return {sabe:false,n:0};
+  let n=0;
+  TABELAS.forEach(t=>{
+    const atual=retratoDe(dados[t.lista]),antes=base[t.tab]||{},pode=podeGravarTabela(t);
+    (dados[t.lista]||[]).forEach(r=>{
+      if(!r||!r.id||atual[r.id]===antes[r.id])return;
+      // linha que veio da loja e a pessoa não altera: a diferença é só arrumação do próprio painel
+      if(antes[r.id]===undefined||podeGravarLinha(t,r))n++;
+    });
+    if(pode)Object.keys(antes).forEach(id=>{if(!(id in atual))n++;});
+  });
+  if(podeEscrever('config')&&hashReg(dados.config)!==base.config)n++;
+  try{if(localStorage.getItem('g1001_cobranca'))n++;}catch(e){}   // cobrança na maquininha/Pix no meio do caminho
+  return {sabe:true,n};
+}
+function contaPendencias(n){return n===1?'1 alteração':n+' alterações';}
+/* o que está guardado aqui, em palavras: "12 vendas, 30 peças e 8 clientes" */
+function resumoDoAparelho(){
+  const q=(l,um,varios)=>{const n=(dados[l]||[]).length;return n?(n+' '+(n===1?um:varios)):'';};
+  const p=[q('vendas','venda','vendas'),q('produtos','peça','peças'),q('clientes','cliente','clientes'),
+    q('lancamentos','lançamento','lançamentos')].filter(Boolean);
+  return p.length>1?p.slice(0,-1).join(', ')+' e '+p[p.length-1]:(p[0]||'dados');
+}
+/* tira DESTE aparelho os dados da loja (a nuvem não é tocada). Grava direto, sem passar pelo
+   salvar(): ele agendaria uma subida com o painel vazio. */
+function zerarDadosLocais(){
+  clearTimeout(syncTimer);syncTimer=null;
+  NUVEM.epoca=(NUVEM.epoca||0)+1;
+  dados=estruturaInicial();
+  limparBase();
+  try{
+    localStorage.setItem(LS,JSON.stringify(dados));
+    [LS_DADOS_DE,LS_PRESAS,'g1001_bv','g1001_virada','g1001_pedidos_vistos','g1001_cobranca','g1001_etiq_folha']
+      .forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+  window.LOJA_ON=null;
+  renderTudo();
+  if(typeof aplicarIdentidade==='function')aplicarIdentidade();
+}
+function entradaNova(){
+  if(NUVEM.trava)return true;
+  try{return !!localStorage.getItem(LS_ENTRADA);}catch(e){return false;}
+}
+function entradaConferida(){
+  NUVEM.trava='';
+  try{localStorage.removeItem(LS_ENTRADA);}catch(e){}
+  marcarDonoDosDados();
+}
+/* Roda no começo de toda sincronização completa, com o acesso já sabido e ANTES de baixar ou
+   subir qualquer coisa. Devolve null (pode seguir) ou a pergunta a fazer. */
+async function entradaPendente(){
+  const nova=entradaNova();
+  // não deu para saber a loja e este aparelho também não sabia: para (com o motivo)
+  if(NUVEM.acessoSabido==='falhou'&&!NUVEM.acesso)throw NUVEM.acessoErro;
+  if(NUVEM.acessoSabido==='nenhum'){
+    const cv=await buscarMeusConvites();
+    if(cv)return cv.length?{tipo:'convite',convites:cv,temLoja:false}:{tipo:'semLoja'};
+    // banco sem os convites novos: segue como sempre foi (a loja é a da própria conta)
+  }else if((nova||NUVEM.verConvites)&&NUVEM.acessoSabido==='ok'&&!NUVEM.convitesVistos){
+    // já tem loja: olha uma vez a cada entrada (e o cartão fica em Pessoas com acesso)
+    NUVEM.verConvites=false;
+    const cv=await buscarMeusConvites();
+    if(cv&&cv.length)return {tipo:'convite',convites:cv,temLoja:true};
+  }
+  const loja=lojaId(),m=lerDonoDosDados();
+  if(!loja)return null;
+  if(m&&m.loja!==loja){
+    const p=comAcesso(m.acesso,pendenciasDoAparelho);
+    if(temListas()||(p.sabe&&p.n))return {tipo:'outraLoja',marca:m,pend:p};
+    zerarDadosLocais();   // não há nada de ninguém aqui: só a configuração da outra loja
+  }else if(!m&&nova){
+    if(temListas())return {tipo:'semMarca'};
+    limparBase();   // aparelho vazio: nada daqui pode ser lido como "apagado" na loja
+  }
+  entradaConferida();
+  return null;
+}
+
+/* ---------- as perguntas da entrada ----------
+   Um cartão no lugar do formulário de entrar (#loginRecado). Nos testes que trocam as caixas do
+   navegador ele responde na hora, como as outras perguntas: OK = `sim`, Cancelar = `nao`. */
+var ENTRADA=null;
+function quadroDaEntrada(id){
+  const t=$('telaLogin');if(!t)return;
+  t.hidden=false;t.scrollTop=0;
+  ['formLogin','formCadastro','formSenhaNova','loginRecado'].forEach(x=>{const e=$(x);if(e)e.hidden=x!==id;});
+}
+function recadoNaEntrada(p){
+  ENTRADA=p;
+  $('lrTit').textContent=p.titulo||'';
+  $('lrTxt').innerHTML=p.html||'';
+  $('lrBts').innerHTML=(p.botoes||[]).map(b=>
+    `<button type="button" class="bt ${b.classe||''}" data-lr="${b.id}" onclick="entradaEscolheu('${b.id}')">${esc(b.rotulo)}</button>`).join('');
+  quadroDaEntrada('loginRecado');
+  abrindoParar();
+}
+function entradaEscolheu(id){
+  const b=ENTRADA&&(ENTRADA.botoes||[]).find(x=>x.id===id);
+  if(!b)return Promise.resolve();
+  const bts=[...document.querySelectorAll('#lrBts button')];
+  bts.forEach(x=>{x.disabled=true;});
+  return new Promise(r=>r(b.ao())).catch(e=>{
+    avisar(erroDeRede(e)?'Sem conexão com a internet. Confira e tente de novo.':((e&&e.msg)||'Não deu agora. Tente de novo.'));
+  }).then(()=>{bts.forEach(x=>{x.disabled=false;});});
+}
+async function perguntarNaEntrada(p){
+  NUVEM.trava=p.tipo;
+  atualizarChipNuvem();
+  const q=p.tipo==='convite'?perguntaDoConvite(p):p.tipo==='semLoja'?perguntaSemLoja()
+    :p.tipo==='outraLoja'?perguntaOutraLoja(p):perguntaSemMarca();
+  recadoNaEntrada(q);
+  if(caixaModoTeste()){
+    const sim=window.confirm(q.titulo+'\n\n'+$('lrTxt').textContent.trim());
+    await entradaEscolheu(sim?q.sim:q.nao);
+  }
+}
+// respondeu: confere de novo (o convite pode ter mudado a loja) e segue abrindo
+async function seguirDepoisDaPergunta(trava){
+  NUVEM.trava=trava;ENTRADA=null;
+  esperandoAcesso(true);abrindoComecar();
+  $('telaLogin').hidden=true;
+  await sincronizarComNuvem({completo:true});
+  abrindoDepoisDoSync();
+}
+/* volta para a tela de entrar sem mexer em nada do aparelho */
+function desistirDaEntrada(email,recado){
+  limparSessao();esquecerSessaoAnterior();
+  try{localStorage.removeItem(LS_ACESSO);}catch(e){}   // era a permissão de quem desistiu
+  ENTRADA=null;
+  let local=false;try{local=localStorage.getItem(LS_MODO)==='local';}catch(e){}
+  NUVEM.modo=local?'local':'indefinido';
+  atualizarChipNuvem();
+  mostrarLogin();
+  $('loginEmail').value=email||'';
+  if(recado)recadoDoLogin(recado,true);
+}
+/* tirou os dados daqui: começa do zero. Recarrega a página para não sobrar nada da outra loja na
+   memória; nos testes segue na mesma página. */
+async function tirarDadosEContinuar(){
+  zerarDadosLocais();
+  if(caixaModoTeste())return seguirDepoisDaPergunta('conferindo');
+  recarregarPainel();
+}
+function perguntaOutraLoja(p){
+  const m=p.marca,de='da <b>'+esc(nomeComLoja(m.nome||'de antes'))+'</b>'+(m.email?' (conta '+esc(m.email)+')':'');
+  const falta=p.pend.sabe&&p.pend.n>0,duvida=!p.pend.sabe;
+  const situacao=falta
+    ?`<p class="lr-atencao">⚠️ <b>${contaPendencias(p.pend.n)}</b> feita${p.pend.n===1?'':'s'} neste aparelho ainda não ${p.pend.n===1?'foi':'foram'} para a nuvem. Se tirar os dados agora, ${p.pend.n===1?'ela se perde':'elas se perdem'}. Para mandar, volte e entre na conta de antes.</p>`
+    :duvida?'<p class="lr-atencao">⚠️ Não dá para saber se tudo o que está aqui já foi para a nuvem. Na dúvida, volte e entre na conta de antes: ela manda o que faltar.</p>'
+    :'<p>Tudo o que está aqui já está salvo na nuvem dessa loja: pode tirar sem medo.</p>';
+  const voltar={id:'voltar',rotulo:falta||duvida?'Voltar e entrar na conta de antes':'Cancelar',classe:falta||duvida?'primario':'',
+    ao:()=>desistirDaEntrada(m.email,falta||duvida?'Entre com a conta de antes para mandar o que falta.':'')};
+  const copia={id:'copia',rotulo:'⬇ Baixar uma cópia antes',ao:()=>baixarBackup()};
+  const tirar={id:'tirar',rotulo:'Tirar os dados daqui e continuar',classe:falta||duvida?'perigo':'primario',ao:async()=>{
+    if((falta||duvida)&&!await confirmarP((falta?contaPendencias(p.pend.n)+' ainda não '+(p.pend.n===1?'foi':'foram')+' para a nuvem e vai se perder.':'Pode haver alguma coisa que ainda não foi para a nuvem.')
+      +'\n\nQuer tirar mesmo assim?',{titulo:'Tirar os dados deste aparelho?',ok:'Tirar mesmo assim',perigo:true}))return;
+    return tirarDadosEContinuar();
+  }};
+  return {titulo:'Este aparelho tem os dados de outra loja',sim:'tirar',nao:'voltar',
+    html:`<p>Você entrou com <b>${esc(emailDaConta())}</b>, mas o que está guardado aqui (${esc(resumoDoAparelho())}) é ${de}. As duas lojas não se misturam.</p>${situacao}`,
+    botoes:falta||duvida?[voltar,copia,tirar]:[tirar,voltar]};
+}
+function perguntaSemMarca(){
+  return {titulo:'Estes dados são da sua loja?',sim:'juntar',nao:'voltar',
+    html:`<p>Este aparelho já tinha <b>${esc(resumoDoAparelho())}</b> antes de você entrar com <b>${esc(emailDaConta())}</b>.</p>
+      <p>Se foi você que anotou, eles vão para a sua conta. Se são de outra pessoa, tire daqui para não misturar.</p>`,
+    botoes:[
+      {id:'juntar',rotulo:'São meus: levar para a minha conta',classe:'primario',ao:()=>{
+        limparBase();                    // sem acordo anterior com esta loja: nada daqui conta como "apagado"
+        entradaConferida();
+        return seguirDepoisDaPergunta('');
+      }},
+      {id:'copia',rotulo:'⬇ Baixar uma cópia antes',ao:()=>baixarBackup()},
+      {id:'tirar',rotulo:'Não são meus: tirar deste aparelho',ao:async()=>{
+        if(!await confirmarP('Isto apaga '+resumoDoAparelho()+' deste aparelho. Eles nunca foram para a nuvem: não dá para recuperar depois.',
+          {titulo:'Tirar os dados deste aparelho?',ok:'Tirar',perigo:true}))return;
+        return tirarDadosEContinuar();
+      }},
+      {id:'voltar',rotulo:'Cancelar',ao:()=>desistirDaEntrada('')}
+    ]};
+}
+
+/* ---------- convite (SEG-09): a pessoa ACEITA ----------
+   Antes, quem criasse a conta com um e-mail convidado caía sozinha na loja de quem convidou —
+   qualquer loja podia deixar um convite pronto para o e-mail de outra pessoa. Agora o banco só
+   mostra o convite para quem confirmou o e-mail, e ela responde. Devolve null quando o banco
+   ainda não tem essa parte (aí tudo segue como antes). */
+async function buscarMeusConvites(){
+  try{
+    const r=await chamarApi('/rest/v1/rpc/meus_convites',{metodo:'POST',corpo:{}});
+    return Array.isArray(r)?r:null;
+  }catch(e){
+    if(e&&(e.status===404||e.status===403))return null;
+    throw e;
+  }
+}
+async function responderConvite(funcao,loja){
+  const r=await chamarApi('/rest/v1/rpc/'+funcao,{metodo:'POST',corpo:loja?{p_loja:loja}:{}});
+  if(!r||!r.erro)return true;
+  await avisar({
+    'sem-convite':'Este convite não vale mais. Peça outro para quem convidou.',
+    'tem-dados':'A sua conta já tem uma loja com dados, e cada conta cuida de uma loja só.\n\nPara entrar na outra, peça um convite para um e-mail diferente.',
+    'outra-loja':'A sua conta já trabalha em outra loja. Peça um convite para um e-mail diferente, ou peça para sair da outra antes.',
+    'email':'Falta confirmar o seu e-mail. Abra o link que mandamos e entre de novo.'
+  }[r.erro]||'Não deu para responder o convite agora. Tente de novo.',{titulo:'Não deu para entrar nessa loja'});
+  return false;
+}
+/* "loja Brilho" mas "Loja da Ana" (sem repetir a palavra) */
+function nomeComLoja(nome){return /^\s*loja\s/i.test(nome||'')?String(nome).trim():'loja '+(nome||'');}
+function perguntaDoConvite(p){
+  const c=p.convites[0],nome=c.nome_loja||'sem nome',papel=(c.titulo||'').trim()||(PAPEIS[c.papel]||{}).nome||'';
+  const de=c.convidou?'Convite de <b>'+esc(c.convidou)+'</b>'+(papel?', para entrar como <b>'+esc(papel)+'</b>':'')+'.':(papel?'Para entrar como <b>'+esc(papel)+'</b>.':'');
+  const aceitar={id:'aceitar',rotulo:'Entrar na '+nomeComLoja(nome),classe:'primario',ao:async()=>{
+    if(!await responderConvite('aceitar_convite',c.loja)){NUVEM.convitesVistos=p.temLoja;}
+    return seguirDepoisDaPergunta('conferindo');
+  }};
+  const naoQuero={id:'recusar',rotulo:'Não, quero a minha própria loja',ao:async()=>{
+    await responderConvite('recusar_convite',c.loja);
+    return seguirDepoisDaPergunta('conferindo');
+  }};
+  const depois={id:'depois',rotulo:'Agora não',ao:()=>{NUVEM.convitesVistos=true;return seguirDepoisDaPergunta('conferindo');}};
+  const sair={id:'sair',rotulo:'Sair da conta',ao:()=>desistirDaEntrada('')};
+  return {titulo:'Você recebeu um convite da '+nomeComLoja(nome),sim:'aceitar',nao:p.temLoja?'depois':'recusar',
+    html:`<p>${de}</p><p class="mut">Só aceite se você conhece quem convidou.${p.temLoja?' Cada conta cuida de uma loja só: aceitando, o painel passa a abrir essa loja, e não mais a sua.':' Se disser não, você começa a sua própria loja, com 14 dias para testar.'}</p>`,
+    botoes:p.temLoja?[aceitar,depois]:[aceitar,naoQuero,sair]};
+}
+/* conta sem loja nenhuma e sem convite: o acesso foi retirado, ou o cadastro não terminou */
+function perguntaSemLoja(){
+  const m=lerDonoDosDados(),era=m&&m.usuario===contaId();
+  return {titulo:era?'Você não está mais na '+nomeComLoja(m.nome||'de antes'):'Esta conta ainda não tem uma loja',sim:'criar',nao:'sair',
+    html:`<p>${era?'Quem cuida da loja tirou o seu acesso. Se foi engano, peça um convite novo para <b>'+esc(emailDaConta())+'</b>.'
+      :'Se alguém convidou você, confira se o convite foi para <b>'+esc(emailDaConta())+'</b> e toque em "Conferir de novo".'}</p>
+      <p>Você também pode começar a sua própria loja, com 14 dias para testar.</p>`,
+    botoes:[
+      {id:'conferir',rotulo:'Conferir de novo',classe:'primario',ao:()=>seguirDepoisDaPergunta('conferindo')},
+      {id:'criar',rotulo:'Criar a minha loja',ao:async()=>{await responderConvite('criar_minha_loja');return seguirDepoisDaPergunta('conferindo');}},
+      {id:'sair',rotulo:'Sair da conta',ao:()=>sairDaConta()}
+    ]};
+}
+/* conta nova (nenhuma configuração na nuvem ainda): o nome e o WhatsApp ditos no cadastro */
+function nomearLojaNova(){
+  const a=NUVEM.assinatura||{},n=NUVEM.contaNova||{};
+  const nome=String(n.negocio||a.nome_negocio||'').trim(),tel=String(n.tel||a.telefone||'').replace(/\D/g,'');
+  NUVEM.contaNova=null;
+  const l=C().loja;
+  if(!souDono()||!nome||(l.nome&&l.nome!==estruturaInicial().config.loja.nome))return false;
+  l.nome=nome;
+  if(tel){
+    // o link do WhatsApp exige o número com o código do país
+    if(!l.whatsapp)l.whatsapp=tel.slice(0,2)==='55'&&tel.length>11?tel:('55'+tel);
+    if(!l.pix)l.pix=tel;   // ponto de partida; ela troca se quiser
+  }
+  if(typeof aplicarIdentidade==='function')aplicarIdentidade();
+  return true;
 }
 function entrarOffline(){
   NUVEM.modo='local';
@@ -16306,29 +16695,83 @@ function entrarOffline(){
   atualizarChipNuvem();
   toast('Trabalhando sem conexão — os dados ficam só neste aparelho.');
 }
-function sairDaConta(){
-  confirmar('Os dados continuam guardados neste aparelho, mas o painel para de sincronizar até você entrar de novo.',
-    {titulo:'Sair da conta?',ok:'Sair'},sairDaContaAgora);
+/* Sair (SEG-15): manda o que falta e pergunta se os dados saem deste aparelho. Com tudo na
+   nuvem, o normal é apagar daqui (a loja não fica aberta num aparelho emprestado); com algo
+   que não subiu, o normal é deixar. */
+const SAIR_ESPERA=8000;   // quanto espera a última subida
+async function sairDaConta(){
+  if(NUVEM.saindo)return;
+  NUVEM.saindo=true;
+  try{
+    await subirAntesDeSair();
+    const p=pendenciasDoAparelho(),tudo=p.sabe&&!p.n;
+    const txt=tudo?'Tudo o que está neste aparelho já está salvo na nuvem. Quando você entrar de novo, volta tudo.'
+      :p.sabe?`<span class="lr-atencao">⚠️ <b>${contaPendencias(p.n)}</b> ainda não ${p.n===1?'foi':'foram'} para a nuvem${nuvemLigada()&&NUVEM.ultimoErro&&erroDeRede(NUVEM.ultimoErro)?' (sem internet)':''}.</span> Se deixar os dados aqui, ${p.n===1?'ela vai':'elas vão'} sozinha${p.n===1?'':'s'} quando você entrar de novo neste aparelho.`
+      :'Não dá para saber se tudo já foi para a nuvem. Na dúvida, deixe os dados neste aparelho.';
+    const r=await pedirP({titulo:'Sair da conta?',ok:'Sair',
+      html:txt+(tudo?'':'<br><button type="button" class="bt mini mt" onclick="baixarBackup()">⬇ Baixar uma cópia</button>'),
+      campos:[{id:'apagar',tipo:'simnao',rotulo:'O que fazer com os dados que estão neste aparelho?',valor:tudo,
+        sim:tudo?'Apagar daqui (recomendado)':'Apagar daqui',nao:tudo?'Deixar guardados: só eu uso este aparelho':'Deixar guardados aqui (recomendado)',
+        pergunta:'Apagar os dados deste aparelho?'}]});
+    if(!r)return;
+    if(r.apagar&&!tudo&&!await confirmarP((p.sabe?contaPendencias(p.n)+' ainda não '+(p.n===1?'foi':'foram')+' para a nuvem e vai se perder.':'Pode haver alguma coisa que ainda não foi para a nuvem.')
+      +'\n\nQuer apagar mesmo assim?',{titulo:'Apagar os dados deste aparelho?',ok:'Apagar mesmo assim',perigo:true}))return;
+    sairDaContaAgora(r.apagar);
+  }finally{NUVEM.saindo=false;}
 }
-function sairDaContaAgora(){
+/* a última subida, com prazo: sem internet a pessoa não fica presa na conta */
+async function subirAntesDeSair(){
+  if(!nuvemLigada())return;
+  clearTimeout(syncTimer);syncTimer=null;
+  const p=pendenciasDoAparelho();
+  if(p.sabe&&!p.n&&!NUVEM.sincronizando)return;
+  if(!caixaModoTeste())toast('Mandando para a nuvem o que falta…');
+  const dormir=ms=>new Promise(r=>setTimeout(r,ms)),fim=Date.now()+SAIR_ESPERA;
+  while(NUVEM.sincronizando&&Date.now()<fim)await dormir(200);
+  if(NUVEM.sincronizando)return;
+  await Promise.race([sincronizarComNuvem(),dormir(Math.max(500,fim-Date.now()))]);
+}
+/* apagar=false: os dados, a base (o que já foi combinado com a nuvem) e a anotação de quem são
+   ficam — é o que deixa a mesma loja continuar de onde parou no próximo login. */
+function sairDaContaAgora(apagar){
   limparSessao();
-  // a base descreve um acordo com o servidor que deixa de valer ao trocar de
-  // conta; mantê-la faria o próximo login apagar dados achando que foram removidos
-  limparBase();
-  // a permissão em memória era desta pessoa; o próximo login não pode herdá-la
-  NUVEM.acesso=null;
-  NUVEM.modo='indefinido';
-  try{localStorage.removeItem(LS_MODO);}catch(e){}
+  esquecerSessaoAnterior();   // a permissão em memória era desta pessoa; a próxima não pode herdá-la
+  NUVEM.modo='indefinido';ENTRADA=null;
+  try{localStorage.removeItem(LS_MODO);localStorage.setItem(LS_JA_ENTROU,'1');}catch(e){}
+  if(apagar){
+    try{localStorage.removeItem(LS_ACESSO);}catch(e){}
+    zerarDadosLocais();
+  }
+  atualizarChipNuvem();
   mostrarLogin();
+  // nada da loja pode sobrar na memória da página
+  if(apagar&&!caixaModoTeste())recarregarPainel();
+}
+/* outra aba do mesmo navegador saiu da conta ou trocou de loja: esta não pode continuar com os
+   dados de antes na memória (gravaria por cima) */
+window.addEventListener('storage',ev=>{
+  if(ev.key!==LS_SESSAO&&ev.key!==LS_DADOS_DE)return;
+  const id=(s,c)=>{try{const o=JSON.parse(s||'null');return o?(c==='loja'?o.loja:(o.user&&o.user.id))||'':'';}catch(e){return '';}};
+  const c=ev.key===LS_DADOS_DE?'loja':'conta',antes=id(ev.oldValue,c),agora=id(ev.newValue,c);
+  if(antes&&antes!==agora)recarregarPainel();
+});
+/* recado em cima do botão Entrar: vermelho (deu errado) ou verde (ok=true) */
+function recadoDoLogin(txt,ok){
+  const e=$('loginErro');if(!e)return;
+  e.className='login-erro'+(ok?' ok':'');e.style.color='';
+  e.textContent=txt||'';e.hidden=!txt;
 }
 function mostrarLogin(){
   abrindoParar();   // v58
   const t=$('telaLogin');if(!t)return;
-  t.hidden=false;
+  quadroDaEntrada('formLogin');
   conferirGoogle();
-  $('formLogin').hidden=false;
-  if($('formCadastro'))$('formCadastro').hidden=true;
-  $('loginErro').hidden=true;
+  recadoDoLogin('');
+  /* "Trabalhar sem conexão" abre os dados do aparelho sem senha: só onde ninguém nunca entrou
+     com uma conta (SEG-15). Quem já está trabalhando assim e tocou em "entrar" pode voltar. */
+  const lo=$('loginOffline');
+  if(lo){const jaLocal=NUVEM.modo==='local';
+    lo.hidden=!jaLocal&&jaEntrouAlguem();lo.textContent=jaLocal?'Continuar sem conexão':'Trabalhar sem conexão';}
   const em=emailDaConta();if(em)$('loginEmail').value=em;
   setTimeout(()=>{const c=$('loginEmail').value?$('loginSenha'):$('loginEmail');if(c)c.focus();},60);
 }
@@ -16371,18 +16814,135 @@ async function esqueciSenha(){
   if(!r)return;
   const email=String(r.email||'').trim();
   if(!emailValido(email)){avisar('Esse e-mail não parece completo.',{titulo:'Confira o e-mail'});return;}
+  /* A resposta é a mesma existindo ou não a conta, inclusive quando o servidor recusa (muitos
+     pedidos seguidos): senão dava para descobrir quem tem conta aqui (SEG-19). */
+  try{await chamarApi('/auth/v1/recover'+voltaPara(),{metodo:'POST',semToken:true,corpo:{email}});}
+  catch(e){if(erroDeRede(e)){avisar('Sem conexão com a internet.');return;}}
+  avisar('Se existir uma conta com esse e-mail, o link chega em alguns minutos.\n\n'
+    +'Confira também a caixa de spam. Se não chegar, espere um pouco e peça de novo.',{titulo:'Confira o seu e-mail'});
+}
+/* ---------- a volta de um link do e-mail (SEG-08 e SEG-19) ----------
+   O endereço do painel, sem nada depois: é para onde os links do e-mail e o Google voltam. */
+function enderecoDoPainel(){return /^https?:$/.test(location.protocol)?location.origin+location.pathname:'';}
+function voltaPara(){const e=enderecoDoPainel();return e?'?redirect_to='+encodeURIComponent(e):'';}
+/* Lê e LIMPA o que veio no endereço. Uma sessão no endereço (#access_token) nunca abre a loja:
+   bastava alguém mandar um link com a sessão DELE para a pessoa cair numa conta que não é a dela.
+   Do link de senha nova sai só a permissão de trocar aquela senha. */
+function voltaDoEndereco(){
+  const h=new URLSearchParams(String(location.hash||'').replace(/^#/,'')),q=new URLSearchParams(location.search||'');
+  const erro=h.get('error')||h.get('error_code')||q.get('error')||q.get('error_code');
+  // o ?code= só é nosso se este aparelho pediu para entrar com o Google
+  const codigo=q.get('code')||'',google=!!codigo&&!!lerPkce();
+  const nosso=erro||google||h.get('access_token')||h.get('refresh_token');
+  if(!nosso)return null;
+  const cod=q.get('error_code'),desc=q.get('error_description');
+  ['code','state','error','error_code','error_description','sb'].forEach(k=>q.delete(k));
+  const resto=q.toString();
+  try{history.replaceState(null,'',location.pathname+(resto?'?'+resto:''));}catch(e){}   // nada disso fica na barra
+  if(erro){
+    // link de e-mail vencido ou já usado × desistiu (ou deu erro) lá no Google
+    const vencido=/otp|expired/i.test((h.get('error_code')||cod||'')+' '+(h.get('error_description')||desc||''));
+    const g=!vencido&&!!lerPkce();
+    try{localStorage.removeItem(LS_PKCE);}catch(e){}
+    return {tipo:'erro',google:g};
+  }
+  if(google)return {tipo:'google',codigo};
+  if(h.get('type')==='recovery'&&h.get('access_token'))return {tipo:'senha',token:h.get('access_token')};
+  if(h.get('type')==='signup')return {tipo:'confirmado'};
+  return {tipo:'outro'};
+}
+/* link vencido, já usado, ou quebrado pelo aplicativo de e-mail */
+function mostrarLinkVencido(){
+  esperandoAcesso(false);
+  recadoNaEntrada({titulo:'Este link não vale mais',
+    html:'<p>Os links do e-mail funcionam uma vez só e por pouco tempo. Se você já tinha tocado nele antes, é só entrar com a sua senha.</p><p>O que você queria fazer?</p>',
+    botoes:[
+      {id:'senha',rotulo:'Criar uma senha nova',classe:'primario',ao:()=>{mostrarLogin();return esqueciSenha();}},
+      {id:'confirmar',rotulo:'Confirmar o meu e-mail',ao:async()=>{
+        const r=await pedirP({titulo:'Confirmar o e-mail',ok:'Mandar o link',texto:'Mandamos outro link para você confirmar o e-mail da sua conta.',
+          campos:[{id:'email',rotulo:'E-mail da sua conta',valor:'',obrigatorio:true}]});
+        if(!r)return;
+        const em=String(r.email||'').trim();
+        if(!emailValido(em)){avisar('Esse e-mail não parece completo.',{titulo:'Confira o e-mail'});return;}
+        recadoConfirmarEmail(em);return reenviarConfirmacao(em);
+      }},
+      {id:'entrar',rotulo:'Entrar com a minha senha',ao:()=>lerSessao()?recarregarPainel():mostrarLogin()}
+    ]});
+}
+/* ---------- senha nova ---------- */
+var SENHA_NOVA=null;   // {token,email,usuario}: só para trocar a senha; não é a sessão do painel
+async function chamarComToken(caminho,op){
+  const o=Object.assign({},op||{},{semToken:true});
+  o.headers=Object.assign({Authorization:'Bearer '+(SENHA_NOVA&&SENHA_NOVA.token)},o.headers||{});
+  return chamarApi(caminho,o);
+}
+async function mostrarSenhaNova(token){
+  SENHA_NOVA={token,email:'',usuario:''};
+  esperandoAcesso(false);abrindoParar();
+  $('snSenha').value='';$('snSenha2').value='';$('snErro').hidden=true;
+  $('snEmail').textContent='';
+  quadroDaEntrada('formSenhaNova');
   try{
-    await chamarApi('/auth/v1/recover',{metodo:'POST',semToken:true,corpo:{email:email.trim()}});
-    avisar('Se existir uma conta com esse e-mail, o link chega em instantes.\n\n'
-      +'Confira também a caixa de spam.');
+    const u=await chamarComToken('/auth/v1/user');
+    if(!u||!u.id)throw {tipo:'credencial'};
+    SENHA_NOVA.email=u.email||'';SENHA_NOVA.usuario=u.id;
+    $('snEmail').textContent=u.email||'';
+    setTimeout(()=>{try{$('snSenha').focus();}catch(e){}},60);
   }catch(e){
-    avisar(erroDeRede(e)?'Sem conexão com a internet.':'Não deu para enviar agora. Tente daqui a pouco.');
+    if(erroDeRede(e)){$('snErro').hidden=false;$('snErro').textContent='Sem conexão com a internet. Confira e toque em salvar de novo.';return;}
+    SENHA_NOVA=null;mostrarLinkVencido();
   }
 }
+async function salvarSenhaNova(){
+  const s=$('snSenha').value||'',s2=$('snSenha2').value||'',bt=$('snBt'),erro=$('snErro');
+  const falha=m=>{erro.hidden=false;erro.textContent=m;};
+  if(!SENHA_NOVA){mostrarLogin();return;}
+  if(s.length<6){falha('A senha precisa ter 6 caracteres ou mais.');$('snSenha').focus();return;}
+  if(s!==s2){falha('As duas senhas estão diferentes.');$('snSenha2').focus();return;}
+  erro.hidden=true;bt.disabled=true;bt.textContent='Salvando...';
+  try{
+    const u=await chamarComToken('/auth/v1/user',{metodo:'PUT',corpo:{password:s}});
+    const email=(u&&u.email)||SENHA_NOVA.email,id=(u&&u.id)||SENHA_NOVA.usuario;
+    try{await chamarComToken('/auth/v1/logout?scope=local',{metodo:'POST'});}catch(e){}   // esse link não serve para mais nada
+    SENHA_NOVA=null;$('snSenha').value='';$('snSenha2').value='';
+    /* Era a mesma conta que estava aberta aqui: ela entra de novo com a senha nova. Os dados
+       deste aparelho (de quem quer que sejam) não são tocados. */
+    const ant=lerSessao();
+    if(ant&&ant.user&&ant.user.id===id)limparSessao();
+    NUVEM.modo='indefinido';
+    mostrarLogin();
+    $('loginEmail').value=email||'';
+    recadoDoLogin('Senha nova salva! Entre com ela.',true);
+  }catch(e){
+    if(erroDeRede(e))falha('Sem conexão com a internet. Confira e tente de novo.');
+    else if(e.codigo==='same_password'||/different from the old/i.test(e.msg||''))falha('Essa já é a sua senha de hoje. Escolha outra, ou volte e entre com ela.');
+    else if(e.codigo==='weak_password'||/weak|at least|characters/i.test(e.msg||''))falha('Essa senha é fácil de adivinhar. Use mais letras e números.');
+    else if(e.status===401||e.status===403){SENHA_NOVA=null;mostrarLinkVencido();}
+    else falha('Não deu para salvar agora. Tente de novo.');
+  }finally{bt.disabled=false;bt.textContent='Salvar a senha nova';}
+}
+/* ---------- confirmar o e-mail ---------- */
+var REENVIOU=0;
+function recadoConfirmarEmail(email){
+  recadoNaEntrada({titulo:'Confirme o seu e-mail',
+    html:`<p>Mandamos um link para <b>${esc(email)}</b>. Abra o e-mail, toque no link e depois entre aqui com a sua senha.</p>
+      <p class="mut">Não chegou? Olhe a caixa de spam. Se você já tinha conta com esse e-mail, não chega nada: volte e use "Esqueci minha senha".</p>`,
+    botoes:[
+      {id:'entrar',rotulo:'Já confirmei: entrar',classe:'primario',ao:()=>{mostrarLogin();$('loginEmail').value=email;}},
+      {id:'reenviar',rotulo:'Mandar o link de novo',ao:()=>reenviarConfirmacao(email)}
+    ]});
+}
+async function reenviarConfirmacao(email){
+  // o servidor aceita um por minuto; pedir antes só faria a pessoa esperar mais
+  const falta=Math.ceil((60000-(Date.now()-REENVIOU))/1000);
+  if(falta>0){avisar('Acabamos de mandar. Espere '+falta+' segundo(s) e peça de novo.',{titulo:'Já está a caminho'});return;}
+  try{await chamarApi('/auth/v1/resend'+voltaPara(),{metodo:'POST',semToken:true,corpo:{type:'signup',email}});}
+  catch(e){if(erroDeRede(e)){avisar('Sem conexão com a internet.');return;}}
+  REENVIOU=Date.now();
+  avisar('Se faltava confirmar esse e-mail, o link chega em alguns minutos. Confira também a caixa de spam.',{titulo:'Link enviado'});
+}
 function mostrarCadastro(){
-  $('telaLogin').hidden=false;
-  $('formLogin').hidden=true;
-  $('formCadastro').hidden=false;
+  quadroDaEntrada('formCadastro');
   $('cadErro').hidden=true;
   if($('cadEmailDica'))$('cadEmailDica').hidden=true;
   setTimeout(()=>$('cadNegocio').focus(),60);
@@ -16482,38 +17042,23 @@ async function criarConta(){
   }
   bt.disabled=true;bt.textContent='Criando...';erro.hidden=true;
   try{
-    const r=await chamarApi('/auth/v1/signup',{metodo:'POST',semToken:true,
+    const r=await chamarApi('/auth/v1/signup'+voltaPara(),{metodo:'POST',semToken:true,
       corpo:{email,password:senha,data:{nome_negocio:negocio,telefone:tel}}});
     /* Se a confirmação por e-mail estiver ligada no Supabase, o cadastro não
        devolve sessão — a pessoa precisa clicar no link antes. Tratar os dois
        casos evita a tela travar sem explicação. */
     const sessao=r&&r.access_token?r:(r&&r.session?r.session:null);
     if(!sessao||!sessao.access_token){
-      $('formCadastro').hidden=true;$('formLogin').hidden=false;
+      $('cadSenha').value='';REENVIOU=Date.now();
       $('loginEmail').value=email;
-      $('loginErro').hidden=false;
-      $('loginErro').style.color='';
-      $('loginErro').textContent='Conta criada! Confirme o e-mail que enviamos e depois entre aqui.';
+      recadoConfirmarEmail(email);
       return;
     }
-    guardarSessao(sessao);
-    NUVEM.modo='nuvem';
-    try{localStorage.removeItem(LS_MODO);}catch(e){}
-    limparBase();
-    $('telaLogin').hidden=true;$('cadSenha').value='';
-    // a conta nasce vazia: o nome do negócio já entra na configuração dela
-    C().loja.nome=negocio;
-    if(tel){
-      const so=tel.replace(/\D/g,'');
-      // o link wa.me exige o número com o código do país
-      C().loja.whatsapp=so.slice(0,2)==='55'?so:('55'+so);
-      if(!C().loja.pix)C().loja.pix=so;   // ponto de partida; ele troca se quiser
-    }
-    salvar();aplicarIdentidade();
-    atualizarChipNuvem();
-    await sincronizarComNuvem({completo:true});
-    renderTudo();
-    setTimeout(abrirBoasVindas,400);
+    $('cadSenha').value='';
+    /* O nome do negócio só entra na configuração depois de conferir de quem são os dados deste
+       aparelho (nomearLojaNova) — antes, ele era gravado por cima da loja que estivesse aqui. */
+    NUVEM.contaNova={negocio,tel};
+    await entrarCom(sessao);
   }catch(e){
     erro.hidden=false;
     erro.textContent=erroDeRede(e)?'Sem conexão com a internet.'
@@ -16617,9 +17162,9 @@ const TABELAS=[
   {tab:'produtos',         lista:'produtos',        area:'estoque',    tambem:['vendas']},
   {tab:'clientes',         lista:'clientes',        area:'clientes',   tambem:['vendas','fiado']},
   {tab:'vendas',           lista:'vendas',          area:'vendas',     tambem:['fiado']},
-  {tab:'lancamentos',      lista:'lancamentos',     area:'financeiro', tambem:['vendas','fiado']},
+  {tab:'lancamentos',      lista:'lancamentos',     area:'financeiro', tambem:['vendas','fiado'], soDeVenda:true},
   {tab:'mov_estoque',      lista:'movEstoque',      area:'estoque',    tambem:['vendas']},
-  {tab:'recebiveis',       lista:'recebiveis',      area:'financeiro', tambem:['vendas','fiado']},
+  {tab:'recebiveis',       lista:'recebiveis',      area:'financeiro', tambem:['vendas','fiado'], soDeVenda:true},
   {tab:'pagamentos_fiado', lista:'pagamentosFiado', area:'fiado',      tambem:['vendas']},
   {tab:'descontos_fiado',  lista:'descontosFiado',  area:'fiado',      tambem:['vendas']},
   {tab:'planos_fiado',     lista:'planosFiado',     area:'fiado',      tambem:['vendas']},
@@ -16638,20 +17183,137 @@ function podeGravarTabela(t){
   if(podeEscrever(t.area))return true;
   return !NUVEM.semAcessoAmplo&&(t.tambem||[]).some(podeEscrever);
 }
+/* ---- linha por linha (SEG-06, 23/12/2026) ----
+   "Vendas e Fiado, e só pode ver as outras se o dono ligar": quem vende grava no caixa
+   SÓ o que vem de venda ou de fiado. O que é do Financeiro de verdade (despesa, compra
+   de mercadoria, fatura do cartão, transferência, ajuste de saldo) é só de quem altera
+   o Financeiro. O banco confere igual, linha por linha (supabase-seguranca-lote2.sql,
+   lanc_de_venda) — as duas listas têm que ser iguais. */
+const ORIGENS_DE_VENDA=['venda','fiado','taxa','cartao','permuta','devolucao'];
+function linhaDeVenda(r){return !!r&&ORIGENS_DE_VENDA.indexOf(r.origem)>=0;}
+/* pode mandar ESTA linha? (podeGravarTabela já disse que pode mexer nesta lista) */
+function podeGravarLinha(t,r){
+  if(!podeGravarTabela(t))return false;
+  return podeEscrever(t.area)||!t.soDeVenda||linhaDeVenda(r);
+}
+/* pode apagar ESTA linha? Peça (produto) só quem altera o estoque apaga: a venda baixa
+   o estoque e cadastra peça nova, mas nunca precisa apagar uma. Movimento de estoque,
+   quem só vende apaga apenas o da encomenda ("Ainda não chegou"). */
+function podeApagarLinha(t,r){
+  if(!podeGravarTabela(t))return false;
+  if(podeEscrever(t.area))return true;
+  if(t.tab==='produtos')return false;
+  if(t.tab==='mov_estoque')return !!(r&&r.encomendaId);
+  return !t.soDeVenda||linhaDeVenda(r);
+}
+/* o mesmo, para o pedido de apagar que vai só com o id (a linha já saiu do aparelho):
+   o filtro vai no endereço, então o banco — novo ou antigo — só apaga o que é permitido.
+   null = nem adianta pedir. */
+function filtroDeApagar(tab){
+  const t=TABELAS.find(x=>x.tab===tab);
+  if(!t||podeEscrever(t.area))return '';
+  if(t.tab==='produtos')return null;
+  if(t.tab==='mov_estoque')return '&dados->>encomendaId=not.is.null';
+  return t.soDeVenda?'&dados->>origem=in.('+ORIGENS_DE_VENDA.join(',')+')':'';
+}
 function recusaDeRegra(e){return !!e&&(e.status===403||/row-level security|policy/i.test(String(e.msg||'')));}
-/* envia uma lista; se ela só é permitida pelo `tambem` e o banco recusar (regra
-   antiga), marca e segue — devolve false para a base não registrar o que não subiu */
-async function enviarComRegra(t,linhas,apagar){
+/* o que o banco já recusou nesta sessão: não insiste enquanto a linha for a mesma */
+function jaRecusada(t,r){
+  const m=((NUVEM.recusadas||{})[t.tab]||{})[r.id];
+  if(!m||m.h!==hashReg(r))return false;
+  if(podeEscrever(t.area)&&!NUVEM.erroDeRegra)NUVEM.erroDeRegra=m.e;   // na própria área continua sendo erro
+  return true;
+}
+/* Envia uma lista. Uma linha recusada não segura as outras: quando o banco recusa o
+   pacote, vai linha por linha e só a recusada fica de fora (e fora da base, para não
+   parecer que subiu). Devolve {ids recusados} ou null quando a lista inteira ficou de
+   fora (tabela que não existe; banco com a regra antiga). Recusa na PRÓPRIA área da
+   pessoa não é normal: segue com o resto e o erro aparece no fim (NUVEM.erroDeRegra). */
+async function enviarComRegra(t,regs,apagar){
+  const fora={},agora=()=>new Date().toISOString();
+  const linhas=(regs||[]).filter(r=>{if(!jaRecusada(t,r))return true;fora[r.id]=1;return false;})
+    .map(r=>({id:r.id,dados:r,atualizado_em:agora()}));
   try{
-    if(linhas&&linhas.length)await enviarLote(t.tab,linhas);
+    let foi=0;
+    for(let i=0;i<linhas.length;i+=LOTE_ENVIO){
+      const lote=linhas.slice(i,i+LOTE_ENVIO);
+      try{await enviarLote(t.tab,lote,{feito:i,total:linhas.length});foi+=lote.length;continue;}
+      catch(e){
+        if(!recusaDeRegra(e))throw e;
+        for(const l of lote){
+          try{if(lote.length===1)throw e;await enviarLote(t.tab,[l]);foi++;}
+          catch(e2){
+            if(!recusaDeRegra(e2))throw e2;
+            fora[l.id]=1;
+            const m=NUVEM.recusadas||(NUVEM.recusadas={});(m[t.tab]||(m[t.tab]={}))[l.id]={h:hashReg(l.dados),e:e2};
+            if(podeEscrever(t.area)&&!NUVEM.erroDeRegra)NUVEM.erroDeRegra=e2;
+          }
+        }
+        // nenhuma linha passou: o banco não deixa esta pessoa mexer nesta lista — não insiste
+        if(!foi){
+          if(!podeEscrever(t.area)){NUVEM.semAcessoAmplo=true;return null;}
+          linhas.slice(i+LOTE_ENVIO).forEach(l=>{fora[l.id]=1;});
+          break;
+        }
+      }
+    }
     if(apagar&&apagar.length)await apagarSumidos(t.tab,apagar);
-    return true;
+    return fora;
   }catch(e){
     // V19: tabela nova que o banco ainda não tem — fica no aparelho, sem erro
-    if(t.opcional&&e&&e.status===404){(NUVEM.semTabela||(NUVEM.semTabela={}))[t.tab]=true;return false;}
-    if(!podeEscrever(t.area)&&recusaDeRegra(e)){NUVEM.semAcessoAmplo=true;return false;}
+    if(t.opcional&&e&&e.status===404){(NUVEM.semTabela||(NUVEM.semTabela={}))[t.tab]=true;return null;}
     throw e;
   }
+}
+/* o erro de recusa na própria área aparece no fim, depois de tudo o que podia ter subido */
+function cobrarErroDeRegra(){
+  const e=NUVEM.erroDeRegra;NUVEM.erroDeRegra=null;
+  if(e)throw e;
+}
+/* O plano da sincronização completa, ajustado ao que esta pessoa pode: linha que ela não
+   grava e que existe na loja volta a ser a da loja; linha que só existe aqui e não pode
+   subir (ex.: uma despesa anotada antes de o dono tirar o Financeiro dela) fica no
+   aparelho e é avisada — nada some calado. */
+function planoPermitido(t,p,remoto,baseTab){
+  p.presas=[];
+  if(podeEscrever(t.area)&&podeGravarTabela(t))return p;
+  const la={},aqui={},B=baseTab||{};(remoto||[]).forEach(r=>{if(r&&r.id)la[r.id]=r;});
+  (dados[t.lista]||[]).forEach(r=>{if(r&&r.id)aqui[r.id]=r;});
+  /* linha que a pessoa deixou de ver sai do aparelho (volta se o acesso voltar) — menos a
+     que tem mudança que ainda não subiu: foi feita aqui por quem podia, e ainda é a única cópia */
+  p.apagarAqui=p.apagarAqui.filter(id=>{
+    const r=aqui[id];
+    if(!r||podeGravarLinha(t,r)||B[id]===hashReg(r))return true;
+    p.presas.push(r);return false;
+  });
+  p.subir=p.subir.filter(r=>{
+    const deLa=la[r.id];
+    if(podeGravarLinha(t,r)&&(!deLa||podeGravarLinha(t,deLa)))return true;
+    if(deLa)p.trazer.push(deLa);else p.presas.push(r);
+    return false;
+  });
+  p.apagarLa=p.apagarLa.filter(id=>{
+    if(podeApagarLinha(t,la[id]))return true;
+    p.trazer.push(la[id]);return false;
+  });
+  return p;
+}
+/* Registros que ficaram só neste aparelho porque o acesso da pessoa não deixa subir:
+   conta uma vez (de novo só se a lista mudar). */
+const LS_PRESAS='g1001_presas';
+function avisarPresas(presas){
+  const nomes=Object.keys(presas||{}).filter(k=>presas[k].length);
+  const marca=nomes.map(k=>k+':'+presas[k].map(r=>r.id).sort().join(',')).join('|');
+  let antes='';try{antes=localStorage.getItem(LS_PRESAS)||'';}catch(e){}
+  const chave=marca?hashStr(marca):'';
+  if(chave===antes)return 0;
+  try{if(chave)localStorage.setItem(LS_PRESAS,chave);else localStorage.removeItem(LS_PRESAS);}catch(e){}
+  if(!chave)return 0;
+  const n=nomes.reduce((s,k)=>s+presas[k].length,0);
+  const areas=[...new Set(nomes.map(k=>AREA_ROTULO[(TABELAS.find(t=>t.tab===k)||{}).area]).filter(Boolean).map(a=>a[0]))];
+  avisar((n===1?'1 registro ficou':n+' registros ficaram')+' só neste aparelho, porque o seu acesso não altera '+areas.join(' nem ')+'.\n\n'
+    +'Nada foi apagado. Se foi você que anotou, mostre para quem cuida da loja.',{titulo:'Não foi para a loja'});
+  return n;
 }
 /* ------------------------------------------------------------
    A BASE: retrato de quando este aparelho e o servidor estavam
@@ -16784,10 +17446,12 @@ function souDono(){return !NUVEM.acesso||NUVEM.acesso.papel==='dono';}
 const AREA_DA_ABA={resumo:'resumo',vendas:'vendas',pedidos:'vendas',encomendas:'vendas',fiado:'fiado',produtos:'estoque',
   fin:'financeiro',clientes:'clientes',config:'config'};
 
-async function enviarLote(tab,linhas){
-  // produto carrega até 3 fotos em base64, então o lote é pequeno de propósito:
-  // 80 produtos numa requisição só passaria de vários MB
-  const T=25;
+/* produto já carregou até 3 fotos em base64, então o lote é pequeno de propósito:
+   80 produtos numa requisição só passaria de vários MB */
+const LOTE_ENVIO=25;
+// parte = {feito,total}: este lote é um pedaço de um envio maior (para o "enviando X de Y")
+async function enviarLote(tab,linhas,parte){
+  const T=LOTE_ENVIO,feito=(parte&&parte.feito)||0,total=(parte&&parte.total)||linhas.length;
   for(let i=0;i<linhas.length;i+=T){
     // o conflito é por (dono,id): dois clientes podem gerar o mesmo id sem que
     // um sobrescreva o registro do outro
@@ -16795,16 +17459,18 @@ async function enviarLote(tab,linhas){
       metodo:'POST',corpo:linhas.slice(i,i+T).map(comDono),
       headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}
     });
-    if(linhas.length>T){
-      NUVEM.progresso={oque:tab.replace('_',' '),feito:Math.min(i+T,linhas.length),total:linhas.length};
+    if(total>T){
+      NUVEM.progresso={oque:tab.replace('_',' '),feito:Math.min(feito+i+T,total),total};
       atualizarChipNuvem();
     }
   }
-  NUVEM.progresso=null;
+  if(!parte||feito+linhas.length>=total)NUVEM.progresso=null;
 }
 async function apagarSumidos(tab,ids){
+  const so=filtroDeApagar(tab);
+  if(so===null)return;   // esta pessoa não apaga nada desta lista: a linha volta na próxima busca
   for(const id of ids){
-    await chamarApi('/rest/v1/'+tab+'?id=eq.'+encodeURIComponent(id)+filtroLoja(),
+    await chamarApi('/rest/v1/'+tab+'?id=eq.'+encodeURIComponent(id)+filtroLoja()+so,
       {metodo:'DELETE',headers:{'Prefer':'return=minimal'}});
   }
 }
@@ -17050,13 +17716,13 @@ async function sincronizarTudo(){
   NUVEM.desatualizado=false;
   NUVEM.appVelho=appDesatualizado(remoto.meta)?(remoto.meta.app||''):null;
   let mudouAqui=false;
+  const fora={},presas={};   // o que não subiu (não entra na base) e o que só existe aqui
   for(const t of TABELAS){
     if(remoto.listas[t.lista]==null&&t.opcional)continue;   // a tabela ainda não existe no banco
-    const p=planejarLista(dados[t.lista],remoto.listas[t.lista],base[t.tab]);
-    /* Área só de leitura: adota o que vem da loja e não tenta devolver nada.
-       Sem isto, quem não pode gravar ficaria com a versão do próprio aparelho
-       divergindo em silêncio da versão da loja. */
-    if(!podeGravarTabela(t)){p.subir=[];p.apagarLa=[];}
+    /* O que esta pessoa não pode gravar vale como está na loja: sem isto o aparelho
+       dela ficaria com uma versão própria, divergindo em silêncio (planoPermitido). */
+    const p=planoPermitido(t,planejarLista(dados[t.lista],remoto.listas[t.lista],base[t.tab]),remoto.listas[t.lista],base[t.tab]);
+    if(p.presas.length)presas[t.tab]=p.presas;
     if(p.trazer.length||p.apagarAqui.length){
       const fora={};p.apagarAqui.forEach(i=>fora[i]=1);
       const trocas={};p.trazer.forEach(r=>trocas[r.id]=r);
@@ -17064,8 +17730,14 @@ async function sincronizarTudo(){
       Object.keys(trocas).forEach(id=>{if(!lista.some(r=>r.id===id))lista.push(trocas[id]);});
       dados[t.lista]=lista;mudouAqui=true;
     }
-    if(p.subir.length||p.apagarLa.length)
-      await enviarComRegra(t,p.subir.map(r=>({id:r.id,dados:r,atualizado_em:new Date().toISOString()})),p.apagarLa);
+    const nao=fora[t.tab]={};p.presas.forEach(r=>{nao[r.id]=1;});
+    if(p.subir.length||p.apagarLa.length){
+      const r=await enviarComRegra(t,p.subir,p.apagarLa);
+      if(r)Object.assign(nao,r);else p.subir.forEach(x=>{nao[x.id]=1;});
+      // recusada numa lista que não é da área dela: não é erro da pessoa, mas ela precisa saber
+      const ficou=podeEscrever(t.area)||tabelaFaltando(t)?[]:p.subir.filter(x=>nao[x.id]);
+      if(ficou.length)presas[t.tab]=(presas[t.tab]||[]).concat(ficou);
+    }
   }
   /* A configuração (contas, categorias, formas de pagamento, canais) é o
      cadastro que dá sentido a todo o resto: sem ela os lançamentos ficam
@@ -17094,6 +17766,7 @@ async function sincronizarTudo(){
       if(orfDepois>orfAntes)toast('⚠️ '+(orfDepois-orfAntes)+' registro(s) ficaram sem cadastro — alguém apagou uma categoria/conta/forma em outro aparelho.');
     }
   }else if(!hRemoto&&podeEscrever('config')){
+    if(nomearLojaNova())mudouAqui=true;   // conta nova: o nome do negócio dito no cadastro
     await enviarLote('config',[{id:'unico',dados:dados.config,atualizado_em:new Date().toISOString()}]);
   }
   if(mudouAqui){
@@ -17106,10 +17779,16 @@ async function sincronizarTudo(){
   // a base passa a ser o estado atual, que agora é igual dos dois lados
   const catAntes=base.catalogo;
   // tabela que ainda não existe no banco: a base fica vazia (quando ela nascer, tudo daqui sobe)
-  base={};TABELAS.forEach(t=>{base[t.tab]=tabelaFaltando(t)?{}:retratoDe(dados[t.lista]);});
+  base={};TABELAS.forEach(t=>{
+    const b=base[t.tab]=tabelaFaltando(t)?{}:retratoDe(dados[t.lista]);
+    // o que não subiu não entra na base: senão a próxima busca acharia que a loja apagou
+    Object.keys(fora[t.tab]||{}).forEach(id=>{delete b[id];});
+  });
   fixarBaseConfig(dados.config);base.catalogo=catAntes;
   await talvezPublicarCatalogo();
   gravarBase();
+  avisarPresas(presas);
+  cobrarErroDeRegra();
   return mudouAqui;
 }
 
@@ -17125,8 +17804,13 @@ async function subirParaNuvem(){
     const mudados=(dados[t.lista]||[]).filter(r=>r&&r.id&&atual[r.id]!==antes[r.id]);
     const sumiram=Object.keys(antes).filter(id=>!(id in atual));
     if(mudados.length||sumiram.length){
-      const foi=await enviarComRegra(t,mudados.map(r=>({id:r.id,dados:r,atualizado_em:new Date().toISOString()})),sumiram);
+      // linha que o acesso dela não grava nem sai do aparelho (a completa resolve, planoPermitido)
+      const vao=mudados.filter(r=>podeGravarLinha(t,r)),nao={};
+      mudados.forEach(r=>{if(vao.indexOf(r)<0)nao[r.id]=1;});
+      const foi=await enviarComRegra(t,vao,sumiram);
       if(!foi)continue;   // banco com a regra antiga: não registra na base o que não subiu
+      Object.assign(nao,foi);
+      Object.keys(nao).forEach(id=>{if(id in antes)atual[id]=antes[id];else delete atual[id];});
     }
     base[t.tab]=atual;
   }
@@ -17147,13 +17831,22 @@ async function subirParaNuvem(){
   }
   await talvezPublicarCatalogo();
   gravarBase();
+  cobrarErroDeRegra();
 }
 
 async function sincronizarComNuvem(op){
-  const o=op||{};
-  if(!nuvemLigada()||NUVEM.sincronizando)return;
+  const pergunta=await rodadaDeSincronizacao(op||{});
+  if(pergunta)await perguntarNaEntrada(pergunta);
+}
+/* devolve a pergunta que precisa de resposta antes de juntar qualquer coisa (ou null) */
+async function rodadaDeSincronizacao(o){
+  if(!nuvemComSessao()||NUVEM.sincronizando)return null;
+  // acabou de entrar: só a completa roda (é ela que confere de quem são os dados); com uma
+  // pergunta esperando resposta (convite, dados de outra loja), nem ela
+  if(NUVEM.trava&&(NUVEM.trava!=='conferindo'||!o.completo))return null;
   // enquanto estiver com o sistema antigo, nem sobe nem desce: só trabalha local
-  if(NUVEM.desatualizado&&!o.completo)return;
+  if(NUVEM.desatualizado&&!o.completo)return null;
+  let pergunta=null;
   NUVEM.sincronizando=true;NUVEM.ultimoErro=null;atualizarChipNuvem();
   if(o.completo)abrindoTentando();   // v58.2: a pergunta "sem internet" estava na tela
   try{
@@ -17161,14 +17854,22 @@ async function sincronizarComNuvem(op){
     if(o.completo){
       // o dono mudou o acesso desta pessoa: a tela precisa acompanhar sem ela sair e entrar
       const ch=a=>a?String(a.papel)+'|'+JSON.stringify(a.ajustes||{}):'',antes=ch(NUVEM.acesso);
-      await buscarAcesso();await buscarAssinatura();
+      await buscarAcesso();
+      // SEG-04/09: de quem são os dados deste aparelho? tem convite esperando? Pergunta antes.
+      pergunta=await entradaPendente();
+      if(pergunta)return pergunta;
+      await buscarAssinatura();
       abrindoPasso(1);   // v58: a 1ª parte (o acesso) chegou
-      if(antes&&ch(NUVEM.acesso)&&ch(NUVEM.acesso)!==antes)NUVEM.acessoMudou=true;
+      if(antes&&ch(NUVEM.acesso)&&ch(NUVEM.acesso)!==antes){
+        NUVEM.acessoMudou=true;
+        NUVEM.semAcessoAmplo=false;NUVEM.recusadas=null;NUVEM.vitrineBloqueada=false;   // o que era recusado pode ter mudado
+      }
     }
     /* Assinatura vencida para a sincronização, nunca o trabalho: o painel
        continua salvando no aparelho e nada é apagado. */
-    if(assinaturaBloqueia()){NUVEM.sincronizando=false;atualizarChipNuvem();return;}
-    if(o.completo)await sincronizarTudo();
+    if(assinaturaBloqueia()){NUVEM.sincronizando=false;atualizarChipNuvem();return null;}
+    // a anotação de quem são os dados leva o nome da loja, que só agora chegou
+    if(o.completo){await sincronizarTudo();marcarDonoDosDados();}
     else await subirParaNuvem();
     NUVEM.ultimoSync=Date.now();
     if(o.completo)NUVEM.ultimoCompleto=Date.now();
@@ -17177,6 +17878,8 @@ async function sincronizarComNuvem(op){
     if(NUVEM.acessoMudou){NUVEM.acessoMudou=false;renderTudo();toast('Seu acesso a esta loja foi atualizado ✓');}
     if(o.completo){talvezBoasVindas();carregarEquipe();}
   }catch(e){
+    // saiu da conta (ou trocou de loja) no meio: o resto desta rodada não vale mais
+    if(e&&e.tipo==='trocou')return null;
     NUVEM.ultimoErro=e;
     /* Antes de expulsar alguém da conta, tenta renovar o acesso: token vencido
        é situação normal e não deve custar o trabalho de quem está usando. Só
@@ -17189,13 +17892,20 @@ async function sincronizarComNuvem(op){
       }
       if(!salvou){limparSessao();NUVEM.modo='indefinido';mostrarLogin();}
     }
+    /* Acabou de entrar e nem deu para saber de qual loja ela é: não mostra os dados que
+       estão neste aparelho (podem ser de outra). Sem internet, a tela "Abrindo" pergunta. */
+    if(NUVEM.trava==='conferindo'&&!erroDeRede(e)&&nuvemComSessao()){
+      limparSessao();NUVEM.modo='indefinido';mostrarLogin();
+      recadoDoLogin('Não deu para abrir a sua loja agora. Espere um pouquinho e entre de novo.');
+    }
   }finally{
     NUVEM.sincronizando=false;NUVEM.progresso=null;atualizarChipNuvem();
     // v58.2: a tela "Abrindo sua loja" está na frente: abre o painel, ou pergunta se faltou internet
-    if(o.completo&&abrindoLigado())abrindoDepoisDoSync();
+    if(o.completo&&!pergunta&&abrindoLigado())abrindoDepoisDoSync();
     // alguém pediu a sincronização completa enquanto esta (só de subida) rodava: vai agora
     if(NUVEM.pedeCompleto){NUVEM.pedeCompleto=false;if(!o.completo)setTimeout(()=>sincronizarComNuvem({completo:true}),100);}
   }
+  return null;
 }
 
 /* Grava com folga depois que o usuário para de mexer — evita uma ida à rede
@@ -17327,6 +18037,26 @@ function slugDaLoja(){
   // sem nome utilizável, cai no id da conta — nunca colide com o de outro
   return nome||('loja-'+(contaId()||'').slice(0,8));
 }
+/* SEG-05 (23/12/2026): quem mexe no ESTOQUE mas não no Site da loja não regrava a vitrine
+   inteira — só as peças, por uma função do banco (publicar_pecas_vitrine, no supabase-
+   seguranca-lote2.sql). O banco troca as peças e o que depende delas e mantém o resto
+   (pagamento, entrega, cupons, banners, endereço da loja); o preço e a promoção de cada
+   peça ele mesmo lê do cadastro. Devolve false quando a função ainda não existe. */
+async function publicarPecasDaVitrine(){
+  if(NUVEM.semRpcVitrine)return false;
+  const c=catalogoPublicavel(),d={};
+  ['produtos','categorias','tipos','colecoes','descricoes'].forEach(k=>{if(c[k]!==undefined)d[k]=c[k];});
+  let r;
+  try{r=await chamarApi('/rest/v1/rpc/publicar_pecas_vitrine',{metodo:'POST',corpo:{p_loja:lojaId(),p_dados:d}});}
+  catch(e){
+    if(e&&e.status===404){NUVEM.semRpcVitrine=true;return false;}   // banco sem a função: o jeito de antes
+    throw e;
+  }
+  // a loja ainda não tem vitrine: quem cria é quem cuida do Site da loja
+  if(r&&r.erro){NUVEM.vitrineBloqueada=true;return true;}
+  base.catalogo=hashReg(c);gravarBase();
+  return true;
+}
 async function publicarCatalogo(){
   const c=catalogoPublicavel();
   await enviarLote('catalogo',[{id:'unico',slug:slugDaLoja(),
@@ -17376,7 +18106,7 @@ async function talvezPublicarCatalogo(){
   try{atual=hashReg(catalogoPublicavel());}catch(e){return;}
   if(atual===base.catalogo)return;
   try{
-    await publicarCatalogo();
+    if(podeEscrever('loja')||!await publicarPecasDaVitrine())await publicarCatalogo();
   }catch(e){
     /* Banco ainda sem a regra nova: quem só tem "estoque" leva 403 ao republicar.
        Isso não pode derrubar a sincronização — os produtos já subiram e a vitrine
@@ -17797,7 +18527,7 @@ function abrindoParar(){
    permissão já guardados neste aparelho (sem eles não há o que mostrar, e a pessoa poderia ver abas
    que não são dela). Nada entra sozinho: a pessoa decide. Se a internet voltar enquanto a pergunta
    está na tela, a sincronização que começar resolve sozinha (abrindoDepoisDoSync no fim dela). */
-function podeEntrarSemInternet(){return !!NUVEM.acesso&&!aparelhoSemDados();}
+function podeEntrarSemInternet(){return !!NUVEM.acesso&&!NUVEM.trava&&!aparelhoSemDados();}
 function abrindoVigiar(){
   if(!abrindoLigado()||ABRINDO.fim||ABRINDO.escolha)return;
   if(Date.now()-ABRINDO.desde>=ABRINDO_TEMPOS.parado)abrindoEscolha('lenta');
@@ -17850,11 +18580,14 @@ function abrindoSemInternet(){
   toast('Sem internet: usando os dados deste aparelho. Quando a internet voltar, tudo vai para a nuvem sozinho.');
 }
 async function buscarAcesso(){
+  NUVEM.acessoSabido='';NUVEM.acessoErro=null;
   try{
     const r=await chamarApi('/rest/v1/rpc/meu_acesso',{metodo:'POST',corpo:{}});
     NUVEM.acesso=(r&&r[0])||null;
+    NUVEM.acessoSabido=NUVEM.acesso?'ok':'nenhum';
     guardarAcessoLocal(NUVEM.acesso);
   }catch(e){
+    if(e&&e.tipo==='trocou')throw e;
     /* Dois casos bem diferentes:
        - o BANCO disse que a função não existe (banco antigo, sem equipe):
          trata como dono da própria loja, como o sistema sempre funcionou;
@@ -17862,8 +18595,8 @@ async function buscarAcesso(){
          permissão conhecida desta pessoa. "Acesso total" como reserva era o
          que abria as abas de dono para quem não é. */
     const semRecurso=/does not exist|could not find|PGRST202/i.test((e&&(e.msg||e.message))||'');
-    if(semRecurso){NUVEM.acesso=null;guardarAcessoLocal(null);}
-    else NUVEM.acesso=lerAcessoLocal();
+    if(semRecurso){NUVEM.acesso=null;NUVEM.acessoSabido='sem-funcao';guardarAcessoLocal(null);}
+    else{NUVEM.acesso=lerAcessoLocal();NUVEM.acessoSabido='falhou';NUVEM.acessoErro=e;}
   }
   aplicarPermissoesNaTela();
   esperandoAcesso(false);
@@ -17986,7 +18719,7 @@ function falarSobreAssinatura(){
 /* ============================================================
    PESSOAS COM ACESSO À LOJA
    ============================================================ */
-var EQUIPE={membros:[],convites:[],carregando:false,erro:null,buscou:false};
+var EQUIPE={membros:[],convites:[],recebidos:[],carregando:false,erro:null,buscou:false};
 async function carregarEquipe(){
   if(!nuvemLigada())return;
   EQUIPE.carregando=true;EQUIPE.erro=null;
@@ -17996,6 +18729,8 @@ async function carregarEquipe(){
     EQUIPE.convites=souDono()
       ? (await chamarApi('/rest/v1/convites?select=*&order=criado_em'+filtroLoja('loja'))||[])
       : [];
+    // convites que ELA recebeu para outra loja (quem nunca sai da conta não vê a pergunta da entrada)
+    if(!EQUIPE.buscou)EQUIPE.recebidos=(await buscarMeusConvites().catch(()=>null))||[];
   }catch(e){
     /* guardar o motivo em vez de engolir: "Carregando..." eterno não diz
        se está lento, se deu erro ou se realmente não há ninguém */
@@ -18023,11 +18758,11 @@ function painelEquipe(){
         :'<span class="mut" style="font-size:.76rem">'+(eu?'—':'')+'</span>'}</td>
     </tr>`;}).join('');
   const pendentes=EQUIPE.convites.map(c=>`<tr>
-      <td>${esc(c.email)}<div class="mut" style="font-size:.76rem">aguardando criar a conta</div></td>
+      <td>${esc(c.email)}<div class="mut" style="font-size:.76rem">aguardando ela aceitar</div></td>
       <td>${esc(tituloDoAcesso(c.papel,c.ajustes))}</td>
       <td class="acoes"><button class="bt mini perigo" onclick="cancelarConvite('${attr(c.email)}')">✕</button></td>
     </tr>`).join('');
-  return `<div class="painel">
+  return convitesRecebidosHTML()+`<div class="painel">
     <h3>👥 Pessoas com acesso</h3>
     <p class="mut" style="font-size:.85rem;margin-bottom:.8rem">
       Cada pessoa entra com o e-mail e a senha dela, e enxerga só o que você liberar.
@@ -18048,6 +18783,26 @@ function painelEquipe(){
       <button class="bt primario" onclick="convidarPessoa()">+ Dar acesso a alguém</button>
       <button class="bt" onclick="carregarEquipe()">🔄 atualizar</button></div>`:''}
   </div>`;
+}
+/* convite que esta conta recebeu para outra loja (SEG-09) */
+function convitesRecebidosHTML(){
+  return (EQUIPE.recebidos||[]).map((c,i)=>`<div class="painel" style="border-color:var(--ouro)">
+    <h3>✉️ Você recebeu um convite da ${esc(nomeComLoja(c.nome_loja))}</h3>
+    <p class="mut" style="font-size:.85rem">${c.convidou?'Convite de <b>'+esc(c.convidou)+'</b>. ':''}Cada conta cuida de uma loja só: para aceitar, a sua precisa estar vazia.</p>
+    <div class="barra"><button class="bt primario" onclick="responderConviteRecebido(${i},true)">Entrar nessa loja</button>
+      <button class="bt" onclick="responderConviteRecebido(${i},false)">Recusar</button></div></div>`).join('');
+}
+async function responderConviteRecebido(i,sim){
+  const c=(EQUIPE.recebidos||[])[i];if(!c)return;
+  if(sim&&!await confirmarP('Este painel passa a mostrar a '+nomeComLoja(c.nome_loja)+', e não mais a sua.',{titulo:'Entrar na '+nomeComLoja(c.nome_loja)+'?',ok:'Entrar'}))return;
+  try{
+    const ok=await responderConvite(sim?'aceitar_convite':'recusar_convite',c.loja);
+    EQUIPE.recebidos.splice(i,1);
+    if(ui.tab==='config')renderConfig();
+    if(!ok)return;
+    if(sim)await sincronizarComNuvem({completo:true});   // a loja mudou: a conferência da entrada cuida do resto
+    else toast('Convite recusado');
+  }catch(e){avisar(erroDeRede(e)?'Sem conexão com a internet.':'Não deu agora. Tente de novo.');}
 }
 /* ============================================================
    ACESSO POR PESSOA
@@ -18180,7 +18935,7 @@ function renderAreasMembro(){
     if(nivelEscolhido('fiado')!=='nenhum'&&nivelEscolhido('vendas')==='nenhum')
       avisos.push('⚠️ A aba <b>Fiado</b> vai aparecer vazia: as parcelas ficam guardadas dentro das vendas. Deixe <b>Vendas</b> pelo menos em "Só vê".');
     if(nivelEscolhido('resumo')!=='nenhum'&&nivelEscolhido('financeiro')==='nenhum')
-      avisos.push('⚠️ O <b>Resumo</b> desta pessoa mostra as vendas, mas não as despesas (que ficam no Financeiro) — o lucro que ela vê aparece <b>maior que o real</b>.');
+      avisos.push('💡 Quem vê o <b>Resumo</b> vê também o lucro e as despesas da loja, mesmo sem abrir o Financeiro. Para ela não ver, deixe o Resumo em "Não vê".');
   }
   $('mbAviso').innerHTML=avisos.map(t=>`<p class="mut" style="font-size:.8rem;margin:.3rem 0">${t}</p>`).join('');
 }
@@ -18199,9 +18954,8 @@ async function salvarAcessoMembro(){
         headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}});
       dlgMembro.close();
       await carregarEquipe();
-      avisar('Convite criado para '+email+'.\n\n'
-        +'Peça para ela abrir o painel, clicar em "Criar minha conta" e usar\n'
-        +'exatamente esse e-mail. O acesso à sua loja é liberado sozinho.');
+      avisar('Peça para ela abrir o painel, tocar em "Criar minha conta" (ou entrar, se já tiver) e usar exatamente esse e-mail.\n\n'
+        +'Ela recebe a pergunta ao entrar com este e-mail, e o acesso à sua loja começa quando ela aceitar.',{titulo:'Convite criado para '+email});
     }else{
       await chamarApi('/rest/v1/membros?loja=eq.'+encodeURIComponent(lojaId())
         +'&usuario=eq.'+encodeURIComponent(MB.usuario),
@@ -18272,6 +19026,7 @@ async function forcarEnvioParaNuvem(){
     const remoto=await baixarDaNuvem();
     // o que existe lá e não existe aqui foi mesmo removido: apaga
     for(const t of TABELAS){
+      if(!podeGravarTabela(t))continue;
       const meus={};(dados[t.lista]||[]).forEach(r=>{if(r&&r.id)meus[r.id]=1;});
       const sobrando=(remoto.listas[t.lista]||[]).map(r=>r&&r.id).filter(id=>id&&!meus[id]);
       if(sobrando.length)await apagarSumidos(t.tab,sobrando);
@@ -18294,10 +19049,25 @@ async function forcarEnvioParaNuvem(){
 /* ---------- entrar com o Google (docx V15, item 13) ----------
    O botão só aparece no painel publicado (http/https) e quando o Google está ligado
    na conta do banco — o painel pergunta isso sozinho (/auth/v1/settings, público).
-   Tocar leva ao Google e volta com a sessão no endereço (#access_token=…); o painel
-   lê, tira da barra e segue igual ao login com senha. Conta do Google com o MESMO
-   e-mail de uma conta já existente entra nela (o banco junta as duas). */
-function googlePossivel(){return nuvemConfigurada()&&/^https?:$/.test(location.protocol);}
+   Tocar leva ao Google e volta com um CÓDIGO no endereço (?code=…), que só vale junto com o
+   segredo guardado NESTE aparelho (PKCE — SEG-08, 23/12/2026). Antes voltava com a sessão
+   pronta (#access_token=…), e um link com a sessão de outra pessoa abria a conta dela aqui.
+   Conta do Google com o MESMO e-mail de uma conta já existente entra nela (o banco junta). */
+const LS_PKCE='g1001_pkce',PKCE_MINUTOS=30;
+function googlePossivel(){return nuvemConfigurada()&&/^https?:$/.test(location.protocol)&&!!(window.crypto&&crypto.subtle);}
+function lerPkce(){
+  try{const p=JSON.parse(localStorage.getItem(LS_PKCE)||'null');
+    return p&&p.v&&Date.now()-p.em<PKCE_MINUTOS*60000?p.v:'';}catch(e){return '';}
+}
+function base64Url(bytes){
+  return btoa(String.fromCharCode.apply(null,bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+/* guarda o segredo aqui e devolve o "desafio" (a impressão digital dele) que vai no endereço */
+async function novoPkce(){
+  const v=base64Url(crypto.getRandomValues(new Uint8Array(48)));
+  localStorage.setItem(LS_PKCE,JSON.stringify({v,em:Date.now()}));
+  return base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
+}
 function mostrarBotaoGoogle(on){
   ['loginGoogle','loginOu','cadGoogle','cadOu'].forEach(id=>{const b=$(id);if(b)b.hidden=!on;});
 }
@@ -18312,41 +19082,25 @@ async function conferirGoogle(){
     mostrarBotaoGoogle(on);return on;
   }catch(e){return salvo==='1';}
 }
-function enderecoDoGoogle(){
-  return NUVEM_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname);
+function enderecoDoGoogle(desafio){
+  return NUVEM_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)
+    +(desafio?'&code_challenge='+desafio+'&code_challenge_method=s256':'');
 }
-function entrarComGoogle(){location.href=enderecoDoGoogle();}
-/* a volta do Google: #access_token=…&refresh_token=…&expires_in=…  (ou #error=…) */
-function sessaoDoEndereco(){
-  const h=String(location.hash||'').replace(/^#/,'');
-  if(h.indexOf('access_token=')<0&&h.indexOf('error=')<0)return null;
-  const q=new URLSearchParams(h);
-  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}   // o acesso não fica na barra
-  if(q.get('error'))return {erro:q.get('error_description')||q.get('error')};
-  const at=q.get('access_token'),rt=q.get('refresh_token');
-  if(!at||!rt)return null;
-  return {access_token:at,refresh_token:rt,token_type:'bearer',
-    expires_at:+q.get('expires_at')||Math.floor(Date.now()/1000)+(+q.get('expires_in')||3600)};
+function irPara(url){location.href=url;}
+async function entrarComGoogle(){
+  try{irPara(enderecoDoGoogle(await novoPkce()));}
+  catch(e){recadoDoLogin('Não deu para abrir o Google neste navegador. Entre com e-mail e senha.');}
 }
-/* devolve '' quando entrou, ou o texto do que deu errado */
-async function entrarPelaVoltaDoGoogle(veio){
-  NUVEM.sessao=veio;
-  let u=null;
-  try{u=await chamarApi('/auth/v1/user');}catch(e){u=null;}
-  if(!u||!u.id){NUVEM.sessao=null;return 'Não deu para entrar com o Google agora. Tente de novo.';}
-  veio.user=u;
-  /* Google errado: o aparelho tem os dados de UMA conta e o Google acabou de criar OUTRA
-     (o e-mail dele não tinha cadastro). Seguir adiante misturaria os dados das duas. */
-  let ant=null;try{ant=JSON.parse(localStorage.getItem(LS_ACESSO)||'null');}catch(e){}
-  const nova=!!u.created_at&&(Date.now()-new Date(u.created_at).getTime())<180000;
-  const temDados=(dados.vendas||[]).length||(dados.produtos||[]).length;
-  if(nova&&ant&&ant.usuario&&ant.usuario!==u.id&&temDados){
-    NUVEM.sessao=null;
-    return 'A conta do Google '+(u.email||'')+' não é a que usava este painel. Entre com o e-mail de sempre — ou com o Google desse mesmo e-mail.';
-  }
-  guardarSessao(veio);
-  try{localStorage.removeItem(LS_MODO);}catch(e){}
-  return '';
+/* a volta do Google: troca o código pela sessão. Devolve {sessao} ou {erro} */
+async function trocarCodigoDoGoogle(codigo){
+  const v=lerPkce();
+  try{localStorage.removeItem(LS_PKCE);}catch(e){}   // vale uma vez
+  if(!v)return {erro:'Não deu para entrar com o Google. Tente de novo.'};
+  try{
+    const s=await chamarApi('/auth/v1/token?grant_type=pkce',{metodo:'POST',semToken:true,corpo:{auth_code:codigo,code_verifier:v}});
+    if(s&&s.access_token&&s.user)return {sessao:s};
+  }catch(e){if(erroDeRede(e))return {erro:'Sem conexão com a internet. Tente de novo.'};}
+  return {erro:'Não deu para entrar com o Google. Tente de novo.'};
 }
 
 /* ---------- boot ---------- */
@@ -18355,22 +19109,34 @@ async function entrarPelaVoltaDoGoogle(veio){
    refém da rede. */
 async function iniciarNuvem(){
   if(!nuvemConfigurada()){NUVEM.modo='local';esperandoAcesso(false);return;}
-  lerBase();
-  // voltou do "Entrar com o Google"?
-  const veio=sessaoDoEndereco();
-  if(veio){
-    const erro=veio.erro?'Não deu para entrar com o Google. Tente de novo.':await entrarPelaVoltaDoGoogle(veio);
-    if(erro){esperandoAcesso(false);mostrarLogin();const le=$('loginErro');if(le){le.hidden=false;le.textContent=erro;}return;}
-  }
+  lerBase();materializarDono();
   let modoSalvo=null;
   try{modoSalvo=localStorage.getItem(LS_MODO);}catch(e){}
-  if(modoSalvo==='local'){NUVEM.modo='local';esperandoAcesso(false);atualizarChipNuvem();return;}
+  // voltou de um link do e-mail ou do "Entrar com o Google"?
+  const volta=voltaDoEndereco();
+  if(volta&&volta.tipo==='senha')return mostrarSenhaNova(volta.token);
+  if(volta&&volta.tipo==='erro'&&!volta.google){mostrarLinkVencido();return;}
+  let aviso='',ok=false;
+  if(volta&&volta.tipo==='google'){
+    const r=await trocarCodigoDoGoogle(volta.codigo);
+    if(r.sessao)return entrarCom(r.sessao);
+    aviso=r.erro;
+  }else if(volta&&volta.tipo==='erro')aviso='Não deu para entrar com o Google. Tente de novo.';
+  else if(volta&&volta.tipo==='confirmado'){aviso='E-mail confirmado! Entre com a sua senha.';ok=true;}
   const s=lerSessao();
+  if(aviso&&(!s||!s.refresh_token)){
+    if(modoSalvo==='local')NUVEM.modo='local';   // o botão de voltar a trabalhar sem conexão
+    esperandoAcesso(false);mostrarLogin();recadoDoLogin(aviso,ok);return;
+  }
+  if(aviso)setTimeout(()=>toast(aviso),900);   // já havia alguém dentro: segue na conta de sempre
+  if(modoSalvo==='local'){NUVEM.modo='local';esperandoAcesso(false);atualizarChipNuvem();return;}
   if(!s||!s.refresh_token){esperandoAcesso(false);mostrarLogin();return;}
   NUVEM.sessao=s;NUVEM.modo='nuvem';
+  // entrou e a página recarregou antes de conferir de quem são os dados: confere agora
+  const nova=entradaNova();if(nova)NUVEM.trava='conferindo';
   /* Permissão já conhecida neste aparelho: aplica agora, ainda antes de a
      tela aparecer. Só no primeiríssimo acesso o painel espera a nuvem. */
-  const conhecido=lerAcessoLocal();
+  const conhecido=nova?null:lerAcessoLocal();
   if(conhecido){NUVEM.acesso=conhecido;aplicarPermissoesNaTela();esperandoAcesso(false);}
   // v58: sem a permissão guardada ou sem nada neste aparelho, a tela "Abrindo sua loja" acompanha
   if(!conhecido||aparelhoSemDados())abrindoComecar();
@@ -18401,7 +19167,7 @@ async function iniciarNuvem(){
    só um F5 manual traria a atualização. Sincroniza sozinho quando a aba volta
    a ficar visível ou a janela ganha foco, sem esperar o usuário mexer em nada. */
 function talvezResincronizar(folga){
-  if(!nuvemLigada())return Promise.resolve(false);
+  if(!nuvemComSessao())return Promise.resolve(false);
   // conta a partir da última sincronização COMPLETA (a que baixa): a subida rápida
   // de uma venda não pode adiar a busca do que os outros aparelhos gravaram
   const passou=!NUVEM.ultimoCompleto||(Date.now()-NUVEM.ultimoCompleto)>(folga||15000);
@@ -19581,6 +20347,13 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":60,"data":"2026-12-23","itens":[
+"Quem só vende agora vê e altera apenas o dinheiro das vendas e do fiado. O resto do Financeiro só aparece para quem você liberar em Configurações → Pessoas com acesso (quem vê o Resumo continua vendo o lucro e as despesas).",
+"Entrar com outra conta no mesmo aparelho não mistura mais as lojas: o painel avisa de quem são os dados guardados ali e pergunta o que fazer. Ao sair da conta, você escolhe se os dados ficam no aparelho.",
+"Convite para a equipe: a pessoa recebe a pergunta ao entrar e só passa a ver a sua loja depois de aceitar.",
+"\"Esqueci minha senha\" ganhou uma tela própria para criar a senha nova.",
+"Quem só cuida do estoque continua atualizando as peças da loja online, mas não muda mais o WhatsApp, a entrega nem o pagamento."
+]},
 {"n":59,"data":"2026-12-18","itens":[
 "Mais segurança na loja online: o cupom de desconto agora é conferido pelo servidor na hora do pagamento — cupom inventado ou com valor diferente não passa.",
 "Mais segurança no painel: os dados que chegam pelos pedidos do site e os nomes de clientes e peças passam por uma proteção extra antes de aparecer na tela.",
@@ -23294,7 +24067,7 @@ function salvarLancCartao(o){
   return true;
 }
 function editarCompraCartao(compraId){
-  const ps=parcelasDaCompra(compraId);if(!ps.length)return;
+  const ps=parcelasDaCompra(compraId);if(!ps.length||semFinanceiro())return;
   const p0=ps[0];
   $('formLanc').reset();$('dlgLancTitulo').textContent='Editar compra no cartão';$('lId').value='';$('lCompraId').value=compraId;
   $('lTipo').value='saida';$('lData').value=p0.compraEm||p0.data;preencherSelectsLanc();
@@ -23306,7 +24079,7 @@ function editarCompraCartao(compraId){
   lContaMudou();lDataMudou();dlgLanc.showModal();
 }
 function excluirCompraCartao(compraId){
-  const ps=parcelasDaCompra(compraId);if(!ps.length)return;
+  const ps=parcelasDaCompra(compraId);if(!ps.length||semFinanceiro())return;
   const tot=r2(ps.reduce((s,l)=>s+(+l.valor||0),0));
   confirmar('Apagar a compra "'+descDaCompra(ps[0])+'" ('+fmt(tot)+(ps.length>1?', '+ps.length+' parcelas':'')+')?'
     +(ps.length>1?'\n\nSaem todas as parcelas, inclusive das faturas que já passaram.':''),
@@ -23315,7 +24088,7 @@ function excluirCompraCartao(compraId){
   });
 }
 function desfazerPagamentoFatura(id){
-  const l=lancPorId(id);if(!l)return;
+  const l=lancPorId(id);if(!l||semFinanceiro())return;
   confirmar('Desfazer o pagamento de '+fmt(l.valor)+' da fatura de '+nomeFatura(l.fatura||String(l.data).slice(0,7))+'?\n\nO dinheiro volta para "'+contaNome(l.contaId)+'" e a fatura fica em aberto.',
     {titulo:'Desfazer pagamento',ok:'Desfazer',perigo:true},()=>{
     removerLanc(id);salvar();renderTudo();if($('dlgCartao').open)pintarCartao();toast('Pagamento desfeito');
@@ -23377,6 +24150,7 @@ function linhaCartaoHTML(c){
     <button type="button" class="bt mini">Abrir</button></div>`;
 }
 function abrirCompraNoCartao(cid){
+  if(semFinanceiro())return;
   const c=cartaoDe(cid)||cartoes()[0];
   abrirNovoLanc('saida');
   if(c){$('lConta').value=c.id;atualizarBotaoCombo($('lConta'));}
@@ -23464,7 +24238,7 @@ function pintarCartao(){
 /* ---- conferir a fatura (3 passos) ---- */
 var FATURA_CONF={id:null,chave:null,linhas:[]};
 function abrirConferirFatura(id,chave){
-  const c=cartaoDe(id);if(!c)return;
+  const c=cartaoDe(id);if(!c||semFinanceiro())return;
   FATURA_CONF={id:c.id,chave:chave||faturaAPagar(c),linhas:[]};
   pintarConferirFatura();
   if($('dlgCartao').open)$('dlgCartao').close();
