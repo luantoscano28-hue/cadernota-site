@@ -2130,8 +2130,8 @@ try{
       <small class="mut">é um endereço próprio — sem conferir, um erro deixaria você sem acesso</small>
       <input type="email" id="cadEmail2" autocomplete="off" oninput="conferirEmailCad()"
         onpaste="return false" ondrop="return false"></label>
-    <label class="campo">Crie uma senha <small class="mut">no mínimo 6 caracteres</small>
-      <input type="password" id="cadSenha" autocomplete="new-password" minlength="6" required></label>
+    <label class="campo">Crie uma senha <small class="mut">no mínimo 8 caracteres</small>
+      <input type="password" id="cadSenha" autocomplete="new-password" minlength="8" required></label>
     <div class="login-erro" id="cadErro" hidden></div>
     <button class="bt primario" type="submit" id="cadBt">Criar conta</button>
     <button class="bt" type="button" onclick="mostrarLogin()">Já tenho conta</button>
@@ -2142,10 +2142,10 @@ try{
     <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
     <h2>Criar senha nova</h2>
     <p class="mut">Para a conta <b id="snEmail"></b></p>
-    <label class="campo">Senha nova <small class="mut">no mínimo 6 caracteres</small>
-      <input type="password" id="snSenha" autocomplete="new-password" minlength="6" required></label>
+    <label class="campo">Senha nova <small class="mut">no mínimo 8 caracteres</small>
+      <input type="password" id="snSenha" autocomplete="new-password" minlength="8" required></label>
     <label class="campo">Digite a senha de novo
-      <input type="password" id="snSenha2" autocomplete="new-password" minlength="6" required></label>
+      <input type="password" id="snSenha2" autocomplete="new-password" minlength="8" required></label>
     <div class="login-erro" id="snErro" hidden></div>
     <button class="bt primario" type="submit" id="snBt">Salvar a senha nova</button>
     <button class="bt" type="button" onclick="recarregarPainel()">Cancelar</button>
@@ -13050,10 +13050,9 @@ function catalogoLoja(embutir){
   /* V15: com a nuvem, a loja sempre leva o apelido (é por ele que ela conta as visitas e
      cria os pedidos no banco) e, com o pagamento online ligado, o jeito de pagar e entregar */
   if(typeof nuvemLigada==='function'&&nuvemLigada()&&typeof slugDaLoja==='function')cat.slug=slugDaLoja();
-  /* V16: a loja busca a vitrine pela identidade da LOJA (não muda se o nome mudar). Antes ela lia
-     "a vitrine" sem dizer de quem — com a 2ª loja publicando, o site da 1001 podia mostrar as
-     peças da outra. */
-  if(typeof nuvemLigada==='function'&&nuvemLigada()&&typeof lojaId==='function'&&lojaId())cat.lojaId=lojaId();
+  /* SEG-27 (24/12/2026): o código da conta (lojaId) não vai mais na vitrine, que é pública. A
+     V16 punha para a loja achar a própria vitrine mesmo se o nome mudasse; agora o apelido é
+     fixo e de uma loja só (SEG-12), e é por ele que ela lê. */
   if(typeof checkoutParaLoja==='function'){const ck=checkoutParaLoja();if(ck)cat.checkout=ck;}
   return cat;
 }
@@ -14486,7 +14485,19 @@ var LOJA_APP = __LOJA_APP__;
      Vem do painel com o período (ini/fim) e a loja confere a data de HOJE: a
      promoção começa e termina sozinha, sem ninguém precisar republicar nada.
      Peça em mais de uma promoção: vale a de menor preço (não somam). */
-  function hojeISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+  /* O dia é o de São Paulo, o mesmo do servidor que confere o preço (SEG-11, 24/12/2026). Com o
+     relógio do aparelho, quem está no Acre via até as 2h da manhã uma promoção que já acabou —
+     e o pagamento era recusado. (guardado por 30 s: a conta roda para cada peça da lista) */
+  var HOJE_SP=null;
+  function hojeISO(){
+    var agora=Date.now();
+    if(HOJE_SP&&agora>=HOJE_SP.em&&agora-HOJE_SP.em<30000)return HOJE_SP.dia;
+    var d=new Date(agora),s="";
+    try{s=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(e){}
+    if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s))s=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+    HOJE_SP={em:agora,dia:s};
+    return s;
+  }
   function valeHoje(x,h){return (!x.ini||h>=x.ini)&&(!x.fim||h<=x.fim);}
   /* promoção de qualquer forma de pagamento: é o preço "de sempre" de hoje */
   function promoAtual(p){
@@ -15215,7 +15226,7 @@ var LOJA_APP = __LOJA_APP__;
     chamarPagamento({acao:"frete",loja:CATALOGO.slug,cep:cep,valor:valor}).then(function(r){
       if(ckFrete.pedido!==pedido)return;
       if(!r||r.erro||!r.opcoes){ckFrete.estado="erro";
-        ckFrete.erro=r&&r.erro==="cep"?"Confira o CEP.":"Não consegui calcular o frete agora. Tente de novo em instantes — ou escolha outro jeito de receber.";}
+        ckFrete.erro=r&&r.erro==="cep"?"Confira o CEP.":r&&r.erro==="muitos"?"Foram muitas consultas de frete seguidas. Espere "+(+r.minutos>1?Math.floor(+r.minutos)+" minutos":"1 minuto")+" e tente de novo — ou escolha outro jeito de receber.":"Não consegui calcular o frete agora. Tente de novo em instantes — ou escolha outro jeito de receber.";}
       else if(!r.opcoes.length){ckFrete.estado="erro";ckFrete.erro="Nenhuma transportadora entrega nesse CEP. Confira o CEP — ou combine pelo WhatsApp.";}
       else{ckFrete.estado="ok";ckFrete.opcoes=r.opcoes;
         if(!opFreteEscolhida())ckFrete.escolhido=r.opcoes[0].id;}
@@ -15337,6 +15348,8 @@ var LOJA_APP = __LOJA_APP__;
       m==="email"?"Confira o seu e-mail.":
       m==="estoque"?"Que pena: "+(r.peca?"“"+r.peca+"”":"uma peça do seu pedido")+" acabou de esgotar (ou não tem mais essa quantidade). Volte ao pedido e ajuste, por favor.":
       m==="cupom"?"Esse cupom não vale mais para este pedido. Tire o cupom e tente de novo.":
+      m==="pedido"&&r.motivo==="sem-preco"?(r.peca?"“"+r.peca+"”":"Uma peça do pedido")+" está sem preço na loja, então não dá para pagar por aqui. Tire essa peça do pedido — ou combine com a loja pelo WhatsApp.":
+      m==="pedido"&&r.motivo==="entrega"?"Esse jeito de receber não está disponível agora. Volte e escolha outro, por favor.":
       m==="pedido"?"Os preços da loja mudaram enquanto você montava o pedido. Feche e abra o pedido de novo, por favor.":
       m==="frete"?(ckFrete.cep="",setTimeout(renderCheckout,0),"O frete mudou ou não está disponível agora para esse CEP. Confira o frete de novo e tente outra vez."):
       "Não consegui abrir o pagamento agora. Tente de novo em instantes — ou combine pelo WhatsApp.";
@@ -15449,14 +15462,27 @@ var LOJA_APP = __LOJA_APP__;
     return "Olá! Acabei de fazer o pedido nº "+pend.numero+" pelo site"+(pagou?" e já paguei"+(forma?" ("+forma+")":"")+".":".")+NL+
       "Nome: "+pend.nome+NL+(pend.entrega==="entrega"?"Quero receber em casa.":pend.entrega==="envio"?"Quero receber pelo correio.":"Vou retirar com a loja.");
   }
+  /* SEG-17 (24/12/2026): o endereço de volta do pagamento pode ser escrito por qualquer um. O
+     comprovante só abre se for da InfinitePay (e com https), e "pago" só aparece para pedido que
+     saiu DESTE aparelho — senão bastava mandar um link para a loja dizer "Pedido recebido!". */
+  function comprovanteSeguro(u){
+    u=String(u||"");
+    return /^https:\\/\\/([a-z0-9-]+\\.)*infinitepay\\.io([\\/?#]|$)/i.test(u)?u:"";
+  }
   function mostrarPedidoOk(pend,r,pagou){
+    var recibo=comprovanteSeguro(r.receipt_url),semPedido=!pagou&&!pend&&!!r.transaction_nsu;
     var forma=r.capture_method==="pix"?"Pix":r.capture_method==="credit_card"?"cartão":"";
     var wpp=(loja.whatsapp||"").replace(/[^0-9]/g,""),h="";
     if(pagou){
       h="<div class='ped-ok'><div class='ic'>✅</div><h3>Pedido recebido!</h3>"+
         "<p>"+(pend?"Pedido <span class='num'>nº "+pend.numero+"</span> · ":"")+"pago"+(forma?" no "+forma:"")+".<br>"+(pend&&pend.entrega==="envio"?"A loja já recebeu e vai postar pelo correio — o código de rastreio vem pelo WhatsApp.":"A loja já recebeu e vai combinar a "+(pend&&pend.entrega==="entrega"?"entrega":"retirada")+" com você.")+"</p>"+
-        (r.receipt_url?"<a class='btgrande' href='"+esc(r.receipt_url)+"' target='_blank' rel='noopener'>Ver o comprovante</a>":"")+
+        (recibo?"<a class='btgrande' href='"+esc(recibo)+"' target='_blank' rel='noopener'>Ver o comprovante</a>":"")+
         (wpp&&pend?"<a class='btgrande wpp' target='_blank' rel='noopener' href='https://api.whatsapp.com/send?phone="+wpp+"&text="+encodeURIComponent(mensagemPedidoOk(pend,true,forma))+"'>📱 Avisar a loja no WhatsApp</a>":"")+
+        "</div>";
+    }else if(semPedido){
+      h="<div class='ped-ok'><div class='ic'>🔎</div><h3>Não achei esse pedido neste aparelho</h3>"+
+        "<p>Se você já pagou, não se preocupe: a loja confere todos os pagamentos. Para ter certeza, fale com ela.</p>"+
+        (wpp?"<a class='btgrande wpp secundario' target='_blank' rel='noopener' href='https://api.whatsapp.com/send?phone="+wpp+"'>Falar com a loja no WhatsApp</a>":"")+
         "</div>";
     }else{
       h="<div class='ped-ok'><div class='ic'>⏳</div><h3>Pedido aguardando pagamento</h3>"+
@@ -15472,9 +15498,10 @@ var LOJA_APP = __LOJA_APP__;
   function tratarRetornoPagamento(){
     var r=RETORNO_PAG;if(!r)return;RETORNO_PAG=null;
     var pend=null;try{pend=JSON.parse(localStorage.getItem(CHAVE_PEND)||"null");}catch(e){}
-    if(pend&&pend.id!==r.pedido)pend=null;
-    var pagou=!!r.transaction_nsu,N=CATALOGO.nuvem;
-    if(pagou&&pend){
+    // (o pedido do Mercado Pago não volta por aqui: quem cuida dele é o retomarPendenteMP)
+    if(pend&&(pend.mp||pend.id!==r.pedido))pend=null;
+    var pagou=!!r.transaction_nsu&&!!pend,N=CATALOGO.nuvem;
+    if(pagou){
       if(N&&N.url&&N.chave)postarJson(N.url+"/rest/v1/rpc/anexar_pagamento",{p_id:pend.id,p_token:pend.token,
         p_pag:{transaction_nsu:r.transaction_nsu,slug:r.slug,capture_method:r.capture_method,receipt_url:r.receipt_url}},{apikey:N.chave}).catch(function(){});
       carrinho=[];salvarCarrinho();atualizarFab();
@@ -15545,8 +15572,8 @@ var LOJA_APP = __LOJA_APP__;
      O catálogo embutido acima é o que aparece de imediato (e o que
      salva a página se a internet falhar); em seguida esta busca traz
      a versão de agora — vendeu a última peça no painel, some daqui.
-     A tabela lida aqui só tem o que o cliente pode ver: nunca custo,
-     fornecedor ou estoque.
+     O que chega aqui é só o que a cliente pode ver: nunca custo nem
+     fornecedor.
      ------------------------------------------------------------ */
   (function(){
     var N=CATALOGO.nuvem;
@@ -15564,6 +15591,26 @@ var LOJA_APP = __LOJA_APP__;
     // a vitrine do banco chegou (ou não vai chegar): agora dá para dizer se a
     // peça do link existe — e abrir mesmo que ela seja nova demais para a guardada
     function fimDaBusca(){liberar();aplicarFiltrosPedidos(true);abrirPecaPedida(true);contarVisita();atualizarBotoesCarrinho();}
+    /* SEG-27 (24/12/2026): a loja pede a vitrine DELA pela função vitrine(apelido), que devolve
+       uma só. Antes ela lia a tabela, e a tabela aberta deixava qualquer um baixar a de todas as
+       lojas. Se o banco ainda não tem a função (404), lê a tabela como antes. */
+    var semFuncao=false;
+    function lerTabela(){
+      /* só a vitrine DESTA loja (pela identidade dela, se a página ainda tiver; senão pelo apelido) */
+      var deQuem=CATALOGO.lojaId?"&dono=eq."+encodeURIComponent(CATALOGO.lojaId)
+        :(CATALOGO.slug?"&slug=eq."+encodeURIComponent(CATALOGO.slug):"");
+      return fetch(N.url+"/rest/v1/catalogo?id=eq.unico"+deQuem+"&select=dados",{cache:"no-store",headers:{apikey:N.chave}})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(linhas){return linhas&&linhas.length?linhas[0].dados:null;});
+    }
+    function pedirVitrine(){
+      if(semFuncao||!CATALOGO.slug)return lerTabela();
+      return fetch(N.url+"/rest/v1/rpc/vitrine?p_slug="+encodeURIComponent(CATALOGO.slug),{cache:"no-store",headers:{apikey:N.chave}})
+      .then(function(r){
+        if(r.status===404){semFuncao=true;return lerTabela();}
+        return r.ok?r.json():null;
+      });
+    }
     var buscando=false,ultimaBusca=0;
     function buscarVitrine(){
       if(buscando)return;
@@ -15572,17 +15619,10 @@ var LOJA_APP = __LOJA_APP__;
          que não conhece como filtro de coluna e devolve erro 400 — a loja
          ficava presa na lista embutida na página (aconteceu em 22/09/2026).
          Quem evita o cache é o cache:"no-store", que é para isso mesmo. */
-      /* V16: só a vitrine DESTA loja (pela identidade dela; página antiga, sem ela, pelo apelido) —
-         com mais de uma loja no banco, ler "a vitrine" sem filtro podia trazer a de outra */
-      var deQuem=CATALOGO.lojaId?"&dono=eq."+encodeURIComponent(CATALOGO.lojaId)
-        :(CATALOGO.slug?"&slug=eq."+encodeURIComponent(CATALOGO.slug):"");
-      fetch(N.url+"/rest/v1/catalogo?id=eq.unico"+deQuem+"&select=dados",{cache:"no-store",headers:{apikey:N.chave}})
-      .then(function(r){return r.ok?r.json():null;})
-      .then(function(linhas){
+      pedirVitrine()
+      .then(function(novo){
         buscando=false;
-        if(!linhas||!linhas.length||!linhas[0].dados){fimDaBusca();return;}
-        var novo=linhas[0].dados;
-        if(!novo.produtos){fimDaBusca();return;}
+        if(!novo||!novo.produtos){fimDaBusca();return;}
         // guarda a nuvem: o registro salvo no banco não carrega essas chaves
         novo.nuvem=N;
         var texto=JSON.stringify(novo);
@@ -15627,6 +15667,7 @@ function montarHtmlLoja(catalogo,opcoes){
      alcança é decidido pelas regras do servidor, e ali só existe permissão de
      LER a vitrine. Custo e fornecedor ficam em outra tabela, fechada. */
   if(typeof NUVEM_URL!=='undefined'&&NUVEM_URL&&NUVEM_KEY)c.nuvem={url:NUVEM_URL,chave:NUVEM_KEY};
+  delete c.lojaId;   // SEG-27: o código da conta não vai para a página (vitrine publicada antes ainda trazia)
   let json=JSON.stringify(c);
   json=json.replace(/<\/script/gi,'<\\/script'); // nunca deixar essa tag literal dentro do JSON
   return LOJA_TEMPLATE
@@ -16241,7 +16282,7 @@ const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta nest
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-23 18:01';
+const VERSAO_APP='2026-12-24 01:46';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -16385,6 +16426,7 @@ function esquecerSessaoAnterior(){
   NUVEM.acesso=null;NUVEM.assinatura=null;NUVEM.ultimoErro=null;NUVEM.trava='';
   NUVEM.semAcessoAmplo=false;NUVEM.recusadas=null;NUVEM.erroDeRegra=null;NUVEM.semTabela=null;
   NUVEM.vitrineBloqueada=false;NUVEM.semRpcVitrine=false;NUVEM.cupomConferido=false;NUVEM.convitesVistos=false;
+  NUVEM.apelido=null;NUVEM.apelidoVisto='';NUVEM.apelidoAvisado=false;
   NUVEM.acessoMudou=false;NUVEM.desatualizado=false;NUVEM.ultimoCompleto=null;
   CUPOM_NO_SERVIDOR=false;
   EQUIPE={membros:[],convites:[],recebidos:[],carregando:false,erro:null,buscou:false};
@@ -16897,7 +16939,7 @@ async function salvarSenhaNova(){
   const s=$('snSenha').value||'',s2=$('snSenha2').value||'',bt=$('snBt'),erro=$('snErro');
   const falha=m=>{erro.hidden=false;erro.textContent=m;};
   if(!SENHA_NOVA){mostrarLogin();return;}
-  if(s.length<6){falha('A senha precisa ter 6 caracteres ou mais.');$('snSenha').focus();return;}
+  if(s.length<8){falha('A senha precisa ter 8 caracteres ou mais.');$('snSenha').focus();return;}
   if(s!==s2){falha('As duas senhas estão diferentes.');$('snSenha2').focus();return;}
   erro.hidden=true;bt.disabled=true;bt.textContent='Salvando...';
   try{
@@ -17022,7 +17064,8 @@ async function criarConta(){
       $('cadEmail2').focus();return;
     }
   }
-  if(senha.length<6){falha('A senha precisa ter 6 caracteres ou mais.');$('cadSenha').focus();return;}
+  // SEG-21 (24/12/2026): 8 só para senha NOVA — quem já tem uma menor continua entrando com ela
+  if(senha.length<8){falha('A senha precisa ter 8 caracteres ou mais.');$('cadSenha').focus();return;}
   /* Erro de digitação no domínio é o caso mais comum e o mais caro: a conta
      nasce presa a um endereço que não existe, e a recuperação de senha nunca
      chega. Melhor perguntar uma vez do que deixar a pessoa trancada depois. */
@@ -17950,9 +17993,33 @@ function ehDataUrl(s){return typeof s==='string'&&s.slice(0,5)==='data:';}
 function ehEnderecoNuvem(s){return typeof s==='string'&&s.indexOf('/storage/v1/object/public/')>0;}
 function urlPublica(caminho){return NUVEM_URL+'/storage/v1/object/public/'+BUCKET+'/'+caminho;}
 
-function dataUrlParaBlob(d){
+/* SEG-14 (24/12/2026): o espaço das fotos só aceita estes tipos (supabase-seguranca-lote3.sql).
+   svg e html ficam de fora: podem levar código. Quem diz o tipo é o COMEÇO do arquivo, e não o
+   nome nem o que o navegador informa — vídeo do iPhone (.mov) escolhido no computador às vezes
+   chega sem tipo nenhum, e foto HEIC chega dizendo que é jpeg. '' = não serve. */
+var TIPOS_MIDIA={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'};
+function tipoDaMidia(dataUrl){
+  const d=String(dataUrl||''),corte=d.indexOf(','),cab=d.slice(0,Math.max(0,corte)).toLowerCase();
+  const dito=((cab.match(/^data:([^;,]+)/)||[])[1]||'').trim();
+  let b='';
+  if(cab.indexOf(';base64')>0)try{b=atob(d.slice(corte+1,corte+25));}catch(e){b='';}
+  if(b.slice(0,3)==='\xFF\xD8\xFF')return 'image/jpeg';
+  if(b.slice(0,4)==='\x89PNG')return 'image/png';
+  if(b.slice(0,4)==='RIFF'&&b.slice(8,12)==='WEBP')return 'image/webp';
+  if(b.slice(0,4)==='\x1A\x45\xDF\xA3')return 'video/webm';
+  if(b.slice(4,8)==='ftyp'){
+    const marca=b.slice(8,12);
+    if(marca==='qt  ')return 'video/quicktime';
+    return /^(hei|hev|mif1|msf1|avi)/.test(marca)?'':'video/mp4';   // heic/avif: foto que muitos celulares não abrem
+  }
+  if(/^(moov|mdat|wide|free|skip|pnot)$/.test(b.slice(4,8)))return 'video/quicktime';   // .mov antigo, sem "ftyp"
+  return TIPOS_MIDIA[dito]?dito:'';
+}
+var MSG_MIDIA_TIPO='Este arquivo não serve para a loja.\n\nUse uma foto JPG ou PNG, ou um vídeo MP4. '
+  +'Se a foto for HEIC (iPhone), abra a foto, tire um print da tela e use o print.';
+function dataUrlParaBlob(d,tipoCerto){
   const corte=d.indexOf(','),cab=d.slice(0,corte),bin=atob(d.slice(corte+1));
-  const tipo=(cab.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';
+  const tipo=tipoCerto||(cab.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';
   const arr=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
   return new Blob([arr],{type:tipo});
@@ -17968,10 +18035,33 @@ async function subirArquivo(caminho,blob){
       body:blob});
   }catch(e){throw {tipo:'rede',msg:'Sem conexão com a internet.'};}
   if(!r.ok){
-    const txt=await r.text();
-    throw {tipo:'servidor',msg:'Não deu para enviar o arquivo: '+(txt||r.status)};
+    let txt='';try{txt=await r.text();}catch(e){}
+    throw {tipo:'servidor',msg:await motivoDoEnvio(r.status,txt,blob.size)};
   }
   return urlPublica(caminho);
+}
+/* SEG-14: por que o arquivo não foi, em português. Antes aparecia o texto cru do servidor
+   ("new row violates row-level security policy"). O Storage responde quase tudo com 400 e põe
+   o número de verdade dentro do texto (statusCode). */
+async function motivoDoEnvio(status,txt,tamanho){
+  let j={};try{j=JSON.parse(txt)||{};}catch(e){}
+  const cod=+j.statusCode||+status||0,m=(String(j.error||'')+' '+String(j.message||'')+' '+String(txt||'').slice(0,300)).toLowerCase();
+  if(/jwt|token.*expired|invalid token/.test(m))return 'Sua entrada venceu. Saia da conta, entre de novo e tente outra vez.';
+  if(cod===415||/mime/.test(m))return MSG_MIDIA_TIPO;
+  if(cod===413||/too large|maximum allowed size|exceeded the maximum/.test(m))
+    return 'O arquivo é grande demais (o máximo é 20 MB).\n\nEscolha uma foto menor ou um vídeo mais curto.';
+  if(cod===401||cod===403||/row-level security|unauthorized/.test(m)){
+    let e=null;
+    try{e=await chamarApi('/rest/v1/rpc/espaco_da_loja',{metodo:'POST',corpo:{p_loja:lojaId()}});}catch(x){}   // banco sem a função: a frase geral
+    const mb=v=>Math.round((+v||0)/1048576);
+    if(e&&e.parada)return 'O envio de fotos e vídeos está parado, porque o período de teste terminou ou a assinatura está parada.\n\nVeja em Configurações → Conta e dados. As fotos que já estão na loja continuam lá.';
+    if(e&&+e.limite>0&&(e.cheio||(+e.usado||0)+(+tamanho||0)>+e.limite))
+      return 'Acabou o espaço para fotos e vídeos da sua loja ('+mb(e.usado)+' MB usados de '+mb(e.limite)+' MB).\n\n'
+        +(podeEscrever('config')?'Para liberar espaço: Configurações → Conta e dados → Ferramentas de suporte → Procurar arquivos sem uso. Vídeo é o que mais ocupa.'
+          :'Peça para quem cuida da loja liberar espaço.');
+    return 'O seu acesso não deixa enviar fotos nesta loja. Fale com quem cuida dela.';
+  }
+  return 'Não deu para enviar o arquivo agora. Tente de novo daqui a pouco.';
 }
 async function apagarArquivo(caminho){
   try{
@@ -17981,10 +18071,12 @@ async function apagarArquivo(caminho){
   }catch(e){/* arquivo órfão não quebra nada; não vale travar o usuário por isso */}
 }
 /* extensão pelo tipo real do arquivo, não pelo nome que o usuário deu */
-function extDe(dataUrl){
-  const t=(dataUrl.match(/data:([^;]+)/)||[])[1]||'';
-  return ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp',
-           'video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'})[t]||'bin';
+function extDe(dataUrl){return TIPOS_MIDIA[tipoDaMidia(dataUrl)]||'bin';}
+/* envia para a pasta da loja, já com o tipo certo; o que não serve para antes de sair daqui */
+async function enviarMidia(dataUrl,prefixo){
+  const tipo=tipoDaMidia(dataUrl);
+  if(!tipo)throw {tipo:'formato',msg:MSG_MIDIA_TIPO};
+  return await subirArquivo(pastaDaLoja()+prefixo+'/'+novoId()+'.'+TIPOS_MIDIA[tipo],dataUrlParaBlob(dataUrl,tipo));
 }
 /* Guarda a mídia na nuvem e devolve o endereço. Quando não há conexão,
    avisa em vez de guardar no navegador — foi o que o Luan escolheu, pra não
@@ -17994,14 +18086,13 @@ async function guardarMidia(dataUrl,prefixo){
     throw {tipo:'semNuvem',msg:'Para adicionar foto ou vídeo é preciso estar conectado à internet e à sua conta.\n\n'
       +'O produto pode ser cadastrado agora mesmo assim — depois é só abrir de novo e pôr a imagem.'};
   }
-  const caminho=pastaDaLoja()+prefixo+'/'+novoId()+'.'+extDe(dataUrl);
-  return await subirArquivo(caminho,dataUrlParaBlob(dataUrl));
+  return await enviarMidia(dataUrl,prefixo);
 }
 /* Cada loja guarda os arquivos na própria pasta (`<loja>/produtos/...`): é por ela
    que o banco decide quem pode trocar ou apagar (supabase-storage-seguro.sql). Antes
    de 25/11/2026 tudo ia para `produtos/...` sem a loja — e qualquer conta logada podia
-   apagar a foto de qualquer loja. Sem a loja (não deveria acontecer) cai no jeito
-   antigo, que o banco ainda aceita para quem enviou. */
+   apagar a foto de qualquer loja. Desde 24/12/2026 (SEG-14) o banco recusa arquivo novo
+   fora da pasta da loja; as fotos antigas continuam onde estão. */
 function pastaDaLoja(){
   const l=lojaId();
   return (typeof l==='string'&&/^[0-9a-f-]{36}$/i.test(l))?l+'/':'';
@@ -18028,14 +18119,43 @@ function catalogoPublicavel(){
   delete c.geradoEm;
   return c;
 }
-/* apelido da loja no endereço do site: letras, números e hífen, tirado do nome
-   do negócio. É o que vai permitir cada cliente ter a própria vitrine. */
-function slugDaLoja(){
+/* Apelido da loja: letras, números e hífen. É por ele que a página da loja acha a vitrine, os
+   cupons, o frete e o pagamento.
+   SEG-12 (24/12/2026): ele saía do NOME da loja a cada publicação. Mudou o nome, a página
+   perdia a loja; e outra conta com o mesmo nome podia ficar com ele. Agora o que vale é o
+   apelido JÁ PUBLICADO (lido do banco, guardado neste aparelho): o nome só serve para a
+   primeira vez. Quem garante que não há dois iguais é o banco (tabela apelidos). */
+var LS_APELIDO='g1001_apelido';   // {loja, slug} — o apelido publicado da loja deste aparelho
+function apelidoPublicado(){
+  const l=lojaId();if(!l)return '';
+  if(NUVEM.apelido&&NUVEM.apelido.loja===l)return NUVEM.apelido.slug;
+  try{const g=JSON.parse(localStorage.getItem(LS_APELIDO)||'null');if(g&&g.loja===l&&g.slug)return String(g.slug);}catch(e){}
+  return '';
+}
+function lembrarApelido(slug){
+  const l=lojaId();if(!l||!slug)return;
+  NUVEM.apelido={loja:l,slug:String(slug)};
+  try{localStorage.setItem(LS_APELIDO,JSON.stringify(NUVEM.apelido));}catch(e){}
+}
+/* pergunta ao banco o apelido publicado (1 vez por sessão). Só LÊ. Loja que nunca publicou
+   volta vazio. Aproveita e vê se a vitrine publicada já está com os cupons protegidos (SEG-10). */
+async function conferirApelido(){
+  const l=lojaId();
+  if(!l||NUVEM.apelidoVisto===l)return apelidoPublicado();
+  const r=await chamarApi('/rest/v1/catalogo?select=slug,secreto:dados->cuponsNoServidor&id=eq.unico'+filtroLoja()+'&limit=1');
+  const v=Array.isArray(r)?r[0]:null;
+  if(v&&typeof v.slug==='string'&&v.slug)lembrarApelido(v.slug);
+  if(v&&v.secreto===true)lembrarCupomNoServidor();
+  NUVEM.apelidoVisto=l;
+  return apelidoPublicado();
+}
+function slugDaLoja(){return apelidoPublicado()||apelidoDoNome();}
+function apelidoDoNome(){
   const nome=((C().loja&&C().loja.nome)||'').toLowerCase()
     .normalize('NFD').replace(/[̀-ͯ]/g,'')   // tira acento
     .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
   // sem nome utilizável, cai no id da conta — nunca colide com o de outro
-  return nome||('loja-'+(contaId()||'').slice(0,8));
+  return nome.slice(0,60).replace(/-+$/,'')||('loja-'+(lojaId()||'').slice(0,8));
 }
 /* SEG-05 (23/12/2026): quem mexe no ESTOQUE mas não no Site da loja não regrava a vitrine
    inteira — só as peças, por uma função do banco (publicar_pecas_vitrine, no supabase-
@@ -18058,20 +18178,67 @@ async function publicarPecasDaVitrine(){
   return true;
 }
 async function publicarCatalogo(){
-  const c=catalogoPublicavel();
-  await enviarLote('catalogo',[{id:'unico',slug:slugDaLoja(),
-    dados:Object.assign({},c,{publicadoEm:new Date().toISOString()}),
-    atualizado_em:new Date().toISOString()}]);
+  const primeira=!apelidoPublicado(),queria=slugDaLoja();
+  let c=catalogoPublicavel(),slug=queria;
+  for(let i=2;;i++){
+    if(c.slug)c.slug=slug;
+    try{
+      await enviarLote('catalogo',[{id:'unico',slug,
+        dados:Object.assign({},c,{publicadoEm:new Date().toISOString()}),
+        atualizado_em:new Date().toISOString()}]);
+      break;
+    }catch(e){
+      /* o apelido já é de outra loja: tenta um parecido. (Com a regra nova quem escolhe é o
+         próprio banco e isto nem acontece; é para o banco que ainda não tem a regra.) */
+      if(!primeira||!e||e.status!==409||i>6)throw e;
+      slug=queria+'-'+(i<6?i:novoId().toLowerCase().replace(/[^a-z0-9]/g,'').slice(-6));
+    }
+  }
+  if(primeira){
+    // com que apelido ela ficou? (o banco pode ter dado um parecido)
+    if(slug!==queria)lembrarApelido(slug);
+    NUVEM.apelidoVisto='';
+    try{await conferirApelido();}catch(e){}   // sem resposta agora: pergunta na próxima
+    const ficou=apelidoPublicado();
+    if(ficou&&ficou!==queria)avisarApelido(ficou);
+    c=catalogoPublicavel();
+  }
   base.catalogo=hashReg(c);gravarBase();
+}
+function avisarApelido(ficou){
+  if(NUVEM.apelidoAvisado)return;
+  NUVEM.apelidoAvisado=true;
+  const m='Já existe outra loja com um nome igual ao seu, então o apelido da sua loja ficou “'+ficou+'”.\n\n'
+    +'O nome que as clientes veem continua o mesmo, e você não precisa fazer nada.';
+  // com uma janela aberta (uma venda no meio), só o recado curto
+  if(document.querySelector('dialog[open]'))toast('Loja publicada ✓ O apelido dela ficou “'+esc(ficou)+'”');
+  else avisar(m,{titulo:'Loja publicada'});
 }
 /* Cupom secreto (V10.1): com a função buscar_cupom no banco (supabase-cupom-
    secreto.sql), os códigos deixam de ir para a página da loja — ela pergunta
    ao banco só pelo código que a cliente digitou. O painel descobre sozinho se a
    função existe (1 pergunta por sessão); enquanto não existir, tudo segue como
-   antes (os códigos vão na vitrine). */
+   antes (os códigos vão na vitrine).
+   SEG-10 (24/12/2026): na dúvida, fecha. Uma falha passageira na pergunta punha os códigos
+   de volta na página da loja, à vista de qualquer um, até a publicação seguinte. Agora:
+   - confirmou uma vez, este aparelho lembra (LS_CUPOM_SERV) e nenhum erro reabre;
+   - nunca confirmou e a pergunta falhou (sem ser "não existe"): não publica; pergunta de
+     novo na próxima sincronização. */
 var CUPOM_NO_SERVIDOR=false;
+var LS_CUPOM_SERV='g1001_cupom_servidor';   // de que loja os cupons já foram confirmados no servidor
+function cupomJaConfirmado(){
+  const l=lojaId();
+  try{return !!l&&localStorage.getItem(LS_CUPOM_SERV)===l;}catch(e){return false;}
+}
+function lembrarCupomNoServidor(){
+  const l=lojaId();CUPOM_NO_SERVIDOR=true;
+  try{if(l)localStorage.setItem(LS_CUPOM_SERV,l);}catch(e){}
+}
+// tem cupom e ainda não se sabe se o servidor os guarda: publicar agora poderia mostrar os códigos
+function cupomNaDuvida(){return cupons().length>0&&!CUPOM_NO_SERVIDOR&&!NUVEM.cupomConferido;}
 async function conferirCupomNoServidor(forcar){
   if(NUVEM.cupomConferido)return CUPOM_NO_SERVIDOR;
+  if(cupomJaConfirmado())CUPOM_NO_SERVIDOR=true;
   // loja sem cupom não tem o que esconder: nem pergunta ao publicar. A tela de
   // cupons pergunta mesmo assim (forcar, V12) — sem isso ela mostrava "os
   // códigos ficam na página" com a função do banco já criada.
@@ -18079,12 +18246,11 @@ async function conferirCupomNoServidor(forcar){
   try{
     // código vazio: a função responde na hora, sem contar como tentativa errada (V10.2)
     await chamarApi('/rest/v1/rpc/buscar_cupom',{metodo:'POST',corpo:{p_loja:slugDaLoja(),p_codigo:''}});
-    CUPOM_NO_SERVIDOR=true;NUVEM.cupomConferido=true;
+    lembrarCupomNoServidor();NUVEM.cupomConferido=true;
   }catch(e){
-    // 404 = a função ainda não foi criada (fica sabido nesta sessão); sem
-    // internet ou erro passageiro: pergunta de novo na próxima publicação
-    CUPOM_NO_SERVIDOR=false;
-    if(e&&e.status===404)NUVEM.cupomConferido=true;
+    // 404 = a função ainda não foi criada (fica sabido nesta sessão) — só vale se ela nunca
+    // tinha sido confirmada; sem internet ou erro passageiro: pergunta de novo na próxima
+    if(!CUPOM_NO_SERVIDOR&&e&&e.status===404)NUVEM.cupomConferido=true;
   }
   return CUPOM_NO_SERVIDOR;
 }
@@ -18101,7 +18267,11 @@ async function talvezPublicarCatalogo(){
      catalogo-estoque.sql); sem ele o envio volta 403 e nada quebra. */
   if(!podeEscrever('loja')&&!podeEscrever('estoque'))return;
   if(NUVEM.vitrineBloqueada)return;   // já levou "não pode" nesta sessão
+  // o apelido publicado (SEG-12): sem saber qual é, não publica — tenta na próxima sincronização
+  try{await conferirApelido();}
+  catch(e){if(e&&(e.tipo==='trocou'||e.tipo==='credencial'))throw e;if(!apelidoPublicado())return;}
   await conferirCupomNoServidor();    // muda o que vai na vitrine (códigos ou não)
+  if(cupomNaDuvida())return;          // SEG-10: na dúvida, os códigos não saem daqui
   let atual;
   try{atual=hashReg(catalogoPublicavel());}catch(e){return;}
   if(atual===base.catalogo)return;
@@ -18133,22 +18303,22 @@ async function migrarMidiaParaNuvem(){
   if(!await confirmarP('As imagens saem do armazenamento do navegador e passam a ser carregadas da internet. '
     +'Isso libera espaço e destrava o vídeo. Pode demorar alguns minutos.',
     {titulo:'Enviar '+itens.length+' arquivo(s) para a nuvem?',ok:'Enviar'}))return;
-  NUVEM.sincronizando=true;let feitos=0,falhas=0;
+  NUVEM.sincronizando=true;let feitos=0,falhas=0,motivo='';
   for(const it of itens){
     NUVEM.progresso={oque:'fotos',feito:feitos+1,total:itens.length};atualizarChipNuvem();
     try{
-      const url=await subirArquivo(pastaDaLoja()+'produtos/'+novoId()+'.'+extDe(it.d),dataUrlParaBlob(it.d));
+      const url=await enviarMidia(it.d,'produtos');
       if(it.campo==='video')it.p.video=url;else it.p.fotos[it.i]=url;
       feitos++;
       // grava a cada arquivo: se cair a conexão no meio, o que já subiu não se perde
       salvar(false);
-    }catch(e){falhas++;}
+    }catch(e){falhas++;motivo=motivo||(e&&e.msg)||'';}
   }
   NUVEM.sincronizando=false;NUVEM.progresso=null;
   salvar();
   renderTudo();
   await sincronizarComNuvem({completo:true});
-  avisar(feitos+' arquivo(s) enviados.'+(falhas?'\n'+falhas+' não foram — tente de novo mais tarde.':'')
+  avisar(feitos+' arquivo(s) enviados.'+(falhas?'\n'+falhas+' não foram'+(motivo?'. '+motivo:' — tente de novo mais tarde.'):'')
     +'\n\nO espaço usado no navegador deve ter caído bastante.');
 }
 
@@ -20347,6 +20517,12 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":61,"data":"2026-12-24","itens":[
+"Pode mudar o nome da sua loja sem medo: a página da loja, os cupons, o frete e o pagamento continuam funcionando, e nenhuma outra loja fica com o seu lugar.",
+"Fotos e vídeos: quando um arquivo não serve, é grande demais ou o espaço acabou, o painel explica o motivo e o que fazer. Valem fotos JPG, PNG ou WEBP e vídeos MP4, MOV ou WEBM.",
+"Compras no site mais protegidas: a promoção só vale nos dias dela, peça sem preço não pode ser paga por ali e os códigos dos cupons não aparecem na página da loja.",
+"Senha nova precisa ter 8 caracteres ou mais. Quem já tem uma senha menor continua entrando com ela."
+]},
 {"n":60,"data":"2026-12-23","itens":[
 "Quem só vende agora vê e altera apenas o dinheiro das vendas e do fiado. O resto do Financeiro só aparece para quem você liberar em Configurações → Pessoas com acesso (quem vê o Resumo continua vendo o lucro e as despesas).",
 "Entrar com outra conta no mesmo aparelho não mistura mais as lojas: o painel avisa de quem são os dados guardados ali e pergunta o que fazer. Ao sair da conta, você escolhe se os dados ficam no aparelho.",
@@ -21831,7 +22007,8 @@ function desconectarContaME(){
 var MOTIVO_FRETE={desligado:'O envio pelo correio ainda não está ligado na loja (salve e espere a loja atualizar, uns segundos).',
   'sem-conta':'Falta conectar o Melhor Envio.',origem:'Falta o CEP de onde sai a encomenda (salve antes de testar).',cep:'Esse CEP não parece certo (8 números).',
   chave:'O Melhor Envio recusou a chave — ela pode ter vencido. Gere outra e troque.',me:'O Melhor Envio não respondeu direito agora. Tente de novo em instantes.',
-  loja:'A loja ainda não foi publicada com este nome.'};
+  loja:'A loja ainda não foi publicada. Salve e espere uns segundos.',
+  muitos:'Foram muitas consultas de frete em pouco tempo. Espere uns 10 minutos e teste de novo.'};
 function testarFrete(){
   pedir({titulo:'Testar o frete',campos:[{id:'cep',rotulo:'CEP de uma cliente',valor:'',pergunta:'CEP:',obrigatorio:true},
     {id:'valor',tipo:'numero',rotulo:'Valor das peças (R$)',valor:100,pergunta:'Valor das peças:'}],
@@ -21954,7 +22131,16 @@ var MOTIVO_COBRAR={rede:'Sem internet agora — tente de novo.',login:'Entre de 
   'sem-conta':'Conecte a conta do Mercado Pago em Site da loja → Pagamento online.',
   acao:'A função do servidor ainda é a antiga: publique de novo a loja-pagamento (e desligue o "Verify JWT" depois).',
   valor:'O Pix precisa ser de pelo menos R$ 1,00.',servidor:'O servidor não respondeu direito — tente de novo.'};
-function motivoCobrar(r){return MOTIVO_COBRAR[r&&r.erro]||(r&&r.erro==='mp'?'O Mercado Pago não aceitou'+(r.detalhe?' ('+esc(r.detalhe)+')':'')+'.':'Não deu para gerar o Pix agora.');}
+/* SEG-24 (24/12/2026): o servidor não manda mais o texto cru do Mercado Pago, só um motivo curto.
+   (o "detalhe" é de quando a função do servidor ainda é a de antes) */
+var MOTIVO_MP={'sem-chave-pix':'A conta do Mercado Pago ainda não tem uma chave Pix. Cadastre uma no aplicativo do Mercado Pago e tente de novo.',
+  chave:'O Mercado Pago recusou a conta conectada. Conecte de novo em Site da loja → Pagamento online.',
+  fora:'O Mercado Pago está com problema agora. Tente de novo daqui a pouco.',
+  recusou:'O Mercado Pago não aceitou esta cobrança. Confira o valor e tente de novo.'};
+function motivoCobrar(r){
+  if(r&&r.erro==='mp')return MOTIVO_MP[r.motivo]||'O Mercado Pago não aceitou'+(r.detalhe?' ('+esc(r.detalhe)+')':'')+'.';
+  return MOTIVO_COBRAR[r&&r.erro]||'Não deu para gerar o Pix agora.';
+}
 
 /* ---------- 📱 Pix na tela ---------- */
 async function cobrarPixNaTela(){
