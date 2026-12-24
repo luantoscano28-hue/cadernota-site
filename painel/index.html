@@ -1994,6 +1994,71 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
   .fc-pag{grid-template-columns:1fr}
   .cc-linha .bt{display:none}
 }
+
+/* ===== v62: ESPAÇO DA LOJA ===== */
+.es-tot{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.es-tot b{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.es-tot span{color:var(--texto2);font-size:1.02rem}
+.es-tot .es-pct{margin-left:auto;font-weight:700;color:var(--texto)}
+.es-tot .es-pct.cheio,.es-ritmo.cheio b{color:var(--vermelho)}
+.es-bar{display:flex;gap:2px;height:20px;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--texto2) 16%,var(--painel));margin:.7rem 0 .8rem}
+.es-bar i{display:block;min-width:4px}
+.es-leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.es-leg div{font-size:.86rem;color:var(--texto2);line-height:1.35}
+.es-leg i{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin-right:.4rem}
+.es-leg b{display:block;color:var(--texto);font-size:1.12rem;font-variant-numeric:tabular-nums}
+.es-ritmo{margin:.9rem 0 0;padding-top:.8rem;border-top:1px dashed var(--borda);font-size:.92rem;color:var(--texto2);line-height:1.5}
+.es-ritmo b{color:var(--texto)}
+.es-l{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:.9rem;align-items:center;padding:.85rem 0;border-top:1px solid var(--borda)}
+.es-l:first-of-type{border-top:0;padding-top:.1rem}
+.bloco .es-l h5{margin:0;font-size:1.02rem;font-weight:700;color:var(--texto);font-family:inherit;text-transform:none;letter-spacing:0}
+.es-l p{margin:.15rem 0 0;font-size:.88rem;color:var(--texto2);line-height:1.4}
+.es-lib{text-align:right;font-size:.78rem;color:var(--texto2);white-space:nowrap}
+.es-lib b{display:block;color:var(--verde);font-size:1.16rem;font-variant-numeric:tabular-nums}
+.es-v{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:.8rem;align-items:center;padding:.6rem 0;border-top:1px solid var(--borda)}
+.es-v img,.es-p img,.es-semfoto{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--painel)}
+.es-semfoto{display:flex;align-items:center;justify-content:center;border:1px solid var(--borda)}
+.es-v b,.es-p b{font-weight:650;font-size:.97rem}
+.es-v small,.es-p small{display:block;color:var(--texto2);font-size:.82rem;margin-top:.1rem;line-height:1.35}
+.es-erro{color:var(--vermelho)}
+.es-bts{display:flex;gap:.4rem}
+.es-mb{font-variant-numeric:tabular-nums;font-size:.95rem;white-space:nowrap;text-align:right}
+.es-mb s{color:var(--texto2);margin-right:.3rem}.es-mb b{color:var(--verde)}
+.es-p{display:grid;grid-template-columns:auto 56px minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:.55rem 0;border:0;border-top:1px solid var(--borda);background:none;color:inherit;font:inherit;width:100%;text-align:left;cursor:pointer}
+.es-p:hover{background:var(--hover)}
+.es-ck{width:1.4rem;height:1.4rem;border-radius:6px;border:2px solid var(--borda);display:flex;align-items:center;justify-content:center;color:transparent;font-size:.9rem;font-weight:800}
+.es-ck.on{background:var(--verde);border-color:var(--verde);color:var(--painel)}
+.es-ha{align-self:center;font-size:.86rem;margin-right:.2rem}
+.es-todas{font-size:.88rem;color:var(--texto2);margin:0 0 .5rem}
+.es-passos{display:flex;gap:.5rem;margin-bottom:1rem}
+.es-passos span{flex:1;display:flex;align-items:center;gap:.5rem;font-size:.92rem;color:var(--texto2);padding:.5rem .7rem;border-radius:10px;background:var(--painel);border:1px solid var(--borda)}
+.es-passos i{font-style:normal;width:1.5rem;height:1.5rem;border-radius:50%;background:color-mix(in srgb,var(--texto2) 18%,var(--painel));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex:none}
+.es-passos .on{color:var(--texto);font-weight:700;border-color:var(--acento)}
+.es-passos .on i{background:var(--acento);color:var(--painel)}
+.es-passos .ok i{background:var(--verde);color:var(--painel)}
+.es-fs{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:0 0 1rem}
+.es-fs div{border:1px solid var(--borda);border-radius:12px;padding:.7rem .85rem;background:var(--painel);font-size:.9rem;line-height:1.45;color:var(--texto2)}
+.es-fs b{display:block;color:var(--texto);margin-bottom:.15rem}
+.es-rod{display:flex;gap:.7rem;align-items:center;margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--borda);flex-wrap:wrap}
+.es-soma{flex:1;font-size:.95rem;color:var(--texto2);min-width:170px}.es-soma b{color:var(--texto);font-size:1.1rem}
+.es-ok{display:flex;gap:.7rem;align-items:flex-start;border:1px solid color-mix(in srgb,var(--verde) 45%,var(--borda));background:color-mix(in srgb,var(--verde) 9%,var(--painel));border-radius:12px;padding:.8rem .9rem;font-size:.93rem;line-height:1.45;margin-bottom:.9rem;overflow-wrap:anywhere}
+.es-volta{background:none;border:0;color:var(--texto2);font:inherit;padding:.2rem 0;margin-bottom:.5rem;cursor:pointer}
+.es-volta:hover{color:var(--texto)}
+.es-anda{height:8px;border-radius:4px;background:color-mix(in srgb,var(--texto2) 18%,var(--painel));overflow:hidden;margin-top:.3rem}
+.es-anda i{display:block;height:100%;background:var(--acento);border-radius:4px;transition:width .2s}
+.es-nota{grid-column:1/-1;flex-basis:100%;font-size:.84rem;margin:.3rem 0 0;line-height:1.45}
+#dlgVideoLeve{max-width:760px;width:94vw}
+.vl-dois{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.vl-dois b{display:block;margin-bottom:.35rem;font-size:.95rem}
+.vl-dois video{width:100%;max-height:62vh;border-radius:12px;background:#000;object-fit:contain}
+@media(max-width:700px){
+  .es-leg{grid-template-columns:1fr 1fr}
+  .es-l{grid-template-columns:auto minmax(0,1fr) auto}.es-l .bt{grid-column:2/4;justify-self:stretch}
+  .es-v{grid-template-columns:56px minmax(0,1fr) auto}.es-v>.bt,.es-v .es-bts{grid-column:2/4;justify-self:stretch}.es-bts .bt{flex:1}
+  .es-v>span:empty{display:none}
+  .es-passos span{flex-direction:column;gap:.25rem;font-size:.78rem;padding:.45rem .3rem;text-align:center}
+  .es-fs{grid-template-columns:1fr;gap:.5rem}.es-rod .bt{flex:1}
+}
 </style>
 </head>
 <body>
@@ -2797,6 +2862,9 @@ try{
     <div id="vrFeitoBts"></div>
   </div>
 </dialog>
+<!-- ====== VÍDEO MAIS LEVE: antes e depois (v62) ====== -->
+<dialog id="dlgVideoLeve" onclose="vlFechou()"><div id="vlCorpo"></div></dialog>
+
 <dialog id="dlgVerFoto" onclick="if(event.target===this)this.close()">
   <div class="vf-palco" ontouchstart="verFotoToque(event)" ontouchend="verFotoToque(event,1)">
     <img id="vfImg" alt="">
@@ -4418,7 +4486,7 @@ function renderConfig(){
   if(ui.cfgTab==='canaisVenda')ui.cfgTab='locais';   // V16: "Canais de venda" virou os grupos de "Onde você vende"
   // Site da loja não é mais uma das abas daqui: tem página própria, pelo menu (V8)
   const abas=[['geral','Geral / Loja'],['categorias','Categorias'],['colecoes','Coleções'],['tipos','Tipos'],['fornecedores','Fornecedores'],
-    ['locais','Onde você vende'],['formas','Formas de pagamento'],['canais','Canais (maquininha/link)'],['insumos','Embalagem / insumos'],['contas','Contas'],['catFin','Categorias financeiras'],['promocoes','Promoções e cupons'],['dados','Conta e dados']];
+    ['locais','Onde você vende'],['formas','Formas de pagamento'],['canais','Canais (maquininha/link)'],['insumos','Embalagem / insumos'],['contas','Contas'],['catFin','Categorias financeiras'],['promocoes','Promoções e cupons'],['espaco','Espaço da loja'],['dados','Conta e dados']];
   let corpo='';
   const cfg=C();
   if(ui.cfgTab==='geral'){
@@ -4471,6 +4539,8 @@ function renderConfig(){
     corpo=painelLojaSite();
   } else if(ui.cfgTab==='promocoes'){
     corpo=painelPromocoes();
+  } else if(ui.cfgTab==='espaco'){
+    corpo=painelEspaco();
   } else if(ui.cfgTab==='dados'){
     corpo=paineisDados();
   } else {
@@ -4484,7 +4554,7 @@ function renderConfig(){
   }else{
     $('tab-config').innerHTML=`<h2>Configurações</h2>
     <div class="cfg-layout">
-      <nav class="cfg-menu" aria-label="Seções das configurações">${abas.map(a=>`<button type="button" class="${ui.cfgTab===a[0]?'ativo':''}" onclick="ui.cfgTab='${a[0]}';renderConfig()">${a[1]}</button>`).join('')}</nav>
+      <nav class="cfg-menu" aria-label="Seções das configurações">${abas.map(a=>`<button type="button" class="${ui.cfgTab===a[0]?'ativo':''}" onclick="ui.cfgTab='${a[0]}';renderConfig()">${a[1]}${a[0]==='espaco'?seloEspaco():''}</button>`).join('')}</nav>
       <div class="cfg-corpo">${corpo}</div>
     </div>`;
   }
@@ -5794,7 +5864,8 @@ function cabecalhoProdutos(){
      logo abaixo — no celular elas deslizam de lado */
   const avisos=(al?`<button type="button" class="bd fiadoP bd-clica" onclick="verEstoqueBaixo()" title="ver quais são">⚠️ ${al} com estoque baixo</button>`:'')
     +(se?`<button type="button" class="bd inv bd-clica" onclick="ui.p.dups=false;ui.p.semEst=true;renderProdutos()" title="peças que nunca tiveram a quantidade informada">📦 ${se} sem estoque informado</button>`:'')
-    +(dup?`<button type="button" class="bd inv bd-clica" onclick="ui.p.semEst=false;ui.p.dups=true;renderProdutos()" title="cadastros que parecem ser a mesma peça">🔀 ${dup} repetido(s)</button>`:'');
+    +(dup?`<button type="button" class="bd inv bd-clica" onclick="ui.p.semEst=false;ui.p.dups=true;renderProdutos()" title="cadastros que parecem ser a mesma peça">🔀 ${dup} repetido(s)</button>`:'')
+    +avisoEspacoCheio();
   const nRifas=typeof rifasAbertas==='function'?rifasAbertas().length:0;
   return `<div class="barra p-topo"><h2 style="margin:0">Produtos</h2><span class="esp"></span>
     <button class="bt" id="pBtRifas" onclick="abrirRifas()" title="rifas: números vendidos, sorteio e prêmio" aria-label="Rifas">🎟️<span class="so-pc"> Rifas</span>${nRifas?` <span class="bd-n">${nRifas}</span>`:''}</button>
@@ -6221,6 +6292,7 @@ function renderMidiaProduto(){
   if(prodFotos.length<3)h+=`<div class="midia-slot add" onclick="document.getElementById('pFotoInput').click()">📷<span>foto</span></div>`;
   if(prodVideo)h+=`<div class="midia-slot"><video src="${prodVideo}" muted></video><button type="button" class="rm" onclick="removerVideoProduto()">✕</button><span class="cap">vídeo</span></div>`;
   else h+=`<div class="midia-slot add" onclick="document.getElementById('pVideoInput').click()">🎬<span>vídeo</span></div>`;
+  h+=notaFotosNaCopia(prodFotos[0]);
   $('pMidia').innerHTML=h;
 }
 /* ---- reordenar as fotos arrastando ----
@@ -16282,7 +16354,7 @@ const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta nest
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-24 01:46';
+const VERSAO_APP='2026-12-24 13:17';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -17919,7 +17991,7 @@ async function rodadaDeSincronizacao(o){
     // v56: com tudo igual à nuvem, acerta o estoque das vendas do site que o servidor baixou (part10)
     if(o.completo&&typeof acertarBaixasDoSite==='function'&&acertarBaixasDoSite()){salvar();renderTudo();}
     if(NUVEM.acessoMudou){NUVEM.acessoMudou=false;renderTudo();toast('Seu acesso a esta loja foi atualizado ✓');}
-    if(o.completo){talvezBoasVindas();carregarEquipe();}
+    if(o.completo){talvezBoasVindas();carregarEquipe();conferirEspaco().catch(()=>{});}
   }catch(e){
     // saiu da conta (ou trocou de loja) no meio: o resto desta rodada não vale mais
     if(e&&e.tipo==='trocou')return null;
@@ -18057,7 +18129,7 @@ async function motivoDoEnvio(status,txt,tamanho){
     if(e&&e.parada)return 'O envio de fotos e vídeos está parado, porque o período de teste terminou ou a assinatura está parada.\n\nVeja em Configurações → Conta e dados. As fotos que já estão na loja continuam lá.';
     if(e&&+e.limite>0&&(e.cheio||(+e.usado||0)+(+tamanho||0)>+e.limite))
       return 'Acabou o espaço para fotos e vídeos da sua loja ('+mb(e.usado)+' MB usados de '+mb(e.limite)+' MB).\n\n'
-        +(podeEscrever('config')?'Para liberar espaço: Configurações → Conta e dados → Ferramentas de suporte → Procurar arquivos sem uso. Vídeo é o que mais ocupa.'
+        +(podeEscrever('config')?'Para liberar: Configurações → Espaço da loja. Vídeo é o que mais ocupa.'
           :'Peça para quem cuida da loja liberar espaço.');
     return 'O seu acesso não deixa enviar fotos nesta loja. Fale com quem cuida dela.';
   }
@@ -18360,28 +18432,39 @@ async function regrasNovasDaMidia(){
   try{return (await listarMidia('',false)).length===0;}
   catch(e){if(e&&e.status>=400&&e.status<500)return true;throw e;}
 }
+var RE_PASTA_LOJA=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/* SÓ os arquivos desta loja. Quem participa de duas lojas enxerga as fotos das duas: sem este
+   corte, as da outra apareceriam aqui como "sem uso" e poderiam ser apagadas. */
 async function todosArquivosMidia(){
-  const achados=[];
+  const achados=[],minha=lojaId();if(!minha)return achados;
   async function andar(prefixo,fundo){
     for(const it of await listarMidia(prefixo,true)){
       const caminho=(prefixo?prefixo+'/':'')+it.name;
+      if(!prefixo&&RE_PASTA_LOJA.test(it.name)&&it.name!==minha)continue;       // pasta de outra loja
       if(it.id==null){if(fundo<5)await andar(caminho,fundo+1);continue;}   // é pasta
       if(it.name==='.emptyFolderPlaceholder')continue;
       achados.push({caminho,bytes:+((it.metadata&&it.metadata.size)||0),em:it.created_at||it.updated_at||''});
     }
   }
   await andar('',0);
-  return achados;
+  /* arquivo de antes das pastas por loja: o nome não diz de quem é. Só entra na loja que já
+     usava esses caminhos (loja nova nunca teve nenhum). */
+  const daPasta=c=>RE_PASTA_LOJA.test(c.split('/')[0]);
+  return [...midiasEmUso()].some(c=>!daPasta(c))?achados:achados.filter(a=>daPasta(a.caminho));
 }
 /* Qualquer endereço de arquivo que apareça em qualquer lugar dos dados conta como
    "em uso" — peça, coleção, capa, banner, logo, venda, pedido. Mais seguro que
    listar campo por campo e esquecer um. */
 function midiasEmUso(){
-  const usados=new Set(),re=/\/storage\/v1\/object\/public\/midia\/([^"'\s?#\\)]+)/g;
-  const textos=[JSON.stringify(dados)];
-  try{if(window.LOJA_ON&&LOJA_ON.pedidos)textos.push(JSON.stringify(LOJA_ON.pedidos));}catch(e){}
-  textos.forEach(s=>{let m;re.lastIndex=0;while((m=re.exec(s))){try{usados.add(decodeURIComponent(m[1]));}catch(e){usados.add(m[1]);}}});
+  const usados=new Set(caminhosDe(dados));
+  try{if(window.LOJA_ON&&LOJA_ON.pedidos)caminhosDe(LOJA_ON.pedidos).forEach(c=>usados.add(c));}catch(e){}
   return usados;
+}
+/* os arquivos da nuvem citados em qualquer coisa (peça, configuração, vitrine), sem repetir */
+function caminhosDe(x){
+  const r=new Set(),s=JSON.stringify(x)||'',re=/\/storage\/v1\/object\/public\/midia\/([^"'\s?#\\)]+)/g;let m;
+  while((m=re.exec(s))){try{r.add(decodeURIComponent(m[1]));}catch(e){r.add(m[1]);}}
+  return [...r];
 }
 function arquivosSemUso(lista,usados,agora){
   const limite=(agora||Date.now())-FAXINA_DIAS*864e5;
@@ -18429,7 +18512,14 @@ async function apagarFaxina(){
   // confere de novo na hora: alguém pode ter usado um deles enquanto a lista estava aberta
   const usados=midiasEmUso(),caminhos=FAXINA.arquivos.map(a=>a.caminho).filter(c=>!usados.has(c));
   pintarFaxina('<p class="mut">🗑 Apagando…</p>');
-  let apagados=0,falhou=false;
+  const r=await apagarCaminhos(caminhos);
+  FAXINA=null;
+  pintarFaxina(`<p>✅ ${r.apagados.length} arquivo(s) apagados.</p>`
+    +(r.falhou?'<p class="mut">Alguns não foram — confira a internet e procure de novo.</p>':'')+FAXINA_VOLTAR);
+}
+/* apaga de 100 em 100 e devolve só os que saíram mesmo */
+async function apagarCaminhos(caminhos){
+  const apagados=[];let falhou=false;
   for(let i=0;i<caminhos.length;i+=100){
     const parte=caminhos.slice(i,i+100);
     try{
@@ -18439,12 +18529,11 @@ async function apagarFaxina(){
         body:JSON.stringify({prefixes:parte})});
       if(!r.ok){falhou=true;continue;}
       let v=null;try{v=JSON.parse(await r.text()||'null');}catch(e){}
-      apagados+=Array.isArray(v)?v.length:parte.length;
+      const foi=Array.isArray(v)?new Set(v.map(x=>x&&x.name)):null,sairam=foi?parte.filter(c=>foi.has(c)):parte;
+      apagados.push(...sairam);if(sairam.length<parte.length)falhou=true;
     }catch(e){falhou=true;}
   }
-  FAXINA=null;
-  pintarFaxina(`<p>✅ ${apagados} arquivo(s) apagados.</p>`
-    +(falhou?'<p class="mut">Alguns não foram — confira a internet e procure de novo.</p>':'')+FAXINA_VOLTAR);
+  return {apagados,falhou};
 }
 
 /* Aberto pelo arquivo do computador, a versão nova já está na pasta: basta
@@ -20517,6 +20606,11 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":62,"data":"2026-12-24","itens":[
+"Nova tela Espaço da loja (Configurações → Espaço da loja): mostra quanto as fotos e os vídeos ocupam, o que pesa mais e quanto tempo o espaço ainda dura.",
+"Vídeo pesado fica leve com um toque, sem sair da loja. Você vê como ficou antes de trocar. Esta parte é feita no computador.",
+"Peças esgotadas há muito tempo: baixe uma cópia das fotos e dos vídeos e deixe só uma foto pequena no painel. As vendas continuam como estão.",
+"Quando o espaço passa de 90%, aparece um aviso em Produtos."]},
 {"n":61,"data":"2026-12-24","itens":[
 "Pode mudar o nome da sua loja sem medo: a página da loja, os cupons, o frete e o pagamento continuam funcionando, e nenhuma outra loja fica com o seu lugar.",
 "Fotos e vídeos: quando um arquivo não serve, é grande demais ou o espaço acabou, o painel explica o motivo e o que fazer. Valem fotos JPG, PNG ou WEBP e vídeos MP4, MOV ou WEBM.",
@@ -24536,6 +24630,790 @@ function partesDasFaturas(ini,fim){
   const partes=Object.keys(ccGrupos()).filter(g=>por[g]>0.005).map(g=>({rot:ccGrupos()[g][0],val:por[g]}));
   if(total-soma>0.005)partes.push({rot:'Sem classificar',val:r2(total-soma)});
   return {total,partes};
+}
+
+/* ============================================================
+   ESPAÇO DA LOJA (v62, 24/12/2026)
+   Pedido do Luan: a própria loja cuidar do espaço das fotos e vídeos.
+   1) diminuir vídeo pesado aqui mesmo, no navegador, sem perder a peça da loja;
+   2) peça esgotada há muito tempo: baixar uma cópia e deixar só uma foto pequena;
+   3) apagar arquivo que nenhum cadastro usa.
+   Medido na 1ª loja: 384 MB, sendo 278 MB de 37 vídeos — 6 deles, de 9 a 21 segundos,
+   ocupavam 188 MB porque subiram na qualidade máxima do celular.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   DIMINUIR O VÍDEO
+   O navegador abre o vídeo, quadro a quadro, e grava de novo em 720p (o tamanho em que
+   ele aparece na loja), com o som. Sai um MP4 comum, que abre em qualquer celular.
+   ------------------------------------------------------------ */
+var VL_LADO=720,VL_COMPRIDO=1280,VL_FPS=30,VL_BITS=2500000,VL_BITS_SOM=96000,VL_HZ=48000;
+/* quanto o vídeo deve ocupar depois (só para mostrar antes de começar) */
+function videoLeveEstimado(segundos){return Math.round((+segundos||0)*(VL_BITS+VL_BITS_SOM)/8*1.02);}
+function erroDeVideo(msg){return {tipo:'video',msg};}
+/* este navegador consegue? (Chrome e Edge no computador; o Firefox não grava o som) */
+async function videoLeveFunciona(){
+  try{
+    if(typeof VideoEncoder!=='function'||typeof AudioEncoder!=='function'||typeof VideoFrame!=='function')return false;
+    const v=await VideoEncoder.isConfigSupported(configVideoLeve(1280,720));
+    const a=await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:VL_HZ,numberOfChannels:2,bitrate:VL_BITS_SOM});
+    return !!(v&&v.supported&&a&&a.supported);
+  }catch(e){return false;}
+}
+function configVideoLeve(w,h){
+  const area=w*h/(1280*720);
+  return {codec:'avc1.4D401F',width:w,height:h,framerate:VL_FPS,
+    bitrate:Math.round(Math.max(900000,Math.min(VL_BITS,VL_BITS*area))),bitrateMode:'variable',latencyMode:'quality',avc:{format:'avc'}};
+}
+function medidasVideoLeve(w,h){
+  const e=Math.min(1,VL_LADO/Math.min(w,h),VL_COMPRIDO/Math.max(w,h)),par=n=>Math.max(2,2*Math.round(n*e/2));
+  return {w:par(w),h:par(h)};
+}
+function esperarEvento(el,nome,ms,oQue){
+  return new Promise((ok,ruim)=>{
+    const fim=(f,v)=>{clearTimeout(rel);el.removeEventListener(nome,bom);el.removeEventListener('error',mau);f(v);};
+    const bom=()=>fim(ok),mau=()=>fim(ruim,erroDeVideo('Este navegador não conseguiu abrir o vídeo.'));
+    const rel=setTimeout(()=>fim(ruim,erroDeVideo(oQue||'O vídeo demorou demais para abrir.')),ms);
+    el.addEventListener(nome,bom);el.addEventListener('error',mau);
+  });
+}
+/* o arquivo tem faixa de som? (procura a marca "soun" do MP4/MOV) */
+function videoTemSom(bytes){
+  for(let i=0,n=bytes.length-4;i<n;i++)
+    if(bytes[i]===0x73&&bytes[i+1]===0x6F&&bytes[i+2]===0x75&&bytes[i+3]===0x6E
+      &&bytes[i-8]===0x68&&bytes[i-7]===0x64&&bytes[i-6]===0x6C)return true;   // hdlr … mhlr/0000 soun
+      else if(bytes[i]===0x68&&bytes[i+1]===0x64&&bytes[i+2]===0x6C&&bytes[i+3]===0x72
+        &&bytes[i+12]===0x73&&bytes[i+13]===0x6F&&bytes[i+14]===0x75&&bytes[i+15]===0x6E)return true;
+  return false;
+}
+/* blob do vídeo original → blob do vídeo leve. andou(0..1) para a barrinha. */
+async function diminuirVideo(blob,andou){
+  const passo=p=>{try{if(andou)andou(Math.min(1,p));}catch(e){}};
+  const url=URL.createObjectURL(blob),v=document.createElement('video');
+  v.muted=true;v.playsInline=true;v.preload='auto';
+  let ve=null,ae=null,falha=null;
+  const cair=e=>{if(!falha)falha=erroDeVideo('Não deu para gravar o vídeo mais leve neste navegador.');};
+  try{
+    const abriu=esperarEvento(v,'loadeddata',30000);v.src=url;await abriu;
+    const dur=v.duration;
+    if(!(dur>0.2)||!isFinite(dur)||!v.videoWidth)throw erroDeVideo('Este navegador não conseguiu abrir o vídeo.');
+    const m=medidasVideoLeve(v.videoWidth,v.videoHeight);
+    // ---- som ----
+    const bytes=await blob.arrayBuffer();
+    let som=null;
+    if(videoTemSom(new Uint8Array(bytes))){
+      let buf=null;
+      try{buf=await new OfflineAudioContext(2,VL_HZ,VL_HZ).decodeAudioData(bytes);}
+      catch(e){throw erroDeVideo('Não deu para ler o som deste vídeo.');}
+      som={ch:Math.min(2,buf.numberOfChannels),pedacos:[],desc:null};
+      ae=new AudioEncoder({error:cair,output:(c,meta)=>{
+        const d=new Uint8Array(c.byteLength);c.copyTo(d);som.pedacos.push(d);
+        if(meta&&meta.decoderConfig&&meta.decoderConfig.description)som.desc=bytesDe(meta.decoderConfig.description);}});
+      ae.configure({codec:'mp4a.40.2',sampleRate:VL_HZ,numberOfChannels:som.ch,bitrate:VL_BITS_SOM});
+      const total=Math.min(buf.length,Math.ceil(dur*VL_HZ)),bloco=VL_HZ;
+      for(let i=0;i<total&&!falha;i+=bloco){
+        const n=Math.min(bloco,total-i),d=new Float32Array(n*som.ch);
+        for(let c=0;c<som.ch;c++)d.set(buf.getChannelData(c).subarray(i,i+n),c*n);
+        const a=new AudioData({format:'f32-planar',sampleRate:VL_HZ,numberOfFrames:n,numberOfChannels:som.ch,timestamp:Math.round(i/VL_HZ*1e6),data:d});
+        ae.encode(a);a.close();
+      }
+      await ae.flush();
+    }
+    if(falha)throw falha;
+    // ---- imagem ----
+    const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;
+    const cx=cv.getContext('2d',{alpha:false});cx.imageSmoothingQuality='high';
+    const img={w:m.w,h:m.h,pedacos:[],desc:null,cor:null};
+    ve=new VideoEncoder({error:cair,output:(c,meta)=>{
+      const d=new Uint8Array(c.byteLength);c.copyTo(d);img.pedacos.push({d,chave:c.type==='key',t:c.timestamp});
+      if(meta&&meta.decoderConfig){
+        if(meta.decoderConfig.description)img.desc=bytesDe(meta.decoderConfig.description);
+        if(meta.decoderConfig.colorSpace)img.cor=meta.decoderConfig.colorSpace;
+      }}});
+    ve.configure(configVideoLeve(m.w,m.h));
+    const n=Math.max(1,Math.floor(dur*VL_FPS));
+    const gravar=i=>{
+      const q=new VideoFrame(cv,{timestamp:Math.round(i*1e6/VL_FPS),duration:Math.round(1e6/VL_FPS)});
+      ve.encode(q,{keyFrame:i%(VL_FPS*2)===0});q.close();
+      if(i%5===0)passo(i/n);
+    };
+    let lido=null;try{lido=lerMp4(new Uint8Array(await blob.arrayBuffer()));}catch(e){}
+    if(lido&&!(await VideoDecoder.isConfigSupported(lido.config).then(r=>r.supported,()=>false)))lido=null;
+    if(lido)await quadrosEmSequencia(lido,{v,cv,cx,ve,n,gravar,falha:()=>falha});
+    else for(let i=0;i<n;i++){   // outro formato (webm, HEVC): vai de quadro em quadro — mais lento, mesmo resultado
+      if(falha)throw falha;
+      const foi=esperarEvento(v,'seeked',15000,'O vídeo travou no meio. Tente de novo.');
+      v.currentTime=Math.min(dur-0.001,(i+0.5)/VL_FPS);await foi;
+      cx.drawImage(v,0,0,m.w,m.h);gravar(i);
+      while(ve.encodeQueueSize>6&&!falha)await folgaDe(ve);
+    }
+    await ve.flush();
+    if(falha)throw falha;
+    if(!img.desc||!img.pedacos.length||(som&&(!som.desc||!som.pedacos.length)))throw erroDeVideo('Não deu para gravar o vídeo mais leve neste navegador.');
+    for(let i=1;i<img.pedacos.length;i++)if(img.pedacos[i].t<=img.pedacos[i-1].t)throw erroDeVideo('Não deu para gravar o vídeo mais leve neste navegador.');
+    passo(1);
+    return new Blob([montarMp4(img,som)],{type:'video/mp4'});
+  }finally{
+    try{if(ve&&ve.state!=='closed')ve.close();}catch(e){}
+    try{if(ae&&ae.state!=='closed')ae.close();}catch(e){}
+    v.removeAttribute('src');try{v.load();}catch(e){}
+    URL.revokeObjectURL(url);
+  }
+}
+function bytesDe(x){return x instanceof ArrayBuffer?new Uint8Array(x.slice(0)):new Uint8Array(x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength));}
+
+/* espera a fila andar um pouco (sem depender do relógio, que a aba escondida atrasa) */
+function folgaDe(c){return new Promise(r=>{c.addEventListener('dequeue',r,{once:true});setTimeout(r,250);});}
+/* Lê os quadros em sequência, sem procurar um por um: umas 10 vezes mais rápido.
+   Vídeo de 60 quadros por segundo sai com 30; o que tiver menos de 30 repete quadro. */
+async function quadrosEmSequencia(lido,o){
+  let erro=null,prox=0;
+  const {cx,cv}=o,w=cv.width,h=cv.height,giro=lido.giro;
+  const dec=new VideoDecoder({error:e=>{erro=erroDeVideo('Não deu para ler este vídeo.');},output:q=>{
+    try{
+      const i=Math.round(q.timestamp/1e6*VL_FPS);
+      if(i<prox||i>=o.n)return;
+      while(prox<i)o.gravar(prox++);
+      cx.save();cx.translate(w/2,h/2);cx.rotate(giro*Math.PI/180);
+      const deitado=giro%180!==0,lw=deitado?h:w,lh=deitado?w:h;
+      cx.drawImage(q,-lw/2,-lh/2,lw,lh);cx.restore();
+      o.gravar(prox++);
+    }catch(e){erro=erro||erroDeVideo('Não deu para ler este vídeo.');}
+    finally{q.close();}
+  }});
+  try{
+    dec.configure(lido.config);
+    for(const a of lido.amostras){
+      if(erro||o.falha())break;
+      dec.decode(new EncodedVideoChunk({type:a.chave?'key':'delta',timestamp:Math.round(a.t*1e6),data:lido.bytes.subarray(a.de,a.de+a.tam)}));
+      while((dec.decodeQueueSize>10||o.ve.encodeQueueSize>10)&&!erro&&!o.falha())await folgaDe(dec.decodeQueueSize>10?dec:o.ve);
+    }
+    if(!erro&&!o.falha())await dec.flush();
+    if(erro||o.falha())throw erro||o.falha();
+    if(prox<o.n*0.9)throw erroDeVideo('Não deu para ler este vídeo até o fim.');
+  }finally{try{if(dec.state!=='closed')dec.close();}catch(e){}}
+}
+/* O índice de um MP4/MOV comum (H.264): onde está cada quadro e em que momento aparece. */
+function lerMp4(b){
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),u=p=>dv.getUint32(p);
+  const nome=p=>String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]);
+  const dentro=(de,ate)=>{const r=[];
+    for(let p=de;p+8<=ate;){let t=u(p),c=8;if(t===1){t=Number(dv.getBigUint64(p+8));c=16;}else if(t===0)t=ate-p;
+      if(t<c||p+t>ate)break;r.push({nome:nome(p+4),de:p+c,ate:p+t});p+=t;}
+    return r;};
+  const acha=(c,...ns)=>{for(const n of ns)c=c&&dentro(c.de,c.ate).find(x=>x.nome===n);return c;};
+  const moov=dentro(0,b.length).find(c=>c.nome==='moov');if(!moov)return null;
+  const trak=dentro(moov.de,moov.ate).filter(c=>c.nome==='trak').find(c=>{const x=acha(c,'mdia','hdlr');return x&&nome(x.de+8)==='vide';});
+  if(!trak)return null;
+  const mdhd=acha(trak,'mdia','mdhd'),rel=u(mdhd.de+(b[mdhd.de]?20:12)),stbl=acha(trak,'mdia','minf','stbl');
+  const sd=acha(stbl,'stsd'),e={de:sd.de+8,ate:sd.de+8+u(sd.de+8)};
+  if(!/^avc[13]$/.test(nome(e.de+4)))return null;
+  const avc=dentro(e.de+86,e.ate).find(c=>c.nome==='avcC');if(!avc)return null;
+  const hex=x=>x.toString(16).padStart(2,'0'),desc=b.slice(avc.de,avc.ate);
+  const lista=(n,larg,fn)=>{const c=acha(stbl,n);if(!c)return null;const r=[];for(let i=0,k=u(c.de+4);i<k;i++)r.push(fn(c.de+8+i*larg));return r;};
+  const stts=lista('stts',8,p=>[u(p),u(p+4)]),ctts=lista('ctts',8,p=>[u(p),dv.getInt32(p+4)]),stsc=lista('stsc',12,p=>[u(p),u(p+4)]);
+  const pos=lista('stco',4,u)||lista('co64',8,p=>Number(dv.getBigUint64(p))),chaves=lista('stss',4,u);
+  const sz=acha(stbl,'stsz'),igual=u(sz.de+4),n=u(sz.de+8);
+  if(!n||!stts||!stsc||!pos)return null;
+  // vídeo que começa deslocado (edição do celular): o começo de verdade
+  let inicio=0;const el=acha(trak,'edts','elst');
+  if(el){const v1=b[el.de]===1;for(let i=0,k=u(el.de+4);i<k;i++){const q=el.de+8+i*(v1?20:12),mt=v1?Number(dv.getBigInt64(q+8)):dv.getInt32(q+4);if(mt>=0){inicio=mt;break;}}}
+  const tk=acha(trak,'tkhd'),mz=tk.de+(b[tk.de]?52:40),ma=dv.getInt32(mz),mb=dv.getInt32(mz+4);
+  const giro=(Math.round(Math.atan2(mb,ma)/Math.PI*2)*90+360)%360;
+  const amostras=[],eChave=chaves&&new Set(chaves);
+  let k=0,tempo=0,a=0,aR=stts[0][0],c=0,cR=ctts?ctts[0][0]:0,s=0;
+  for(let ch=0;ch<pos.length&&k<n;ch++){
+    while(s+1<stsc.length&&stsc[s+1][0]<=ch+1)s++;
+    let p=pos[ch];
+    for(let j=0;j<stsc[s][1]&&k<n;j++,k++){
+      const tam=igual||u(sz.de+12+k*4);
+      while(aR===0&&a+1<stts.length)aR=stts[++a][0];
+      while(ctts&&cR===0&&c+1<ctts.length)cR=ctts[++c][0];
+      if(p+tam>b.length)return null;
+      amostras.push({de:p,tam,chave:!eChave||eChave.has(k+1),t:(tempo+(ctts?ctts[c][1]:0)-inicio)/rel});
+      tempo+=stts[a][1];aR--;if(ctts)cR--;p+=tam;
+    }
+  }
+  if(k<n||!amostras[0].chave)return null;
+  return {bytes:b,amostras,giro,config:{codec:'avc1.'+hex(desc[1])+hex(desc[2])+hex(desc[3]),description:desc,codedWidth:dv.getUint16(e.de+32),codedHeight:dv.getUint16(e.de+34)}};
+}
+
+/* Monta o MP4 com o índice no começo (a loja toca sem baixar tudo antes).
+   Um pedaço por segundo, imagem e som intercalados. */
+function montarMp4(img,som){
+  const junta=ps=>{let t=0;ps.forEach(p=>t+=p.length);const r=new Uint8Array(t);let o=0;ps.forEach(p=>{r.set(p,o);o+=p.length;});return r;};
+  const u8=(...n)=>new Uint8Array(n),u16=(...n)=>junta(n.map(x=>u8(x>>>8&255,x&255)));
+  const u32=(...n)=>junta(n.map(x=>u8(x>>>24&255,x>>>16&255,x>>>8&255,x&255)));
+  const txt=s=>u8(...[...s].map(c=>c.charCodeAt(0))),zeros=n=>new Uint8Array(n);
+  const cx=(tipo,...ps)=>{const c=junta(ps);return junta([u32(c.length+8),txt(tipo),c]);};
+  const tabela=nums=>{const r=new DataView(new ArrayBuffer(nums.length*4));nums.forEach((x,i)=>r.setUint32(i*4,x));return new Uint8Array(r.buffer);};
+  const matriz=u32(0x10000,0,0,0,0x10000,0,0,0,0x40000000);
+  const TV=30000,PV=TV/VL_FPS,PA=1024;                       // relógio da imagem e do som
+  const trilhas=[{img:true,tam:img.pedacos.map(p=>p.d.length),dados:img.pedacos.map(p=>p.d),rel:TV,passo:PV,porSeg:VL_FPS}];
+  if(som)trilhas.push({img:false,tam:som.pedacos.map(p=>p.length),dados:som.pedacos,rel:VL_HZ,passo:PA,porSeg:VL_HZ/PA});
+  // pedaços de 1 segundo
+  trilhas.forEach(t=>{
+    t.pedacos=[];const n=t.tam.length;
+    for(let s=0,i=0;i<n;s++){const f=Math.min(n,Math.max(i+1,Math.round((s+1)*t.porSeg)));t.pedacos.push({de:i,ate:f,pos:0});i=f;}
+    t.dur=n*t.passo;
+  });
+  const voltas=Math.max(...trilhas.map(t=>t.pedacos.length)),ordem=[];
+  for(let s=0;s<voltas;s++)trilhas.forEach(t=>{if(t.pedacos[s])ordem.push([t,t.pedacos[s]]);});
+  const seg=Math.max(...trilhas.map(t=>t.dur/t.rel)),durMs=Math.round(seg*1000);
+  const cor=img.cor&&img.cor.primaries?cx('colr',txt('nclx'),
+    u16({bt709:1,bt470bg:5,smpte170m:6}[img.cor.primaries]||2,{bt709:1,smpte170m:6,'iec61966-2-1':13}[img.cor.transfer]||2,{rgb:0,bt709:1,bt470bg:5,smpte170m:6}[img.cor.matrix]||2),
+    u8(img.cor.fullRange?128:0)):zeros(0);
+  const desc=(tag,...ps)=>{const c=junta(ps);return junta([u8(tag,0x80,0x80,0x80,c.length),c]);};
+  function amostra(t){
+    if(t.img)return cx('avc1',zeros(6),u16(1),zeros(16),u16(img.w,img.h),u32(0x480000,0x480000,0),u16(1),zeros(32),u16(24,0xFFFF),cx('avcC',img.desc),cor);
+    return cx('mp4a',zeros(6),u16(1),zeros(8),u16(som.ch,16,0,0),u32(VL_HZ*65536),
+      cx('esds',u32(0),desc(3,u16(0),u8(0),desc(4,u8(0x40,0x15,0,0,0),u32(VL_BITS_SOM*2,VL_BITS_SOM),desc(5,som.desc)),desc(6,u8(2)))));
+  }
+  function trilha(t,i){
+    const n=t.tam.length,stsc=[];
+    t.pedacos.forEach((p,k)=>{const q=p.ate-p.de;if(!stsc.length||stsc[stsc.length-1][1]!==q)stsc.push([k+1,q]);});
+    const chaves=t.img?img.pedacos.map((p,k)=>p.chave?k+1:0).filter(Boolean):[];
+    return cx('trak',
+      cx('tkhd',u32(7,0,0,i+1,0,durMs,0,0),u16(0,0,t.img?0:0x100,0),matriz,u32(t.img?img.w*65536:0,t.img?img.h*65536:0)),
+      cx('mdia',
+        cx('mdhd',u32(0,0,0,t.rel,t.dur),u16(0x55C4,0)),
+        cx('hdlr',u32(0,0),txt(t.img?'vide':'soun'),zeros(12),txt(t.img?'Video':'Som'),u8(0)),
+        cx('minf',t.img?cx('vmhd',u32(1),zeros(8)):cx('smhd',u32(0),zeros(4)),
+          cx('dinf',cx('dref',u32(0,1),cx('url ',u32(1)))),
+          cx('stbl',cx('stsd',u32(0,1),amostra(t)),
+            cx('stts',u32(0,1,n,t.passo)),
+            t.img?cx('stss',u32(0,chaves.length),tabela(chaves)):zeros(0),
+            cx('stsc',u32(0,stsc.length),tabela([].concat(...stsc.map(x=>[x[0],x[1],1])))),
+            cx('stsz',u32(0,0,n),tabela(t.tam)),
+            cx('stco',u32(0,t.pedacos.length),tabela(t.pedacos.map(p=>p.pos)))))));
+  }
+  const ftyp=cx('ftyp',txt('isom'),u32(0x200),txt('isomiso2avc1mp41'));
+  const moov=()=>cx('moov',cx('mvhd',u32(0,0,0,1000,durMs,0x10000),u16(0x100),zeros(10),matriz,zeros(24),u32(trilhas.length+1)),...trilhas.map(trilha));
+  // o tamanho do índice não muda com as posições: mede, calcula as posições e monta de novo
+  let pos=ftyp.length+moov().length+8,total=0;
+  ordem.forEach(([t,p])=>{p.pos=pos;for(let k=p.de;k<p.ate;k++){pos+=t.tam[k];total+=t.tam[k];}});
+  const partes=[ftyp,moov(),u32(total+8),txt('mdat')];
+  ordem.forEach(([t,p])=>{for(let k=p.de;k<p.ate;k++)partes.push(t.dados[k]);});
+  return junta(partes);
+}
+
+/* ------------------------------------------------------------
+   O QUE ESTÁ GUARDADO E O QUE DÁ PARA LIBERAR
+   ------------------------------------------------------------ */
+var ESP_PESADO=8*1048576,ESP_LADO_FOTO=480,ESP_PEQUENA=60*1024,ESP_FICA=35*1024,ESP_COPIA_MAX=300*1048576;
+var LS_ESPACO='g1001_espaco';   // {loja,p,em}: quanto do espaço a loja usa, para o aviso
+function espacoNovo(loja){
+  return {loja:loja||'',tela:'inicio',lista:null,limite:0,medidoEm:0,lendo:false,erro:'',dur:{},videos:{},podeVideo:null,
+    dias:90,fora:{},mostrar:20,copia:null,guardei:false,trabalho:null,aviso:''};
+}
+var ESPACO=espacoNovo('');
+function ehVideoArq(c){return /\.(mp4|mov|webm)$/i.test(c||'');}
+function mbCurto(b){const m=(+b||0)/1048576;return (m>=10?Math.round(m).toLocaleString('pt-BR'):m.toFixed(1).replace('.',','))+' MB';}
+function espCuida(){return podeEscrever('config')&&podeEscrever('estoque');}
+/* tudo o que a tela precisa saber, a partir da lista de arquivos e dos cadastros */
+function usoDoEspaco(lista){
+  const porArq=new Map((lista||[]).map(a=>[a.caminho,a])),emPeca=new Map();
+  dados.produtos.forEach(p=>caminhosDe([p.fotos,p.video]).forEach(c=>{if(!emPeca.has(c))emPeca.set(c,[]);emPeca.get(c).push(p);}));
+  const usados=midiasEmUso(),outros=new Set(caminhosDe(Object.assign({},dados,{produtos:[]})));
+  const r={total:0,videos:{n:0,b:0},fotos:{n:0,b:0},loja:{n:0,b:0},sem:{n:0,b:0},porArq,emPeca,outros};
+  porArq.forEach((a,c)=>{
+    const g=emPeca.has(c)?(ehVideoArq(c)?r.videos:r.fotos):usados.has(c)?r.loja:r.sem;
+    g.n++;g.b+=a.bytes;r.total+=a.bytes;
+  });
+  return r;
+}
+/* peça que acabou mesmo: sem estoque (nem parte solta), sem encomenda esperando */
+function pecaAcabou(p){
+  if(!p||p.rifa)return false;
+  if(Object.values(p.soltas||{}).some(n=>+n>0))return false;
+  return temGrade(p)?somaGrade(p)<=0:(p.estoque!=null&&+p.estoque<=0);
+}
+/* esgotadas e paradas há N dias, com o que dá para liberar de cada uma */
+function pecasParadas(dias,uso){
+  const venda={},mexeu={},espera=new Set(),corte=new Date(Date.now()-dias*864e5).toISOString().slice(0,10);
+  dados.vendas.forEach(v=>(v.itens||[]).forEach(i=>{if(i.produtoId&&String(v.data||'')>(venda[i.produtoId]||''))venda[i.produtoId]=v.data;}));
+  (dados.movEstoque||[]).forEach(m=>{if(m.produtoId&&String(m.data||'')>(mexeu[m.produtoId]||''))mexeu[m.produtoId]=m.data;});
+  if(typeof encomendas==='function')encomendas().filter(e=>e.status!=='entregue'&&e.status!=='cancelada').forEach(e=>itensEnc(e).forEach(i=>{if(i.produtoId)espera.add(i.produtoId);}));
+  const r=[];
+  dados.produtos.forEach(p=>{
+    if(!pecaAcabou(p)||espera.has(p.id)||!(p.fotos||[]).length)return;
+    const arqs=caminhosDe([p.fotos,p.video]).filter(c=>uso.porArq.has(c)&&uso.emPeca.get(c).length===1&&!uso.outros.has(c));
+    if(!arqs.length)return;
+    const bytes=arqs.reduce((s,c)=>s+uso.porArq.get(c).bytes,0),capa=caminhosDe([p.fotos[0]])[0];
+    const fica=arqs.indexOf(capa)>=0?Math.min(ESP_FICA,uso.porArq.get(capa).bytes):0,libera=bytes-fica;
+    if(libera<30*1024)return;
+    const novo=arqs.map(c=>String(uso.porArq.get(c).em||'').slice(0,10)).sort().pop()||'';
+    const ult=[venda[p.id]||'',mexeu[p.id]||'',novo].sort().pop();
+    if(!ult||ult>=corte)return;
+    r.push({p,arqs,bytes,libera,venda:venda[p.id]||''});
+  });
+  return r.sort((a,b)=>b.libera-a.libera);
+}
+function videosPesados(uso){
+  const r=[];
+  dados.produtos.forEach(p=>{
+    const c=caminhosDe([p.video])[0],a=c&&uso.porArq.get(c),st=c&&ESPACO.videos[c];
+    if(!a&&!st)return;
+    const bytes=st?st.antes:a.bytes,seg=ESPACO.dur[c];
+    if(!st&&bytes<=ESP_PESADO)return;
+    const depois=st&&(st.blob||st.depois)?(st.depois||st.blob.size):(seg>0?videoLeveEstimado(seg):0);
+    if(!st&&seg>0&&depois>bytes*0.7)return;          // já está leve para o tamanho dele
+    r.push({p,c,bytes,seg,depois,st});
+  });
+  return r.sort((a,b)=>b.bytes-a.bytes);
+}
+/* quanto entra por mês, pela data dos arquivos dos últimos 60 dias (o que já foi diminuído não conta) */
+function ritmoDoEspaco(lista){
+  const agora=Date.now(),b=(lista||[]).filter(a=>a.caminho.indexOf('/leve/')<0&&a.em);
+  if(!b.length||agora-Math.min(...b.map(a=>Date.parse(a.em)||agora))<45*864e5)return 0;
+  return b.filter(a=>agora-Date.parse(a.em)<60*864e5).reduce((s,a)=>s+a.bytes,0)/2;
+}
+
+/* ------------------------------------------------------------ medir ------------------------------------------------------------ */
+async function medirEspaco(forcar){
+  if(!nuvemLigada()||!espCuida())return;
+  if(ESPACO.loja!==lojaId())ESPACO=espacoNovo(lojaId());
+  const E=ESPACO;
+  if(E.lendo||E.trabalho||(!forcar&&E.lista&&Date.now()-E.medidoEm<300000))return;
+  E.lendo=true;E.erro='';pintarEspaco();
+  try{
+    if(!await regrasNovasDaMidia())throw {msg:'Esta tela ainda não está liberada nesta conta.'};
+    if(!NUVEM.ultimoCompleto||Date.now()-NUVEM.ultimoCompleto>120000)await sincronizarComNuvem({completo:true});
+    const r=await Promise.all([todosArquivosMidia(),lerLimiteDoEspaco()]);
+    if(ESPACO!==E||lojaId()!==E.loja)return;         // trocou de conta no meio
+    E.lista=r[0];E.limite=r[1]&&+r[1].limite>0?+r[1].limite:0;E.medidoEm=Date.now();
+    anotarEspaco(E.lista.reduce((s,a)=>s+a.bytes,0),E.limite);
+  }catch(e){E.erro=(e&&e.msg)||'Não deu para medir agora. Tente de novo.';}
+  finally{E.lendo=false;pintarEspaco();}
+  if(E.lista&&ESPACO===E){
+    if(E.podeVideo==null){E.podeVideo=espNoComputador()&&await videoLeveFunciona();pintarEspaco();}
+    medirDuracoes();
+  }
+}
+function lerLimiteDoEspaco(){return chamarApi('/rest/v1/rpc/espaco_da_loja',{metodo:'POST',corpo:{p_loja:lojaId()}}).catch(()=>null);}
+function anotarEspaco(usado,limite){
+  try{
+    if(limite>0)localStorage.setItem(LS_ESPACO,JSON.stringify({loja:lojaId(),p:Math.round(usado/limite*100),em:Date.now()}));
+    else localStorage.removeItem(LS_ESPACO);
+  }catch(e){}
+}
+/* quantos % a loja usa, pelo que foi medido por último neste aparelho (0 = não sei) */
+function espacoUsadoPc(){
+  try{const x=JSON.parse(localStorage.getItem(LS_ESPACO)||'null');return x&&x.loja===lojaId()?+x.p||0:0;}catch(e){return 0;}
+}
+/* sem abrir a tela: 1 pergunta curta a cada 12 horas, para o aviso de "quase cheio" */
+async function conferirEspaco(){
+  if(!nuvemLigada()||!espCuida()||caixaModoTeste())return;
+  try{const x=JSON.parse(localStorage.getItem(LS_ESPACO)||'null');if(x&&x.loja===lojaId()&&Date.now()-x.em<12*36e5)return;}catch(e){}
+  const l=lojaId(),r=await lerLimiteDoEspaco();
+  if(r&&+r.limite>0&&l===lojaId()){const antes=espacoUsadoPc();anotarEspaco(+r.usado||0,+r.limite);if(espacoUsadoPc()>=90&&antes<90&&ui.tab==='produtos')renderProdutos();}
+}
+function espNoComputador(){try{return !matchMedia('(pointer:coarse)').matches;}catch(e){return true;}}
+/* a duração vem só do começo do arquivo: não baixa o vídeo inteiro */
+function duracaoDoVideo(url){
+  return new Promise(ok=>{
+    const v=document.createElement('video');let foi=false;
+    const fim=x=>{if(foi)return;foi=true;clearTimeout(t);v.removeAttribute('src');try{v.load();}catch(e){}ok(x);};
+    const t=setTimeout(()=>fim(0),12000);
+    v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>fim(isFinite(v.duration)?v.duration:0);v.onerror=()=>fim(0);v.src=url;
+  });
+}
+async function medirDuracoes(){
+  const E=ESPACO;if(!E.lista||E.medindoDur)return;
+  E.medindoDur=true;
+  const fila=videosPesados(usoDoEspaco(E.lista)).filter(x=>E.dur[x.c]==null).slice(0,30);
+  await Promise.all([0,1,2].map(async()=>{while(fila.length){const x=fila.shift();E.dur[x.c]=await duracaoDoVideo(urlPublica(x.c));}}));
+  E.medindoDur=false;if(ESPACO===E)pintarEspaco();
+}
+
+/* ------------------------------------------------------------ a tela ------------------------------------------------------------ */
+var ESP_IC={disco:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.600 3-8 3-8-1.300-8-3z"/><path d="M4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
+  video:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/>',
+  caixa:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  vassoura:'<path d="M14 4l-4 9M6 13h9l2 7H4z"/>',folha:'<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>'};
+function espIc(cor,qual){return `<span class="bic ${cor}"><svg class="ic" viewBox="0 0 24 24">${ESP_IC[qual]}</svg></span>`;}
+function espBloco(cor,qual,titulo,corpo,lado){return `<div class="bloco"><div class="bloco-cab">${espIc(cor,qual)}<h4>${titulo}</h4>${lado||''}</div>${corpo}</div>`;}
+function abrirEspaco(tela){ui.cfgTab='espaco';if(ESPACO)ESPACO.tela=tela||'inicio';if(ui.tab!=='config')trocarTab('config');else renderConfig();}
+function seloEspaco(){const p=espacoUsadoPc();return p>=80&&espCuida()?` <span class="bd ${p>=95?'sai':'rdb'}">${p}%</span>`:'';}
+function avisoEspacoCheio(){
+  const p=espacoUsadoPc();
+  return p>=90&&nuvemLigada()&&espCuida()?`<button type="button" class="bd fiadoP bd-clica" onclick="abrirEspaco()" title="ver o que dá para liberar">🗂️ Espaço das fotos: ${p}% usado</button>`:'';
+}
+function painelEspaco(){
+  setTimeout(()=>{if(ui.tab==='config'&&ui.cfgTab==='espaco')medirEspaco();},0);
+  return `<div id="espCorpo">${espacoHTML()}</div>`;
+}
+function pintarEspaco(){const c=$('espCorpo');if(c)c.innerHTML=espacoHTML();}
+function espIr(tela){ESPACO.tela=tela;ESPACO.aviso='';pintarEspaco();window.scrollTo(0,0);}
+function espacoHTML(){
+  const E=ESPACO,recado=t=>espBloco('azul','disco','Fotos e vídeos guardados',`<p class="mut" style="margin:0">${t}</p>`);
+  if(!nuvemLigada())return recado('Entre na sua conta para ver o espaço das fotos e dos vídeos.');
+  if(!espCuida())return recado('Só quem cuida das configurações e dos produtos da loja mexe no espaço das fotos.');
+  if(!E.lista||E.loja!==lojaId()){
+    if(E.erro&&E.loja===lojaId())return espBloco('azul','disco','Fotos e vídeos guardados',`<p style="margin:0 0 .8rem">${esc(E.erro)}</p><button class="bt" onclick="medirEspaco(true)">Tentar de novo</button>`);
+    return recado('🔎 Medindo o espaço… leva alguns segundos.');
+  }
+  const uso=usoDoEspaco(E.lista);
+  return E.tela==='videos'?espVideosHTML(uso):E.tela==='pecas'?espPecasHTML(uso):E.tela==='semuso'?espSemUsoHTML(uso):espInicioHTML(uso);
+}
+var ESP_VOLTA='<button type="button" class="es-volta" onclick="espIr(\'inicio\')">← Espaço da loja</button>';
+function espInicioHTML(uso){
+  const E=ESPACO,lim=E.limite,base=Math.max(lim,uso.total,1),pc=lim?Math.round(uso.total/lim*100):0,larg=b=>(b/base*100).toFixed(2);
+  const partes=[['Vídeos',uso.videos,'--roxo',1],['Fotos das peças',uso.fotos,'--azul',1],['Capa, banners e coleções',uso.loja,'--verde',0],['Sem uso',uso.sem,'--laranja',0]].filter(x=>x[1].n);
+  const ritmo=ritmoDoEspaco(E.lista),meses=ritmo>0&&lim?(lim-uso.total)/ritmo:0;
+  const frase=pc>=100?'<b>O espaço acabou.</b> Libere espaço aqui embaixo para voltar a enviar fotos e vídeos.'
+    :(ritmo>1048576?`A loja cresce uns <b>${mbCurto(ritmo)} por mês</b>. `:'')
+      +(lim&&ritmo>1048576?(meses<1?'<b>O espaço acaba em menos de um mês.</b>':`Nesse ritmo, ainda ${Math.floor(meses)===1?'cabe <b>1 mês':`cabem <b>uns ${Math.floor(meses)} meses`}</b>.`)
+        :pc>=80?'<b>Está quase cheio.</b> Quando encher, não dá para enviar foto nem vídeo novo.':'');
+  const topo=espBloco('azul','disco','Fotos e vídeos guardados',`
+    <div class="es-tot"><b>${mbCurto(uso.total)}</b>${lim?`<span>de ${mbCurto(lim)}</span><span class="es-pct${pc>=95?' cheio':''}">${pc}% usado</span>`:''}</div>
+    <div class="es-bar">${partes.map(x=>`<i style="width:${larg(x[1].b)}%;background:var(${x[2]})"></i>`).join('')}</div>
+    <div class="es-leg">${partes.map(x=>`<div><b>${mbCurto(x[1].b)}</b><i style="background:var(${x[2]})"></i>${x[0]}${x[3]?` (${x[1].n.toLocaleString('pt-BR')})`:''}</div>`).join('')}</div>
+    ${frase?`<p class="es-ritmo${pc>=95?' cheio':''}">${frase}</p>`:''}`,
+    `<button type="button" class="bt mini" onclick="medirEspaco(true)" ${E.lendo||E.trabalho?'disabled':''}>${E.lendo?'medindo…':'↻ Medir de novo'}</button>`);
+  const vs=videosPesados(uso).filter(x=>!(x.st&&x.st.st==='trocado')),falta=vs.some(x=>E.dur[x.c]==null);
+  const lv=vs.reduce((s,x)=>s+(x.depois?Math.max(0,x.bytes-x.depois):0),0);
+  const pcs=pecasParadas(90,uso),lp=pcs.reduce((s,x)=>s+x.libera,0);
+  const sem=arquivosSemUso(E.lista,midiasEmUso()),ls=sem.reduce((s,a)=>s+a.bytes,0);
+  const linha=(ic,tit,txt,mb,mais,bt)=>`<div class="es-l">${ic}<div><h5>${tit}</h5><p>${txt}</p></div><div class="es-lib"><b>${mb}</b>${mais}</div>${bt}</div>`;
+  const ls1=[];
+  if(vs.length)ls1.push([lv,linha(espIc('roxo','video'),vs.length===1?'1 vídeo pesado':vs.length+' vídeos pesados','Ficam mais leves e continuam na loja do mesmo jeito.',falta&&!lv?'…':mbCurto(lv),falta&&!lv?'medindo':'mais ou menos',`<button class="bt" onclick="espIr('videos')">Ver os vídeos</button>`)]);
+  if(pcs.length)ls1.push([lp,linha(espIc('azul','caixa'),`${pcs.length} peça${pcs.length===1?' esgotada':'s esgotadas'} há mais de 3 meses`,'Você baixa uma cópia e o painel guarda só uma foto pequena de cada.',mbCurto(lp),'mais ou menos',`<button class="bt" onclick="espIr('pecas')">Escolher peças</button>`)]);
+  if(sem.length)ls1.push([ls,linha(espIc('laranja','vassoura'),sem.length===1?'1 arquivo sem uso':sem.length+' arquivos sem uso','Fotos que foram trocadas ou de peças excluídas. Nada usa elas.',mbCurto(ls),'',`<button class="bt" onclick="espIr('semuso')">Ver e limpar</button>`)]);
+  ls1.sort((a,b)=>b[0]-a[0]);
+  if(ls1.length)ls1[0][1]=ls1[0][1].replace('class="bt"','class="bt primario"');
+  return topo+espBloco('verde','folha','O que dá para liberar',ls1.length?ls1.map(x=>x[1]).join(''):'<p class="mut" style="margin:0">✅ Está tudo em ordem. Não há nada pesado nem sobrando.</p>');
+}
+function espBarrinha(p){return `<div class="es-anda"><i style="width:${Math.round(Math.max(0,Math.min(1,p||0))*100)}%"></i></div>`;}
+function espMiniatura(p){const f=(p.fotos||[])[0];return f?`<img src="${esc(f)}" alt="" loading="lazy">`:'<span class="es-semfoto">📷</span>';}
+
+/* ------------------------------------------------------------ vídeos pesados ------------------------------------------------------------ */
+function espVideosHTML(uso){
+  const E=ESPACO,vs=videosPesados(uso),prontos=vs.filter(x=>x.st&&x.st.st==='pronto'),livres=vs.filter(x=>!x.st||x.st.st==='erro');
+  const andando=vs.some(x=>x.st&&/fila|baixando|convertendo|trocando/.test(x.st.st));
+  const lado=prontos.length>1&&!andando?`<button class="bt primario" onclick="vlTrocarTodos()">Trocar os ${prontos.length}</button>`
+    :E.podeVideo&&livres.length>1&&!andando?`<button class="bt primario" onclick="vlDiminuirTodos()">Diminuir os ${livres.length}</button>`:'';
+  const nota=!espNoComputador()?'💻 Esta parte é feita no computador, pelo Chrome ou pelo Edge.'
+    :E.podeVideo===false?'Este navegador não consegue diminuir vídeo. Abra o painel no Chrome ou no Edge.'
+    :andando?'Pode continuar usando o painel. Só não feche nem atualize esta página até terminar.'
+    :'Leva alguns segundos por vídeo. Você vê como ficou antes de trocar.';
+  return ESP_VOLTA+espBloco('roxo','video','Vídeos pesados',(vs.length?vs.map(x=>`<div class="es-v" data-vl="${esc(x.c)}">${espLinhaVideo(x)}</div>`).join(''):'<p class="mut" style="margin:0">✅ Nenhum vídeo pesado.</p>')
+    +(vs.length?`<p class="es-ritmo">${nota}</p>`:''),lado);
+}
+function espLinhaVideo(x){
+  const s=x.st||{},a=attr(x.c),seg=x.seg>0?Math.round(x.seg)+' s de vídeo':'';
+  const falta={fila:'na fila…',baixando:'baixando o vídeo…',convertendo:`diminuindo… ${Math.round((s.p||0)*100)}%`,trocando:'trocando…'}[s.st];
+  const txt=s.st==='erro'?`<span class="es-erro">${esc(s.msg)}</span>`:falta?falta+(s.st==='convertendo'?espBarrinha(s.p):''):s.st==='trocado'?'✅ trocado — já está leve':s.st==='pronto'?'pronto — veja como ficou':seg;
+  const mb=x.depois?`<s>${mbCurto(x.bytes).replace(' MB','')}</s> <b>${s.blob||s.st==='trocado'?'':'± '}${mbCurto(x.depois)}</b>`:`<span>${mbCurto(x.bytes)}</span>`;
+  const bt=falta||s.st==='trocado'?'<span></span>'
+    :s.st==='pronto'?`<span class="es-bts"><button class="bt mini" onclick="vlVer('${a}')">▶ Ver</button><button class="bt mini primario" onclick="vlTrocar('${a}')">Trocar</button></span>`
+    :ESPACO.podeVideo?`<button class="bt mini" onclick="vlDiminuir('${a}')">${s.st==='erro'?'Tentar de novo':'Diminuir'}</button>`:'<span></span>';
+  return `${espMiniatura(x.p)}<div><b>${esc(x.p.nome)}</b><small>${txt}</small></div><div class="es-mb">${mb}</div>${bt}`;
+}
+/* durante a conversão só a linha do vídeo muda (a tela não pisca) */
+function pintarLinhaVideo(c){
+  const el=[...document.querySelectorAll('.es-v')].find(x=>x.dataset.vl===c);if(!el)return;
+  const x=videosPesados(usoDoEspaco(ESPACO.lista)).find(v=>v.c===c);if(x)el.innerHTML=espLinhaVideo(x);
+}
+function vlDono(c){return dados.produtos.find(p=>caminhosDe([p.video]).indexOf(c)>=0);}
+function vlDiminuir(a){
+  const c=decodeURIComponent(a),E=ESPACO,arq=(E.lista||[]).find(x=>x.caminho===c);
+  if(!arq||!vlDono(c)||(E.videos[c]&&!/erro/.test(E.videos[c].st)))return;
+  E.videos[c]={st:'fila',antes:arq.bytes};pintarEspaco();vlAndar();
+}
+function vlDiminuirTodos(){videosPesados(usoDoEspaco(ESPACO.lista)).filter(x=>!x.st||x.st.st==='erro').forEach(x=>{ESPACO.videos[x.c]={st:'fila',antes:x.bytes};});pintarEspaco();vlAndar();}
+/* um vídeo por vez: dois juntos travariam o computador */
+async function vlAndar(){
+  const E=ESPACO;if(E.convertendo)return;
+  E.convertendo=true;
+  try{
+    for(;;){
+      const c=Object.keys(E.videos).find(k=>E.videos[k].st==='fila');if(!c||ESPACO!==E)break;
+      const s=E.videos[c];
+      try{
+        s.st='baixando';pintarEspaco();
+        const orig=await baixarMidia(c,s.antes);
+        s.st='convertendo';s.p=0;pintarLinhaVideo(c);
+        let ult=0;
+        const novo=await diminuirVideo(orig,p=>{if(p-ult<0.02&&p<1)return;ult=p;s.p=p;if(ESPACO===E)pintarLinhaVideo(c);});
+        if(novo.size>s.antes*0.8)throw erroDeVideo('Este vídeo já está no tamanho certo.');
+        s.blob=novo;s.st='pronto';
+      }catch(e){s.st='erro';s.msg=(e&&e.msg)||'Não deu para diminuir este vídeo.';}
+      if(ESPACO===E)pintarEspaco();
+    }
+  }finally{E.convertendo=false;}
+}
+async function baixarMidia(c,bytes){
+  for(let vez=0;;vez++){
+    try{
+      const r=await fetch(urlPublica(c));
+      if(!r.ok)throw {msg:'Não deu para baixar um dos arquivos.'};
+      const b=await r.blob();
+      if(+bytes>0&&b.size!==+bytes)throw {msg:'Um dos arquivos chegou incompleto.'};
+      return b;
+    }catch(e){if(vez>=1)throw (e&&e.msg)?e:{msg:'A internet falhou no meio. Tente de novo.'};}
+  }
+}
+var VL_URL='';
+function vlVer(a){
+  const c=decodeURIComponent(a),s=ESPACO.videos[c],p=vlDono(c),d=$('dlgVideoLeve');if(!s||!s.blob||!p||!d)return;
+  if(VL_URL)URL.revokeObjectURL(VL_URL);VL_URL=URL.createObjectURL(s.blob);
+  $('vlCorpo').innerHTML=`<h3>${esc(p.nome)}</h3><div class="vl-dois">
+    <div><b>Antes · ${mbCurto(s.antes)}</b><video src="${esc(urlPublica(c))}" controls playsinline preload="metadata"></video></div>
+    <div><b>Depois · ${mbCurto(s.blob.size)}</b><video src="${VL_URL}" controls autoplay loop muted playsinline></video></div></div>
+    <div class="rodape"><button type="button" class="bt" onclick="vlDeixar('${attr(c)}')">Deixar como está</button>
+    <button type="button" class="bt primario" onclick="dlgVideoLeve.close();vlTrocar('${attr(c)}')">Trocar pelo mais leve</button></div>`;
+  if(!d.open)d.showModal();
+}
+function vlFechou(){const c=$('vlCorpo');if(c)c.innerHTML='';if(VL_URL){URL.revokeObjectURL(VL_URL);VL_URL='';}}
+function vlDeixar(a){delete ESPACO.videos[decodeURIComponent(a)];const d=$('dlgVideoLeve');if(d.open)d.close();pintarEspaco();}
+async function vlTrocar(a){await vlTrocarVarios([decodeURIComponent(a)]);}
+async function vlTrocarTodos(){await vlTrocarVarios(Object.keys(ESPACO.videos).filter(c=>ESPACO.videos[c].st==='pronto'));}
+/* 1) sobe o leve; 2) a peça passa a usar ele; 3) só depois de a nuvem confirmar, apaga o pesado */
+async function vlTrocarVarios(cs){
+  const E=ESPACO;if(E.trabalho||!cs.length)return;
+  E.trabalho={tipo:'video'};const feitos=[];
+  try{
+    for(const c of cs){
+      const s=E.videos[c],p=vlDono(c);if(!s||s.st!=='pronto'||!p)continue;
+      s.st='trocando';pintarEspaco();
+      try{
+        const url=await subirArquivo(pastaDaLoja()+'leve/'+novoId()+'.mp4',s.blob),novo=caminhosDe([url])[0];
+        const pp=vlDono(c);if(!pp){s.st='erro';s.msg='O vídeo desta peça mudou enquanto isso.';continue;}
+        pp.video=url;salvar();
+        E.lista.push({caminho:novo,bytes:s.blob.size,em:new Date().toISOString()});
+        feitos.push({c,novo,id:pp.id,antes:s.antes,depois:s.blob.size});
+        E.videos[novo]={st:'trocado',antes:s.antes,depois:s.blob.size};delete E.videos[c];
+      }catch(e){s.st='pronto';avisar((e&&e.msg)||'Não deu para enviar o vídeo agora.');break;}
+    }
+    if(feitos.length){
+      const r=await tirarDaNuvem(feitos.map(f=>f.id),feitos.map(f=>f.c));
+      const ganhou=feitos.filter(f=>r.apagados.indexOf(f.c)>=0).reduce((s,f)=>s+f.antes-f.depois,0);
+      if(r.apagados.length===feitos.length)toast('Pronto ✓ Liberou '+mbCurto(ganhou));
+      else avisar((feitos.length===1?'A peça já está com o vídeo leve.':'As peças já estão com os vídeos leves.')+'\n\nO arquivo antigo não saiu agora. Ele aparece em "arquivos sem uso" para você apagar depois.',{titulo:'Vídeo trocado'});
+    }
+  }finally{E.trabalho=null;anotarEspaco((E.lista||[]).reduce((s,x)=>s+x.bytes,0),E.limite);pintarEspaco();}
+}
+
+/* ------------------------------------------------------------
+   APAGAR COM SEGURANÇA
+   Arquivo apagado não volta. Antes de apagar, a mudança tem que estar na nuvem — nas peças
+   e na vitrine da loja —, e nenhum cadastro deste aparelho pode estar usando o arquivo.
+   ------------------------------------------------------------ */
+async function livresNaNuvem(ids,caminhos){
+  for(let k=0;k<120&&NUVEM.sincronizando;k++)await new Promise(r=>setTimeout(r,500));
+  await sincronizarComNuvem();
+  if(NUVEM.sincronizando||NUVEM.ultimoErro)return [];
+  const presentes=new Set(),unicos=[...new Set(ids)];
+  for(let i=0;i<unicos.length;i+=40){
+    const parte=unicos.slice(i,i+40);
+    const linhas=await chamarApi('/rest/v1/produtos?select=id,dados&id=in.('+parte.map(encodeURIComponent).join(',')+')'+filtroLoja());
+    if(!Array.isArray(linhas)||linhas.length<parte.length)return [];
+    linhas.forEach(l=>caminhosDe(l.dados).forEach(c=>presentes.add(c)));
+  }
+  if(temCatalogo()&&apelidoPublicado())
+    caminhosDe(await chamarApi('/rest/v1/rpc/vitrine?p_slug='+encodeURIComponent(apelidoPublicado()))).forEach(c=>presentes.add(c));
+  const usados=midiasEmUso();
+  return caminhos.filter(c=>!presentes.has(c)&&!usados.has(c));
+}
+async function tirarDaNuvem(ids,caminhos){
+  let livres=[];try{livres=await livresNaNuvem(ids,caminhos);}catch(e){}
+  if(!livres.length)return {apagados:[],falhou:true};
+  const r=await apagarCaminhos(livres),foi=new Set(r.apagados);
+  ESPACO.lista=(ESPACO.lista||[]).filter(a=>!foi.has(a.caminho));
+  return r;
+}
+
+/* ------------------------------------------------------------ peças esgotadas ------------------------------------------------------------ */
+function espEscolhidas(uso){return pecasParadas(ESPACO.dias,uso).filter(x=>!ESPACO.fora[x.p.id]);}
+function espDias(d){ESPACO.dias=d;ESPACO.fora={};ESPACO.mostrar=20;ESPACO.copia=null;pintarEspaco();}
+function espMarcar(a){const id=decodeURIComponent(a);if(ESPACO.fora[id])delete ESPACO.fora[id];else ESPACO.fora[id]=1;ESPACO.copia=null;pintarEspaco();}
+function espMarcarTodas(sim){ESPACO.fora={};if(!sim)pecasParadas(ESPACO.dias,usoDoEspaco(ESPACO.lista)).forEach(x=>{ESPACO.fora[x.p.id]=1;});ESPACO.copia=null;pintarEspaco();}
+function espDescreve(x){
+  const n=x.p.fotos.length,v=x.p.video?1:0;
+  return (x.venda?'última venda '+fmtData(x.venda):'sem venda registrada')+' · '+n+' foto'+(n===1?'':'s')+(v?' + 1 vídeo':'');
+}
+function espPecasHTML(uso){
+  const E=ESPACO,T=E.trabalho,copia=E.copia,passo=copia?3:1;
+  const passos=`<div class="es-passos">${['Escolher','Baixar cópia','Limpar'].map((r,i)=>{const n=i+1,ok=n<passo,on=n===passo||(T&&T.tipo==='copia'&&n===2);
+    return `<span class="${ok?'ok':on?'on':''}"><i>${ok?'✓':n}</i>${r}</span>`;}).join('')}</div>`;
+  const cab=c=>ESP_VOLTA+espBloco('azul','caixa','Peças esgotadas',passos+c);
+  if(T&&T.tipo==='copia')return cab(`<p style="margin:0 0 .5rem">⬇ Baixando as fotos… <b id="espAnda">${T.feito} de ${T.total}</b></p><div id="espBarra">${espBarrinha(T.feito/T.total)}</div>
+    <div class="es-rod"><div class="es-soma">Não feche nem atualize esta página até terminar.</div><button class="bt" onclick="ESPACO.trabalho.parar=true">Cancelar</button></div>`);
+  if(T&&T.tipo==='limpar')return cab(`<p style="margin:0 0 .5rem">🧹 Limpando… <b id="espAnda">${T.feito} de ${T.total}</b></p><div id="espBarra">${espBarrinha(T.feito/T.total)}</div>
+    <p class="mut" style="margin:.7rem 0 0">Não feche nem atualize esta página até terminar.</p>`);
+  if(copia){
+    const n=copia.ids.length,q=n===1?'1 peça':n+' peças';
+    return cab(`<div class="es-ok"><span>✅</span><div><b>Cópia baixada: ${esc(copia.nome)}</b><br>Está na pasta de downloads deste aparelho. Guarde no Google Drive, no computador ou num pendrive antes de limpar.</div></div>
+      <div class="es-fs"><div><b>O que fica</b>As vendas, as clientes, os valores, as datas e uma foto pequena de cada peça.</div><div><b>O que sai</b>Os vídeos e as fotos grandes. Eles ficam na cópia que você baixou.</div></div>
+      <label class="linha"><input type="checkbox" ${E.guardei?'checked':''} onchange="ESPACO.guardei=this.checked;pintarEspaco()"> Já guardei a cópia</label>
+      <div class="es-rod"><div class="es-soma"><b>${q}</b> · libera uns ${mbCurto(copia.libera)}</div>
+        <button class="bt" onclick="ESPACO.copia=null;pintarEspaco()">← Escolher de novo</button>
+        <button class="bt primario" ${E.guardei?'':'disabled'} onclick="espConfirmarLimpar()">Limpar ${n===1?'a peça':'as '+q}</button></div>`);
+  }
+  const op=[[30,'1 mês'],[60,'2 meses'],[90,'3 meses'],[180,'6 meses'],[365,'1 ano']].map(x=>[x[0],x[1],pecasParadas(x[0],uso).length]).filter(x=>x[2]||x[0]===E.dias);
+  const todas=pecasParadas(E.dias,uso),sel=todas.filter(x=>!E.fora[x.p.id]),soma=sel.reduce((s,x)=>s+x.libera,0);
+  return cab(`<div class="filtro-chips" style="margin-bottom:.6rem"><span class="mut es-ha">paradas há mais de</span>${op.map(x=>`<button type="button" class="${x[0]===E.dias?'on':''}" onclick="espDias(${x[0]})">${x[1]} (${x[2]})</button>`).join('')}</div>`
+    +(todas.length?`<p class="es-todas"><a href="#" onclick="event.preventDefault();espMarcarTodas(${sel.length<todas.length})">${sel.length<todas.length?'marcar todas':'desmarcar todas'}</a></p>`
+      +todas.slice(0,E.mostrar).map(x=>`<button type="button" class="es-p" role="checkbox" aria-checked="${!E.fora[x.p.id]}" onclick="espMarcar('${attr(x.p.id)}')"><span class="es-ck${E.fora[x.p.id]?'':' on'}">✓</span>${espMiniatura(x.p)}<span class="es-n"><b>${esc(x.p.nome)}</b><small>${espDescreve(x)}</small></span><span class="es-mb">${mbCurto(x.bytes)}</span></button>`).join('')
+      +(todas.length>E.mostrar?`<p class="es-todas" style="margin-top:.6rem">… e mais ${todas.length-E.mostrar} · <a href="#" onclick="event.preventDefault();ESPACO.mostrar=9999;pintarEspaco()">ver todas</a></p>`:'')
+      :'<p class="mut" style="margin:.3rem 0">Nenhuma peça esgotada há tanto tempo ocupa espaço que valha limpar.</p>')
+    +(E.aviso?`<div class="es-ok" style="margin-top:.8rem"><span>✅</span><div>${E.aviso}</div></div>`:'')
+    +(todas.length?`<div class="es-rod"><div class="es-soma"><b>${sel.length===1?'1 peça':sel.length+' peças'}</b>${sel.length?` · libera uns ${mbCurto(soma)}`:''}</div>
+      <button class="bt primario" ${sel.length?'':'disabled'} onclick="espBaixarCopia()">⬇ Baixar a cópia</button></div>`:''));
+}
+function espAndou(){const T=ESPACO.trabalho,a=$('espAnda'),b=$('espBarra');if(T&&a){a.textContent=T.feito+' de '+T.total;if(b)b.innerHTML=espBarrinha(T.feito/T.total);}}
+/* roda a lista com poucos ao mesmo tempo; para no primeiro erro */
+async function espFila(lista,juntos,fazer){
+  let i=0,erro=null;
+  await Promise.all(Array.from({length:Math.min(juntos,lista.length)},async()=>{
+    while(i<lista.length&&!erro){const k=i++;try{await fazer(lista[k],k);}catch(e){erro=erro||e;}}
+  }));
+  if(erro)throw erro;
+}
+function nomeDePasta(s){return String(s||'peca').replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'').slice(0,80)||'peca';}
+async function espBaixarCopia(){
+  const E=ESPACO,uso=usoDoEspaco(E.lista),sel=espEscolhidas(uso);
+  if(E.trabalho||!sel.length)return;
+  const peso=sel.reduce((s,x)=>s+x.bytes,0);
+  if(peso>ESP_COPIA_MAX){avisar('A cópia ficaria com '+mbCurto(peso)+', grande demais para um arquivo só.\n\nEscolha menos peças e faça em duas vezes.');return;}
+  const usadas=new Set(),itens=[],pasta={};
+  sel.forEach(x=>{
+    let n=nomeDePasta(x.p.nome),k=2;while(usadas.has(n.toLowerCase()))n=nomeDePasta(x.p.nome)+' ('+(k++)+')';usadas.add(n.toLowerCase());pasta[x.p.id]=n;
+    (x.p.fotos||[]).forEach((f,i)=>{const c=caminhosDe([f])[0];if(c)itens.push({p:x.p,c,capa:i===0,nome:n+'/foto '+(i+1)+(c.match(/\.\w+$/)||['.jpg'])[0]});});
+    const v=caminhosDe([x.p.video])[0];if(v)itens.push({p:x.p,c:v,nome:n+'/video'+(v.match(/\.\w+$/)||['.mp4'])[0]});
+  });
+  const T=E.trabalho={tipo:'copia',feito:0,total:itens.length},pequenas={},partes=new Array(itens.length);
+  E.aviso='';pintarEspaco();
+  try{
+    await espFila(itens,4,async(it,k)=>{
+      if(T.parar)throw {parou:true};
+      const a=uso.porArq.get(it.c),b=await baixarMidia(it.c,a&&a.bytes);
+      partes[k]={nome:it.nome,blob:b};
+      if(it.capa)pequenas[it.p.id]=b.size<=ESP_PEQUENA?null:await fotoPequena(b);
+      T.feito++;espAndou();
+    });
+    if(T.parar)throw {parou:true};
+    const csv='\uFEFF'+['Peça;Tipo;Material;Preço;Última venda;Pasta'].concat(sel.map(x=>[x.p.nome,x.p.tipoId?tipoNome(x.p.tipoId):'',x.p.catId?catNome(x.p.catId):'',
+      (+x.p.preco||0).toFixed(2).replace('.',','),x.venda?fmtData(x.venda):'',pasta[x.p.id]].map(v=>'"'+String(v==null?'':v).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(';'))).join('\r\n');
+    partes.push({nome:'lista das pecas.csv',blob:new Blob([csv],{type:'text/csv'})});
+    const zip=await zipDeBlobs(partes),nome='fotos-da-loja-'+hoje().split('-').reverse().join('-')+'.zip';
+    entregarArquivo(nome,zip);
+    const arquivos={};sel.forEach(x=>{arquivos[x.p.id]=x.arqs;});
+    const como={};sel.forEach(x=>{como[x.p.id]=JSON.stringify([x.p.fotos,x.p.video||'']);});
+    E.copia={ids:sel.map(x=>x.p.id),nome,pequenas,arquivos,como,libera:sel.reduce((s,x)=>s+x.libera,0)};E.guardei=false;
+  }catch(e){if(!(e&&e.parou))avisar(((e&&e.msg)||'Não deu para montar a cópia.')+'\n\nNada foi apagado. Tente de novo.',{titulo:'A cópia não ficou pronta'});}
+  finally{E.trabalho=null;pintarEspaco();}
+}
+/* o navegador guarda o endereço por um tempo: arquivo grande demora a começar a salvar */
+function entregarArquivo(nome,blob){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},120000);
+}
+async function fotoPequena(blob){
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=new Image();
+    await new Promise((ok,ruim)=>{img.onload=ok;img.onerror=()=>ruim({msg:'Uma das fotos não abriu.'});img.src=url;});
+    const e=Math.min(1,ESP_LADO_FOTO/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(img.naturalWidth*e));cv.height=Math.max(1,Math.round(img.naturalHeight*e));
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,cv.width,cv.height);
+    const p=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.8));
+    if(!p||!p.size)throw {msg:'Uma das fotos não abriu.'};
+    return p.size<blob.size?p:null;
+  }finally{URL.revokeObjectURL(url);}
+}
+/* .zip sem compactar (foto e vídeo já são compactados), com acento no nome. Um arquivo por vez
+   na memória: o navegador junta os pedaços sozinho. */
+async function zipDeBlobs(arquivos){
+  const d=new Date(),hora=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dia=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const partes=[],centro=[];let pos=0;
+  for(const f of arquivos){
+    const nome=new TextEncoder().encode(f.nome),crc=crc32Loja(new Uint8Array(await f.blob.arrayBuffer())),tam=f.blob.size;
+    const l=new DataView(new ArrayBuffer(30));
+    l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x0800,true);l.setUint16(10,hora,true);l.setUint16(12,dia,true);
+    l.setUint32(14,crc,true);l.setUint32(18,tam,true);l.setUint32(22,tam,true);l.setUint16(26,nome.length,true);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,hora,true);c.setUint16(14,dia,true);
+    c.setUint32(16,crc,true);c.setUint32(20,tam,true);c.setUint32(24,tam,true);c.setUint16(28,nome.length,true);c.setUint32(42,pos,true);
+    partes.push(l.buffer,nome,f.blob);centro.push(c.buffer,nome);pos+=30+nome.length+tam;
+  }
+  const tc=centro.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,arquivos.length,true);e.setUint16(10,arquivos.length,true);e.setUint32(12,tc,true);e.setUint32(16,pos,true);
+  return new Blob(partes.concat(centro,[e.buffer]),{type:'application/zip'});
+}
+function espConfirmarLimpar(){
+  const c=ESPACO.copia;if(!c||!ESPACO.guardei||ESPACO.trabalho)return;
+  const n=c.ids.length;
+  confirmar('Os vídeos e as fotos grandes de '+(n===1?'1 peça':n+' peças')+' somem da nuvem para sempre. Só vão existir na cópia "'+c.nome+'".\n\nAs vendas continuam como estão, com uma foto pequena de cada peça.',
+    {titulo:'Limpar '+(n===1?'a peça':'as '+n+' peças')+'?',ok:'Limpar',perigo:true},()=>{espLimpar();});
+}
+async function espLimpar(){
+  const E=ESPACO,c=E.copia;if(!c||!E.guardei||E.trabalho)return;
+  const T=E.trabalho={tipo:'limpar',feito:0,total:c.ids.length},feitas=[],fora=[];let erro=null;
+  pintarEspaco();
+  try{
+    try{
+      await espFila(c.ids,3,async id=>{
+        const p=prodPorId(id),mudou=q=>!q||!pecaAcabou(q)||JSON.stringify([q.fotos,q.video||''])!==c.como[id];
+        if(mudou(p)){fora.push(id);T.feito++;espAndou();return;}      // voltou ao estoque ou trocou de foto depois da cópia
+        let foto=p.fotos[0],novo=null;
+        if(c.pequenas[id]){foto=await subirArquivo(pastaDaLoja()+'leve/'+novoId()+'.jpg',c.pequenas[id]);novo=caminhosDe([foto])[0];}
+        const q=prodPorId(id);if(mudou(q)){fora.push(id);return;}
+        q.fotos=[foto];q.video='';q.fotosNaCopia={em:hoje(),arquivo:c.nome,foto};
+        if(novo)E.lista.push({caminho:novo,bytes:c.pequenas[id].size,em:new Date().toISOString()});
+        feitas.push(id);T.feito++;espAndou();
+      });
+    }catch(e){erro=e;}
+    if(feitas.length){
+      salvar();
+      const ficam=new Set(feitas.map(id=>caminhosDe([prodPorId(id).fotos])[0]));
+      const sair=[].concat(...feitas.map(id=>c.arquivos[id])).filter(x=>!ficam.has(x)),peso=new Map(E.lista.map(a=>[a.caminho,a.bytes]));
+      const r=await tirarDaNuvem(feitas,sair),mb=r.apagados.reduce((s,x)=>s+(peso.get(x)||0),0),n=feitas.length;
+      E.aviso=`<b>${n===1?'1 peça limpa':n+' peças limpas'}.</b> Liberou ${mbCurto(mb)}.`
+        +(r.apagados.length<sair.length?'<br>Alguns arquivos não saíram agora. Eles aparecem em "arquivos sem uso" para você apagar depois.':'')
+        +(fora.length?`<br>${fora.length===1?'1 peça ficou de fora porque mudou':fora.length+' peças ficaram de fora porque mudaram'} depois da cópia.`:'');
+    }
+    if(erro)avisar(((erro&&erro.msg)||'A internet falhou no meio.')+(feitas.length?'\n\nAs peças que já tinham ido foram limpas. As outras continuam como estavam.':'\n\nNada foi apagado.'));
+    else if(!feitas.length)avisar('Nenhuma peça foi limpa: todas mudaram depois da cópia.');
+  }finally{
+    E.trabalho=null;E.copia=null;E.fora={};
+    anotarEspaco((E.lista||[]).reduce((s,x)=>s+x.bytes,0),E.limite);pintarEspaco();
+  }
+}
+/* na ficha da peça: onde foram parar as fotos grandes */
+function notaFotosNaCopia(capa){
+  const p=capa&&dados.produtos.find(x=>x.fotosNaCopia&&x.fotosNaCopia.foto===capa),n=p&&p.fotosNaCopia;
+  return n?`<p class="mut es-nota">📦 As fotos grandes estão na cópia "${esc(n.arquivo)}", baixada em ${fmtData(n.em)}. Voltou a vender esta peça? Coloque as fotos de novo a partir dela.</p>`:'';
+}
+
+/* ------------------------------------------------------------ arquivos sem uso ------------------------------------------------------------ */
+function espSemUsoHTML(){
+  const E=ESPACO,l=arquivosSemUso(E.lista,midiasEmUso()).sort((a,b)=>b.bytes-a.bytes),soma=l.reduce((s,a)=>s+a.bytes,0),mostra=l.slice(0,E.mostrar);
+  const T=E.trabalho&&E.trabalho.tipo==='semuso';
+  return ESP_VOLTA+espBloco('laranja','vassoura','Arquivos sem uso',(E.aviso?`<div class="es-ok"><span>✅</span><div>${E.aviso}</div></div>`:'')+(T?'<p style="margin:0">🧹 Apagando…</p>':!l.length?'<p class="mut" style="margin:0">Nenhum arquivo sem uso.</p>'
+    :`<p class="mut" style="margin:0 0 .7rem">Nenhuma peça, coleção, capa, banner ou venda usa estes arquivos. O que foi enviado nos últimos ${FAXINA_DIAS} dias fica de fora.</p>
+    <div class="faxina-lista">${mostra.map(a=>{const u=esc(urlPublica(a.caminho)),v=ehVideoArq(a.caminho);
+      return `<a class="faxina-item" href="${u}" target="_blank" rel="noopener">${v?'<span class="faxina-vid">🎬</span>':`<img src="${u}" loading="lazy" alt="">`}<span>${v?'Vídeo':'Foto'} · ${mbCurto(a.bytes)}${a.em?' · '+fmtData(a.em.slice(0,10)):''}</span></a>`;}).join('')}</div>
+    ${l.length>mostra.length?`<p class="es-todas" style="margin-top:.6rem">… e mais ${l.length-mostra.length} · <a href="#" onclick="event.preventDefault();ESPACO.mostrar=9999;pintarEspaco()">ver todos</a></p>`:''}
+    <div class="es-rod"><div class="es-soma"><b>${l.length===1?'1 arquivo':l.length+' arquivos'}</b> · libera ${mbCurto(soma)}</div><button class="bt primario" onclick="espConfirmarSemUso()">Limpar ${l.length===1?'o arquivo':'os '+l.length+' arquivos'}</button></div>`));
+}
+function espConfirmarSemUso(){
+  const l=arquivosSemUso(ESPACO.lista,midiasEmUso());if(!l.length||ESPACO.trabalho)return;
+  confirmar((l.length===1?'1 arquivo some':l.length+' arquivos somem')+' da nuvem para sempre. Nenhum cadastro usa '+(l.length===1?'ele':'eles')+' hoje.',{titulo:'Apagar o que está sem uso?',ok:'Apagar',perigo:true},()=>{espLimparSemUso();});
+}
+async function espLimparSemUso(){
+  const E=ESPACO;if(E.trabalho)return;
+  E.trabalho={tipo:'semuso'};E.aviso='';pintarEspaco();
+  try{
+    await sincronizarComNuvem({completo:true});     // outro aparelho pode ter passado a usar algum deles
+    if(NUVEM.ultimoErro)throw {msg:'Não deu para conferir com a nuvem. Tente de novo.'};
+    const l=arquivosSemUso(E.lista,midiasEmUso()),peso=new Map(l.map(a=>[a.caminho,a.bytes]));
+    const r=await apagarCaminhos(l.map(a=>a.caminho)),foi=new Set(r.apagados);
+    E.lista=E.lista.filter(a=>!foi.has(a.caminho));
+    E.aviso=`<b>${r.apagados.length===1?'1 arquivo apagado':r.apagados.length+' arquivos apagados'}.</b> Liberou ${mbCurto(r.apagados.reduce((s,c)=>s+(peso.get(c)||0),0))}.`+(r.falhou?' Alguns não foram: confira a internet e tente de novo.':'');
+  }catch(e){avisar((e&&e.msg)||'Não deu para apagar agora. Tente de novo.');}
+  finally{E.trabalho=null;anotarEspaco((E.lista||[]).reduce((s,x)=>s+x.bytes,0),E.limite);pintarEspaco();}
 }
 
 </script>
