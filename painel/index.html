@@ -671,6 +671,11 @@ tr.zerado:hover td{opacity:1}
 .login-erro.ok{background:color-mix(in srgb,var(--verde) 10%,transparent);border-color:var(--verde);color:var(--verde)}
 .login-caixa .bt{padding:.6rem}
 .login-google{display:flex;align-items:center;justify-content:center;gap:.55rem}
+/* v64: "Último usado" — a etiqueta fica na borda do botão com que a pessoa entrou da última vez */
+.login-met{position:relative;display:flex;flex-direction:column}
+.login-ultimo{position:absolute;top:-.78rem;right:.7rem;padding:.12rem .55rem;border-radius:999px;font-size:.68rem;font-weight:700;line-height:1.35;
+  background:color-mix(in srgb,var(--ouro) 16%,var(--painel));color:var(--ouro2);border:1px solid var(--ouro);pointer-events:none;white-space:nowrap}
+.login-met[hidden],.login-ultimo[hidden]{display:none}
 .login-ou{display:flex;align-items:center;gap:.6rem;color:var(--texto2);font-size:.76rem}
 .login-ou::before,.login-ou::after{content:"";flex:1;height:1px;background:var(--borda)}
 .login-ou[hidden],.login-google[hidden]{display:none}
@@ -2176,15 +2181,20 @@ try{
     <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
     <h2>Cadernota</h2>
     <p class="mut" id="loginSub">Entre para acessar seus dados</p>
+    <!-- entrar com o Google: só aparece quando o Google está ligado na conta do banco (part7, conferirGoogle).
+         "Último usado" (v64) fica fora do botão: o texto do "Entrar" muda para "Entrando..." -->
+    <div class="login-met" id="loginGoogleCx" hidden>
+      <button class="bt login-google" type="button" id="loginGoogle" hidden onclick="entrarComGoogle()"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Entrar com o Google</span></button>
+      <span class="login-ultimo" id="ultimoGoogle" hidden>Último usado</span></div>
+    <div class="login-ou" id="loginOu" hidden>ou com o seu e-mail</div>
     <label class="campo">E-mail
       <input type="email" id="loginEmail" autocomplete="username" required></label>
     <label class="campo">Senha
       <input type="password" id="loginSenha" autocomplete="current-password" required></label>
     <div class="login-erro" id="loginErro" hidden></div>
-    <button class="bt primario" type="submit" id="loginBt">Entrar</button>
-    <!-- entrar com o Google: só aparece quando o Google está ligado na conta do banco (part7, conferirGoogle) -->
-    <div class="login-ou" id="loginOu" hidden>ou</div>
-    <button class="bt login-google" type="button" id="loginGoogle" hidden onclick="entrarComGoogle()"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Entrar com o Google</span></button>
+    <div class="login-met">
+      <button class="bt primario" type="submit" id="loginBt">Entrar</button>
+      <span class="login-ultimo" id="ultimoEmail" hidden>Último usado</span></div>
     <a href="#" class="mut" style="font-size:.8rem;text-align:center"
        onclick="event.preventDefault();esqueciSenha()">Esqueci minha senha</a>
     <button class="bt" type="button" onclick="mostrarCadastro()">Criar minha conta</button>
@@ -2197,7 +2207,7 @@ try{
     <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
     <h2>Criar minha conta</h2>
     <p class="mut">14 dias para testar, sem cartão.</p>
-    <button class="bt login-google" type="button" id="cadGoogle" hidden onclick="entrarComGoogle()"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Criar com a conta do Google</span></button>
+    <button class="bt login-google" type="button" id="cadGoogle" hidden onclick="entrarComGoogle(true)"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Criar com a conta do Google</span></button>
     <div class="login-ou" id="cadOu" hidden>ou preencha</div>
     <label class="campo">Nome do seu negócio
       <input type="text" id="cadNegocio" placeholder="ex.: Joias da Ana" required></label>
@@ -3523,6 +3533,7 @@ function caixaOk(){
     else if(c.tipo==='limite'&&!(($('cxCampo'+i+'Sem')||{}).checked)&&!(v>=(c.minimo!=null?c.minimo:1)))
       msg=(c.decimal?'Digite o valor':'Digite quantas vezes (1 ou mais)')+' ou marque "'+(c.semLimite||'Sem limite')+'".';
     else if(c.tipo==='dataSem'&&!(($('cxCampo'+i+'Sem')||{}).checked)&&!v)msg='Escolha a data ou marque "'+(c.semLimite||'Sem data')+'".';
+    else if(c.conferir)msg=c.conferir(v)||'';   // v64: conferência do próprio campo, com o recado embaixo dele
     if(e){e.textContent=msg;e.hidden=!msg;}
     if(msg)erro=true;
     vals[c.id]=v;
@@ -16376,12 +16387,13 @@ const LS_SESSAO='g1001_sessao';
 const LS_MODO='g1001_modo';   // 'local' = o usuário escolheu trabalhar sem conexão
 const LS_DADOS_DE='g1001_dados_de';     // de qual loja (e conta) são os dados guardados aqui
 const LS_ENTRADA='g1001_entrada';       // acabou de entrar: falta conferir de quem são os dados
+const LS_METODO='g1001_ultimo_login';   // v64: 'google' ou 'email' — com o que entraram da última vez neste aparelho
 const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta neste aparelho
 /* Carimbo do momento em que este arquivo foi gerado — o build.ps1 troca o
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-25 12:25';
+const VERSAO_APP='2026-12-25 14:25';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -16480,7 +16492,7 @@ async function fazerLogin(){
     const s=await chamarApi('/auth/v1/token?grant_type=password',
       {metodo:'POST',corpo:{email,password:senha},semToken:true});
     $('loginSenha').value='';
-    await entrarCom(s);
+    await entrarCom(s,'email');
   }catch(e){
     esperandoAcesso(false);abrindoParar();
     // a senha está certa, mas o e-mail ainda não foi confirmado: mostra como resolver
@@ -16488,7 +16500,7 @@ async function fazerLogin(){
     recadoDoLogin(erroDeRede(e)
       ? ($('loginOffline')&&!$('loginOffline').hidden?'Sem conexão. Você pode trabalhar sem conexão por agora.'
         :'Sem conexão com a internet. Confira o Wi-Fi ou os dados móveis e tente de novo.')
-      : (e.msg&&/invalid|credential/i.test(e.msg)?'E-mail ou senha incorretos.':(e.msg||'Não deu para entrar.')));
+      : (e.msg&&/invalid|credential/i.test(e.msg)?'E-mail ou senha incorretos.'+($('loginGoogle').hidden?'':' Se você criou a conta com o Google, use o botão de cima.'):(e.msg||'Não deu para entrar.')));
   }finally{
     bt.disabled=false;bt.textContent='Entrar';
   }
@@ -16497,7 +16509,7 @@ async function fazerLogin(){
    só. Os dados deste aparelho podem ser de outra pessoa, então antes de juntar qualquer coisa
    a sincronização completa confere de quem eles são (entradaPendente) — a não ser que a conta
    e a loja sejam as mesmas da última vez, que é o caso de todo dia. */
-async function entrarCom(s){
+async function entrarCom(s,metodo){
   materializarDono();
   esquecerSessaoAnterior();
   guardarSessao(s);
@@ -16509,9 +16521,10 @@ async function entrarCom(s){
   const a=lerAcessoLocal(),m=lerDonoDosDados();
   if(a&&m&&m.loja===a.loja&&m.usuario===contaId()){
     NUVEM.acesso=a;NUVEM.trava='';aplicarPermissoesNaTela();esperandoAcesso(false);
+    anotarMetodo(metodo);
   }else{
     NUVEM.acesso=null;NUVEM.trava='conferindo';esperandoAcesso(true);
-    try{localStorage.setItem(LS_ENTRADA,'1');}catch(e){}   // recarregou no meio: continua sabendo que falta conferir
+    try{localStorage.setItem(LS_ENTRADA,metodo||'1');}catch(e){}   // recarregou no meio: continua sabendo que falta conferir
   }
   abrindoComecar();   // v58: o lápis escreve a logo enquanto os dados chegam
   $('telaLogin').hidden=true;
@@ -16619,6 +16632,7 @@ function entradaNova(){
 }
 function entradaConferida(){
   NUVEM.trava='';
+  anotarMetodo(metodoDaEntrada());   // só aqui: conta errada do Google não vira o "último usado"
   try{localStorage.removeItem(LS_ENTRADA);}catch(e){}
   marcarDonoDosDados();
 }
@@ -16640,6 +16654,9 @@ async function entradaPendente(){
   }
   const loja=lojaId(),m=lerDonoDosDados();
   if(!loja)return null;
+  /* v64: entrou com um Google que não é de loja nenhuma. O banco já abriu uma loja vazia para esse
+     e-mail; sem perguntar, quem tem a conta em OUTRO e-mail acharia que perdeu tudo. */
+  if(nova&&metodoDaEntrada()==='google'&&!NUVEM.contaNova&&souDono()&&loja===contaId()&&await lojaSemConfig())return {tipo:'lojaNova'};
   if(m&&m.loja!==loja){
     const p=comAcesso(m.acesso,pendenciasDoAparelho);
     if(temListas()||(p.sabe&&p.n))return {tipo:'outraLoja',marca:m,pend:p};
@@ -16682,7 +16699,7 @@ function entradaEscolheu(id){
 async function perguntarNaEntrada(p){
   NUVEM.trava=p.tipo;
   atualizarChipNuvem();
-  const q=p.tipo==='convite'?perguntaDoConvite(p):p.tipo==='semLoja'?perguntaSemLoja()
+  const q=p.tipo==='convite'?perguntaDoConvite(p):p.tipo==='semLoja'?perguntaSemLoja():p.tipo==='lojaNova'?perguntaLojaNova()
     :p.tipo==='outraLoja'?perguntaOutraLoja(p):perguntaSemMarca();
   recadoNaEntrada(q);
   if(caixaModoTeste()){
@@ -16702,7 +16719,7 @@ async function seguirDepoisDaPergunta(trava){
 function desistirDaEntrada(email,recado){
   limparSessao();esquecerSessaoAnterior();
   try{localStorage.removeItem(LS_ACESSO);}catch(e){}   // era a permissão de quem desistiu
-  ENTRADA=null;
+  ENTRADA=null;NUVEM.contaNova=null;NUVEM.queriaCriar=false;
   let local=false;try{local=localStorage.getItem(LS_MODO)==='local';}catch(e){}
   NUVEM.modo=local?'local':'indefinido';
   atualizarChipNuvem();
@@ -16813,6 +16830,49 @@ function perguntaSemLoja(){
       {id:'sair',rotulo:'Sair da conta',ao:()=>sairDaConta()}
     ]};
 }
+/* ---------- v64: com o que a pessoa entrou da última vez ----------
+   Vale por aparelho e só depois de a entrada dar certo. Antes da v64 só existia e-mail e senha:
+   aparelho que já tinha uma conta e não tem a anotação entrou assim. */
+function metodoUsado(){
+  try{const m=localStorage.getItem(LS_METODO);if(m==='google'||m==='email')return m;}catch(e){}
+  return jaEntrouAlguem()?'email':'';
+}
+function metodoDaEntrada(){try{return localStorage.getItem(LS_ENTRADA)||'';}catch(e){return '';}}
+function anotarMetodo(m){
+  if(m!=='google'&&m!=='email')return;
+  try{localStorage.setItem(LS_METODO,m);}catch(e){}
+}
+/* a etiqueta só faz sentido quando há mais de um jeito de entrar */
+function pintarUltimoUsado(comGoogle){
+  const m=comGoogle?metodoUsado():'';
+  $('ultimoGoogle').hidden=m!=='google';$('ultimoEmail').hidden=m!=='email';
+}
+/* nenhuma configuração desta loja na nuvem = ninguém começou a usar */
+async function lojaSemConfig(){
+  const r=await chamarApi('/rest/v1/config?select=id&id=eq.unico&limit=1'+filtroLoja('dono'));
+  return Array.isArray(r)&&!r.length;
+}
+function perguntaLojaNova(){
+  const m=lerDonoDosDados()||{},quis=!!NUVEM.queriaCriar;
+  const criar={id:'criar',rotulo:'Criar a minha loja',classe:quis?'primario':'',ao:async()=>{
+    const r=await pedirP({titulo:'Criar a minha loja',ok:'Criar',campos:[
+        {id:'negocio',rotulo:'Nome do seu negócio',exemplo:'ex.: Joias da Ana',obrigatorio:true},
+        {id:'tel',rotulo:'WhatsApp (com o DDD)',exemplo:'(11) 9....',obrigatorio:true,
+          conferir:v=>String(v||'').replace(/\D/g,'').length<10?'Falta o DDD ou algum número.':''}]});
+    if(!r)return;
+    const negocio=String(r.negocio||'').trim(),tel=String(r.tel||'').trim();
+    NUVEM.contaNova={negocio,tel};
+    // na conta também, como no cadastro com senha; se falhar, a loja nasce igual
+    chamarApi('/auth/v1/user',{metodo:'PUT',corpo:{data:{nome_negocio:negocio,telefone:tel}}}).catch(()=>{});
+    return seguirDepoisDaPergunta('conferindo');
+  }};
+  const outra={id:'outra',rotulo:'Já tenho conta: entrar com outro e-mail',classe:quis?'':'primario',
+    ao:()=>desistirDaEntrada(m.email||'','Entre com o e-mail e a senha da sua conta, ou escolha outra conta do Google.')};
+  return {titulo:'Nenhuma loja usa este e-mail',sim:'criar',nao:'outra',
+    html:`<p>Você entrou no Google como <b>${esc(emailDaConta())}</b>, e ainda não há loja com esse e-mail.</p>
+      <p>Já usa o Cadernota? Entre com o e-mail da sua conta. Se é a primeira vez, crie a sua loja: são 14 dias para testar, sem cartão.</p>`,
+    botoes:quis?[criar,outra]:[outra,criar]};
+}
 /* conta nova (nenhuma configuração na nuvem ainda): o nome e o WhatsApp ditos no cadastro */
 function nomearLojaNova(){
   const a=NUVEM.assinatura||{},n=NUVEM.contaNova||{};
@@ -16914,7 +16974,8 @@ function mostrarLogin(){
   if(lo){const jaLocal=NUVEM.modo==='local';
     lo.hidden=!jaLocal&&jaEntrouAlguem();lo.textContent=jaLocal?'Continuar sem conexão':'Trabalhar sem conexão';}
   const em=emailDaConta();if(em)$('loginEmail').value=em;
-  setTimeout(()=>{const c=$('loginEmail').value?$('loginSenha'):$('loginEmail');if(c)c.focus();},60);
+  // quem entra pelo Google não precisa do cursor (nem do teclado do celular) no campo do e-mail
+  setTimeout(()=>{if(!$('loginGoogle').hidden&&metodoUsado()==='google')return;const c=$('loginEmail').value?$('loginSenha'):$('loginEmail');if(c)c.focus();},60);
 }
 /* dica enquanto digita: corrige o engano antes de a conta existir */
 function conferirEmailCad(){
@@ -17200,7 +17261,7 @@ async function criarConta(){
     /* O nome do negócio só entra na configuração depois de conferir de quem são os dados deste
        aparelho (nomearLojaNova) — antes, ele era gravado por cima da loja que estivesse aqui. */
     NUVEM.contaNova={negocio,tel};
-    await entrarCom(sessao);
+    await entrarCom(sessao,'email');
   }catch(e){
     erro.hidden=false;
     erro.textContent=erroDeRede(e)?'Sem conexão com a internet.'
@@ -19349,13 +19410,14 @@ function base64Url(bytes){
   return btoa(String.fromCharCode.apply(null,bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 /* guarda o segredo aqui e devolve o "desafio" (a impressão digital dele) que vai no endereço */
-async function novoPkce(){
+async function novoPkce(criando){
   const v=base64Url(crypto.getRandomValues(new Uint8Array(48)));
-  localStorage.setItem(LS_PKCE,JSON.stringify({v,em:Date.now()}));
+  localStorage.setItem(LS_PKCE,JSON.stringify(criando?{v,em:Date.now(),criando:true}:{v,em:Date.now()}));
   return base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
 }
 function mostrarBotaoGoogle(on){
-  ['loginGoogle','loginOu','cadGoogle','cadOu'].forEach(id=>{const b=$(id);if(b)b.hidden=!on;});
+  ['loginGoogleCx','loginGoogle','loginOu','cadGoogle','cadOu'].forEach(id=>{const b=$(id);if(b)b.hidden=!on;});
+  pintarUltimoUsado(on);
 }
 async function conferirGoogle(){
   if(!googlePossivel()){mostrarBotaoGoogle(false);return false;}
@@ -19370,11 +19432,12 @@ async function conferirGoogle(){
 }
 function enderecoDoGoogle(desafio){
   return NUVEM_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)
-    +(desafio?'&code_challenge='+desafio+'&code_challenge_method=s256':'');
+    // select_account: sem ele o Google entra calado na mesma conta, e quem errou não consegue trocar
+    +(desafio?'&code_challenge='+desafio+'&code_challenge_method=s256&prompt=select_account':'');
 }
 function irPara(url){location.href=url;}
-async function entrarComGoogle(){
-  try{irPara(enderecoDoGoogle(await novoPkce()));}
+async function entrarComGoogle(criando){
+  try{irPara(enderecoDoGoogle(await novoPkce(criando===true)));}
   catch(e){recadoDoLogin('Não deu para abrir o Google neste navegador. Entre com e-mail e senha.');}
 }
 /* a volta do Google: troca o código pela sessão. Devolve {sessao} ou {erro} */
@@ -19404,8 +19467,10 @@ async function iniciarNuvem(){
   if(volta&&volta.tipo==='erro'&&!volta.google){mostrarLinkVencido();return;}
   let aviso='',ok=false;
   if(volta&&volta.tipo==='google'){
+    let quis=false;try{quis=!!(JSON.parse(localStorage.getItem(LS_PKCE)||'{}')||{}).criando;}catch(e){}
     const r=await trocarCodigoDoGoogle(volta.codigo);
-    if(r.sessao)return entrarCom(r.sessao);
+    NUVEM.queriaCriar=quis;   // tocou no Google na tela de criar a conta
+    if(r.sessao)return entrarCom(r.sessao,'google');
     aviso=r.erro;
   }else if(volta&&volta.tipo==='erro')aviso='Não deu para entrar com o Google. Tente de novo.';
   else if(volta&&volta.tipo==='confirmado'){aviso='E-mail confirmado! Entre com a sua senha.';ok=true;}
@@ -20633,6 +20698,10 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":64,"data":"2026-12-25","itens":[
+"Agora dá para entrar com o Google, sem digitar a senha. Se o e-mail do Google for o mesmo da sua conta, você cai direto na sua loja.",
+"A tela de entrar mostra \"Último usado\" no jeito com que você entrou da última vez neste aparelho.",
+"Entrou com um Google que não é de nenhuma loja? O painel pergunta antes, em vez de abrir uma loja vazia."]},
 {"n":63,"data":"2026-12-25","itens":[
 "Vídeo da peça: agora pode escolher direto da câmera. O painel deixa o vídeo leve sozinho antes de enviar, sem precisar passar pelo WhatsApp.",
 "O vídeo da peça vai até 15 segundos. Se o seu for mais comprido, o painel abre uma janela para você escolher o pedaço e corta sozinho.",
