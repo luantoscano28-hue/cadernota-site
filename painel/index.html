@@ -434,11 +434,14 @@ button.bd-clica:hover{filter:brightness(.95);text-decoration:underline}
 .legenda{display:flex;gap:1rem;font-size:.78rem;color:var(--texto2);flex-wrap:wrap;margin-top:.3rem}
 .legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:.3rem}
 
-dialog{background:var(--painel);color:var(--texto);border:1px solid var(--borda);border-radius:16px;padding:1.35rem;max-width:640px;width:min(95vw,640px);box-shadow:0 24px 60px var(--sombra-forte)}
+/* margin:auto: o "*{margin:0}" lá de cima tirava o centro que o navegador já dá à janela (no celular a folha de baixo tem a regra dela) */
+dialog{margin:auto;background:var(--painel);color:var(--texto);border:1px solid var(--borda);border-radius:16px;padding:1.35rem;max-width:640px;width:min(95vw,640px);box-shadow:0 24px 60px var(--sombra-forte)}
 /* o diálogo entra subindo de leve — sem isso ele "aparece" de um quadro pro
    outro e a pessoa perde a referência de onde estava */
 dialog[open]{animation:sobe .18s ease-out}
-@keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* v63: sobe pelo "top" (com margin:auto, 20px viram 10), nunca por transform: transform faz as listas
+   fixas de dentro da janela serem medidas por ela, e com a janela no meio elas davam um pulo ao abrir */
+@keyframes sobe{from{opacity:0;top:20px}to{opacity:1;top:0}}
 @media (prefers-reduced-motion:reduce){
   dialog[open]{animation:none}
   .card,.bt,tr,#nav button,input,select,textarea{transition:none!important}
@@ -2046,8 +2049,22 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
 .es-volta:hover{color:var(--texto)}
 .es-anda{height:8px;border-radius:4px;background:color-mix(in srgb,var(--texto2) 18%,var(--painel));overflow:hidden;margin-top:.3rem}
 .es-anda i{display:block;height:100%;background:var(--acento);border-radius:4px;transition:width .2s}
+.midia-slot.vf{flex-direction:column;gap:.1rem;text-align:center;line-height:1.2;font-size:.7rem;color:var(--texto2);padding:0 .45rem}
+.midia-slot.vf b{font-size:1.05rem;color:var(--texto);font-variant-numeric:tabular-nums;margin-top:.5rem}
+.midia-slot.vf .es-anda{width:100%;height:6px}
 .es-nota{grid-column:1/-1;flex-basis:100%;font-size:.84rem;margin:.3rem 0 0;line-height:1.45}
 #dlgVideoLeve{max-width:760px;width:94vw}
+#dlgTrecho{max-width:440px;width:94vw}
+#dlgTrecho video{display:block;width:100%;height:min(42vh,400px);margin-top:.8rem;border-radius:12px;background:#000;object-fit:contain}
+.tr-qual{display:block;text-align:center;margin:.7rem 0 .4rem;font-size:1.05rem;font-variant-numeric:tabular-nums}
+#trBarra{-webkit-appearance:none;appearance:none;display:block;width:100%;height:46px;margin:0 0 1.1rem;padding:0;border:0;border-radius:10px;cursor:grab;touch-action:pan-y;
+  background:color-mix(in srgb,var(--texto2) 20%,var(--painel))}
+#trBarra:active{cursor:grabbing}
+#trBarra::-webkit-slider-runnable-track{height:46px;background:none}
+#trBarra::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--jan,90px);height:46px;border:3px solid var(--acento);border-radius:10px;background:color-mix(in srgb,var(--acento) 30%,transparent)}
+#trBarra::-moz-range-track{height:46px;background:none}
+#trBarra::-moz-range-thumb{box-sizing:border-box;width:var(--jan,90px);height:46px;border:3px solid var(--acento);border-radius:10px;background:color-mix(in srgb,var(--acento) 30%,transparent)}
+#trBarra:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
 .vl-dois{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
 .vl-dois b{display:block;margin-bottom:.35rem;font-size:.95rem}
 .vl-dois video{width:100%;max-height:62vh;border-radius:12px;background:#000;object-fit:contain}
@@ -2578,7 +2595,7 @@ try{
         <div id="pMidia" class="midia-grade"></div>
         <input type="file" id="pFotoInput" accept="image/*" hidden onchange="addFotoProduto(this)">
         <input type="file" id="pVideoInput" accept="video/*" hidden onchange="addVideoProduto(this)">
-        <p class="mut p-midia-dica">💡 Arraste as fotos para mudar a ordem — a primeira é a capa. Vídeo até 15 MB (10 a 20 segundos bastam).</p>
+        <p class="mut p-midia-dica">💡 Arraste as fotos para mudar a ordem — a primeira é a capa. Vídeo: pode ser direto da câmera, com até 15 segundos — o painel deixa leve sozinho. Se for mais comprido, você escolhe o pedaço.</p>
       </div>
     </div>
   </section>
@@ -2864,6 +2881,18 @@ try{
 </dialog>
 <!-- ====== VÍDEO MAIS LEVE: antes e depois (v62) ====== -->
 <dialog id="dlgVideoLeve" onclose="vlFechou()"><div id="vlCorpo"></div></dialog>
+<!-- ====== VÍDEO COMPRIDO: escolher os 15 segundos (v63) ====== -->
+<dialog id="dlgTrecho" onclose="if(!this.open)trechoFim(null)">
+  <h3>Escolha o pedaço do vídeo</h3>
+  <p class="mut" id="trTexto"></p>
+  <video id="trVideo" muted playsinline preload="auto" ontimeupdate="trechoTocou()" onended="trechoTocou()"></video>
+  <b class="tr-qual" id="trQual"></b>
+  <input type="range" id="trBarra" min="0" max="1" step="0.1" value="0" aria-label="Pedaço do vídeo que vai para a loja" oninput="trechoArrastou()" onchange="trechoSoltou()">
+  <div class="rodape">
+    <button type="button" class="bt" onclick="trechoFim(null)">Cancelar</button>
+    <button type="button" class="bt primario" onclick="trechoUsar()">Cortar e usar</button>
+  </div>
+</dialog>
 
 <dialog id="dlgVerFoto" onclick="if(event.target===this)this.close()">
   <div class="vf-palco" ontouchstart="verFotoToque(event)" ontouchend="verFotoToque(event,1)">
@@ -4348,6 +4377,15 @@ function abrirCombo(sel,bt){
     else if(e.key==='Escape'){e.stopPropagation();fecharCombo();bt.focus();}
   };
   desenhar();
+  // v63: abrindo para cima, encosta no campo — lista curta deixava um vão, lista cheia cobria um pedaço dele
+  if(!comboFolha){
+    const r=bt.getBoundingClientRect(),p=pop.getBoundingClientRect();
+    if(p.top<r.top){
+      const h=Math.min(p.height,r.top-6);
+      if(h<p.height)pop.style.maxHeight=Math.floor(h)+'px';
+      pop.style.top=Math.round(r.top-2-h)+'px';
+    }
+  }
   // no celular não damos foco: o teclado subiria tapando a lista toda.
   // quem quiser filtrar toca na caixa de busca da folha.
   if(!comboFolha){
@@ -6290,7 +6328,8 @@ function renderMidiaProduto(){
     <button type="button" class="rm" onclick="removerFotoProduto(${i})">✕</button>
     <span class="cap">${i===0?'capa':(i+1)+'ª'}</span></div>`;});
   if(prodFotos.length<3)h+=`<div class="midia-slot add" onclick="document.getElementById('pFotoInput').click()">📷<span>foto</span></div>`;
-  if(prodVideo)h+=`<div class="midia-slot"><video src="${prodVideo}" muted></video><button type="button" class="rm" onclick="removerVideoProduto()">✕</button><span class="cap">vídeo</span></div>`;
+  if(videoNaFicha())h+=videoDaFichaHTML();
+  else if(prodVideo)h+=`<div class="midia-slot"><video src="${prodVideo}" muted></video><button type="button" class="rm" onclick="removerVideoProduto()">✕</button><span class="cap">vídeo</span></div>`;
   else h+=`<div class="midia-slot add" onclick="document.getElementById('pVideoInput').click()">🎬<span>vídeo</span></div>`;
   h+=notaFotosNaCopia(prodFotos[0]);
   $('pMidia').innerHTML=h;
@@ -6529,28 +6568,13 @@ function addFotoProduto(inp){
 }
 function addVideoProduto(inp){
   const f=inp.files[0];inp.value='';if(!f)return;
-  if(f.size>VIDEO_MAX_MB*1024*1024){avisoVideoGrande(f.size);return;}
-  const r=new FileReader();
-  r.onload=()=>{
-    toast('Enviando vídeo... pode demorar um pouco.');
-    guardarMidiaOuAvisar(r.result,'produtos',u=>{prodVideo=u;renderMidiaProduto();toast('Vídeo enviado ✓');});
-  };
-  r.readAsDataURL(f);
+  videoDaFicha(f);
 }
-/* Vídeo sobe do jeito que veio do celular, sem comprimir — e o espaço da nuvem é
-   dividido entre todas as lojas (25/11/2026: só a 1001 já usava metade do plano grátis).
-   O banco também barra acima de 20 MB (supabase-storage-seguro.sql). */
+/* O maior vídeo que vai para a nuvem. Desde a v63 o vídeo da câmera fica leve sozinho antes
+   de subir (videoDaFicha, part14); o banco também barra acima de 20 MB. */
 var VIDEO_MAX_MB=15;
-function avisoVideoGrande(bytes){
-  avisar('Este vídeo tem '+(bytes/1048576).toFixed(1).replace('.',',')+' MB e o limite é '+VIDEO_MAX_MB+' MB.\n\n'
-    +'Para ficar mais leve:\n'
-    +'• Grave mais curto — 10 a 20 segundos já mostram bem a peça.\n'
-    +'• Na câmera do celular, grave em 1080p ou 720p (4K pesa muito).\n'
-    +'• Ou mande o vídeo para você mesma no WhatsApp e salve de volta: ele chega comprimido.',
-    {titulo:'Vídeo grande demais'});
-}
 function removerFotoProduto(i){prodFotos.splice(i,1);renderMidiaProduto();}
-function removerVideoProduto(){prodVideo='';renderMidiaProduto();}
+function removerVideoProduto(){largarVideoDaFicha();prodVideo='';renderMidiaProduto();}
 
 /* ---------- embalagem/insumo próprio da peça ----------
    insRows espelha a lista enquanto o diálogo está aberto (mesmo padrão do gradeRows) */
@@ -6647,7 +6671,7 @@ function modoFichaProduto(idx){
   PROD_DA_VENDA=idx==null?null:{idx:+idx};
   const naVenda=!!PROD_DA_VENDA;
   if($('pDaVendaNota'))$('pDaVendaNota').hidden=!naVenda;
-  if($('pBtSalvar'))$('pBtSalvar').textContent=naVenda?'Usar nesta venda':'Salvar';
+  pintarSalvarDaFicha();
   pEstoqueDica();
 }
 /* na venda: "Estoque atual" conta a peça que está sendo vendida (ela sai ao salvar) */
@@ -6674,7 +6698,7 @@ function limparFichaProduto(){
   $('pInsProprios').checked=false;$('pInsBox').hidden=true;$('pInsWrap').hidden=true;insRows=[];renderInsumosProduto();
   if(typeof partesNoForm==="function")partesNoForm(null);
   iniciarPaletaCor('p',null);
-  prodFotos=[];prodVideo='';renderMidiaProduto();
+  largarVideoDaFicha();prodFotos=[];prodVideo='';renderMidiaProduto();
 }
 function abrirNovoProduto(){
   modoFichaProduto(null);limparFichaProduto();
@@ -6724,7 +6748,7 @@ function preencherFichaProduto(p){
   gradeMudou('p');
   if(typeof partesNoForm==="function")partesNoForm(p);
   iniciarPaletaCor('p',p.cor);
-  prodFotos=(p.fotos||[]).slice();prodVideo=p.video||'';renderMidiaProduto();
+  largarVideoDaFicha();prodFotos=(p.fotos||[]).slice();prodVideo=p.video||'';renderMidiaProduto();
 }
 function salvarProduto(){
   const naVenda=PROD_DA_VENDA;
@@ -6752,6 +6776,7 @@ function salvarProduto(){
     if(!pt)return;
     o.partes=pt.partes;o.soltas=pt.soltas;
   }
+  if(segurarSalvarDaFicha())return;            // v63: o vídeo ainda está ficando leve ou subindo
   if(naVenda){confirmarNomeRepetido(o.nome,null,()=>usarFichaNaVenda(naVenda.idx,o));return;}
   confirmarNomeRepetido(o.nome,id||null,()=>gravarProduto(id,o));
 }
@@ -8089,6 +8114,8 @@ function acPosicionar(){
     pop.style.maxHeight=Math.max(110,Math.min(238,emcima))+'px';
   }
 }
+/* v63: na Nova venda as sugestões abrem junto com a janela, que ainda está subindo — encosta quando ela para */
+document.addEventListener('animationend',e=>{if(e.animationName==='sobe')acPosicionar();});
 function acMostrar(el,itens,aoEscolher){
   acFechar();
   if(!itens.length)return;
@@ -16354,7 +16381,7 @@ const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta nest
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-24 13:17';
+const VERSAO_APP='2026-12-25 12:25';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -20606,6 +20633,11 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":63,"data":"2026-12-25","itens":[
+"Vídeo da peça: agora pode escolher direto da câmera. O painel deixa o vídeo leve sozinho antes de enviar, sem precisar passar pelo WhatsApp.",
+"O vídeo da peça vai até 15 segundos. Se o seu for mais comprido, o painel abre uma janela para você escolher o pedaço e corta sozinho.",
+"Enquanto o vídeo fica pronto, dá para preencher o resto da ficha. Se tocar em Salvar antes, a peça é salva assim que ele terminar.",
+"No computador, as janelas do painel agora abrem no meio da tela."]},
 {"n":62,"data":"2026-12-24","itens":[
 "Nova tela Espaço da loja (Configurações → Espaço da loja): mostra quanto as fotos e os vídeos ocupam, o que pesa mais e quanto tempo o espaço ainda dura.",
 "Vídeo pesado fica leve com um toque, sem sair da loja. Você vê como ficou antes de trocar. Esta parte é feita no computador.",
@@ -24651,13 +24683,14 @@ var VL_LADO=720,VL_COMPRIDO=1280,VL_FPS=30,VL_BITS=2500000,VL_BITS_SOM=96000,VL_
 /* quanto o vídeo deve ocupar depois (só para mostrar antes de começar) */
 function videoLeveEstimado(segundos){return Math.round((+segundos||0)*(VL_BITS+VL_BITS_SOM)/8*1.02);}
 function erroDeVideo(msg){return {tipo:'video',msg};}
-/* este navegador consegue? (Chrome e Edge no computador; o Firefox não grava o som) */
+/* tela de toque = celular ou tablet */
+function vlNoToque(){try{return matchMedia('(pointer:coarse)').matches;}catch(e){return false;}}
+/* este navegador consegue? O som não entra na pergunta: quando ele não grava som
+   (comum no celular), o som original é copiado como está. */
 async function videoLeveFunciona(){
   try{
-    if(typeof VideoEncoder!=='function'||typeof AudioEncoder!=='function'||typeof VideoFrame!=='function')return false;
-    const v=await VideoEncoder.isConfigSupported(configVideoLeve(1280,720));
-    const a=await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:VL_HZ,numberOfChannels:2,bitrate:VL_BITS_SOM});
-    return !!(v&&v.supported&&a&&a.supported);
+    if(typeof VideoEncoder!=='function'||typeof VideoFrame!=='function')return false;
+    return !!(await gravadorDeVideo(1280,720));
   }catch(e){return false;}
 }
 function configVideoLeve(w,h){
@@ -24665,8 +24698,16 @@ function configVideoLeve(w,h){
   return {codec:'avc1.4D401F',width:w,height:h,framerate:VL_FPS,
     bitrate:Math.round(Math.max(900000,Math.min(VL_BITS,VL_BITS*area))),bitrateMode:'variable',latencyMode:'quality',avc:{format:'avc'}};
 }
+/* a configuração que este aparelho aceita: a melhor primeiro; alguns celulares só têm a básica */
+async function gravadorDeVideo(w,h){
+  const c=configVideoLeve(w,h),basico='avc1.42E01F';
+  for(const x of [c,{...c,latencyMode:'realtime'},{...c,codec:basico},{...c,codec:basico,latencyMode:'realtime',bitrateMode:'constant'}])
+    try{const r=await VideoEncoder.isConfigSupported(x);if(r&&r.supported)return x;}catch(e){}
+  return null;
+}
+/* o gravador do celular só trabalha com medida múltipla de 16 (720 × 1280 já é) */
 function medidasVideoLeve(w,h){
-  const e=Math.min(1,VL_LADO/Math.min(w,h),VL_COMPRIDO/Math.max(w,h)),par=n=>Math.max(2,2*Math.round(n*e/2));
+  const g=vlNoToque()?16:2,e=Math.min(1,VL_LADO/Math.min(w,h),VL_COMPRIDO/Math.max(w,h)),par=n=>Math.max(g,g*Math.round(n*e/g));
   return {w:par(w),h:par(h)};
 }
 function esperarEvento(el,nome,ms,oQue){
@@ -24686,79 +24727,114 @@ function videoTemSom(bytes){
         &&bytes[i+12]===0x73&&bytes[i+13]===0x6F&&bytes[i+14]===0x75&&bytes[i+15]===0x6E)return true;
   return false;
 }
-/* blob do vídeo original → blob do vídeo leve. andou(0..1) para a barrinha. */
-async function diminuirVideo(blob,andou){
-  const passo=p=>{try{if(andou)andou(Math.min(1,p));}catch(e){}};
+/* blob do vídeo original → blob do vídeo leve. andou(0..1) para a barrinha; devolver false para o trabalho.
+   corte (opcional) = {de,seg}: grava só esse pedaço. */
+async function diminuirVideo(blob,andou,corte){
+  let falha=null;
+  const passo=p=>{try{if(andou&&andou(Math.min(1,p))===false&&!falha)falha={tipo:'parou',msg:''};}catch(e){}};
   const url=URL.createObjectURL(blob),v=document.createElement('video');
   v.muted=true;v.playsInline=true;v.preload='auto';
-  let ve=null,ae=null,falha=null;
-  const cair=e=>{if(!falha)falha=erroDeVideo('Não deu para gravar o vídeo mais leve neste navegador.');};
+  const cair=()=>{if(!falha)falha=erroDeVideo(MSG_VL_GRAVAR);};
+  // a tela do celular não pode apagar no meio: o navegador para tudo
+  let acesa=null;try{acesa=navigator.wakeLock.request('screen').catch(()=>null);}catch(e){}
   try{
-    const abriu=esperarEvento(v,'loadeddata',30000);v.src=url;await abriu;
-    const dur=v.duration;
-    if(!(dur>0.2)||!isFinite(dur)||!v.videoWidth)throw erroDeVideo('Este navegador não conseguiu abrir o vídeo.');
-    const m=medidasVideoLeve(v.videoWidth,v.videoHeight);
-    // ---- som ----
-    const bytes=await blob.arrayBuffer();
-    let som=null;
-    if(videoTemSom(new Uint8Array(bytes))){
-      let buf=null;
-      try{buf=await new OfflineAudioContext(2,VL_HZ,VL_HZ).decodeAudioData(bytes);}
-      catch(e){throw erroDeVideo('Não deu para ler o som deste vídeo.');}
-      som={ch:Math.min(2,buf.numberOfChannels),pedacos:[],desc:null};
-      ae=new AudioEncoder({error:cair,output:(c,meta)=>{
-        const d=new Uint8Array(c.byteLength);c.copyTo(d);som.pedacos.push(d);
-        if(meta&&meta.decoderConfig&&meta.decoderConfig.description)som.desc=bytesDe(meta.decoderConfig.description);}});
-      ae.configure({codec:'mp4a.40.2',sampleRate:VL_HZ,numberOfChannels:som.ch,bitrate:VL_BITS_SOM});
-      const total=Math.min(buf.length,Math.ceil(dur*VL_HZ)),bloco=VL_HZ;
-      for(let i=0;i<total&&!falha;i+=bloco){
-        const n=Math.min(bloco,total-i),d=new Float32Array(n*som.ch);
-        for(let c=0;c<som.ch;c++)d.set(buf.getChannelData(c).subarray(i,i+n),c*n);
-        const a=new AudioData({format:'f32-planar',sampleRate:VL_HZ,numberOfFrames:n,numberOfChannels:som.ch,timestamp:Math.round(i/VL_HZ*1e6),data:d});
-        ae.encode(a);a.close();
-      }
-      await ae.flush();
-    }
+    const abriu=esperarEvento(v,'loadedmetadata',30000);v.src=url;await abriu;
+    const total=v.duration;
+    if(!(total>0.2)||!isFinite(total)||!v.videoWidth)throw erroDeVideo('Este navegador não conseguiu abrir o vídeo.');
+    const de=corte?Math.max(0,Math.min(+corte.de||0,total-0.3)):0,dur=corte?Math.min(corte.seg,total-de):total;
+    const m=medidasVideoLeve(v.videoWidth,v.videoHeight),conf=await gravadorDeVideo(m.w,m.h);
+    if(!conf)throw erroDeVideo(MSG_VL_GRAVAR);
+    const bytes=new Uint8Array(await blob.arrayBuffer());   // uma vez só: vídeo de celular é grande
+    passo(0);if(falha)throw falha;
+    const som=await somDoVideo(blob,bytes,dur,()=>falha,de);
     if(falha)throw falha;
-    // ---- imagem ----
-    const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;
-    const cx=cv.getContext('2d',{alpha:false});cx.imageSmoothingQuality='high';
-    const img={w:m.w,h:m.h,pedacos:[],desc:null,cor:null};
-    ve=new VideoEncoder({error:cair,output:(c,meta)=>{
-      const d=new Uint8Array(c.byteLength);c.copyTo(d);img.pedacos.push({d,chave:c.type==='key',t:c.timestamp});
-      if(meta&&meta.decoderConfig){
-        if(meta.decoderConfig.description)img.desc=bytesDe(meta.decoderConfig.description);
-        if(meta.decoderConfig.colorSpace)img.cor=meta.decoderConfig.colorSpace;
-      }}});
-    ve.configure(configVideoLeve(m.w,m.h));
+    let lido=null;try{lido=lerMp4(bytes);}catch(e){}
+    // vídeo que já veio leve (WhatsApp) não pode sair maior do que entrou
+    const peso=lido?lido.amostras.reduce((s,a)=>s+a.tam,0)*(lido.config.codec[0]==='h'?1.6:1):blob.size;
+    conf.bitrate=Math.max(500000,Math.min(conf.bitrate,Math.round(peso*8/total)));
+    if(lido&&!(await VideoDecoder.isConfigSupported(lido.config).then(r=>r.supported,()=>false)))lido=null;
+    let img=null;
+    if(lido)try{img=await imagemLeve({v,m,conf,de,dur,lido,passo,falhou:()=>falha});}
+      catch(e){if(falha)throw falha;img=null;}              // o leitor rápido não deu conta: vai pelo outro caminho
+    if(!img)img=await imagemLeve({v,m,conf,de,dur,lido:null,passo,falhou:()=>falha});
+    if(falha)throw falha;
+    passo(1);
+    return new Blob([montarMp4(img,som)],{type:'video/mp4'});
+  }finally{
+    if(acesa)acesa.then(t=>{try{if(t)t.release();}catch(e){}});
+    v.removeAttribute('src');try{v.load();}catch(e){}
+    URL.revokeObjectURL(url);
+  }
+}
+var MSG_VL_GRAVAR='Não deu para gravar o vídeo mais leve neste navegador.';
+/* os quadros gravados de novo, no tamanho leve */
+async function imagemLeve(o){
+  const {v,m,de,dur}=o,cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;
+  const cx=cv.getContext('2d',{alpha:false});cx.imageSmoothingQuality='high';
+  const img={w:m.w,h:m.h,pedacos:[],desc:null,cor:null};
+  let erro=null;const falha=()=>erro||o.falhou();
+  const ve=new VideoEncoder({error:()=>{erro=erro||erroDeVideo(MSG_VL_GRAVAR);},output:(c,meta)=>{
+    const d=new Uint8Array(c.byteLength);c.copyTo(d);img.pedacos.push({d,chave:c.type==='key',t:c.timestamp});
+    if(meta&&meta.decoderConfig){
+      if(meta.decoderConfig.description)img.desc=bytesDe(meta.decoderConfig.description);
+      if(meta.decoderConfig.colorSpace)img.cor=meta.decoderConfig.colorSpace;
+    }}});
+  try{
+    ve.configure(o.conf);
     const n=Math.max(1,Math.floor(dur*VL_FPS));
     const gravar=i=>{
       const q=new VideoFrame(cv,{timestamp:Math.round(i*1e6/VL_FPS),duration:Math.round(1e6/VL_FPS)});
       ve.encode(q,{keyFrame:i%(VL_FPS*2)===0});q.close();
-      if(i%5===0)passo(i/n);
+      if(i%5===0)o.passo(i/n);
     };
-    let lido=null;try{lido=lerMp4(new Uint8Array(await blob.arrayBuffer()));}catch(e){}
-    if(lido&&!(await VideoDecoder.isConfigSupported(lido.config).then(r=>r.supported,()=>false)))lido=null;
-    if(lido)await quadrosEmSequencia(lido,{v,cv,cx,ve,n,gravar,falha:()=>falha});
-    else for(let i=0;i<n;i++){   // outro formato (webm, HEVC): vai de quadro em quadro — mais lento, mesmo resultado
-      if(falha)throw falha;
+    if(o.lido)await quadrosEmSequencia(o.lido,{de,cv,cx,ve,n,gravar,falha});
+    else for(let i=0;i<n;i++){   // outro formato (webm…): vai de quadro em quadro — mais lento, mesmo resultado
+      if(falha())throw falha();
       const foi=esperarEvento(v,'seeked',15000,'O vídeo travou no meio. Tente de novo.');
-      v.currentTime=Math.min(dur-0.001,(i+0.5)/VL_FPS);await foi;
+      v.currentTime=Math.min(v.duration-0.001,de+(i+0.5)/VL_FPS);await foi;
       cx.drawImage(v,0,0,m.w,m.h);gravar(i);
-      while(ve.encodeQueueSize>6&&!falha)await folgaDe(ve);
+      while(ve.encodeQueueSize>6&&!falha())await folgaDe(ve);
     }
     await ve.flush();
-    if(falha)throw falha;
-    if(!img.desc||!img.pedacos.length||(som&&(!som.desc||!som.pedacos.length)))throw erroDeVideo('Não deu para gravar o vídeo mais leve neste navegador.');
-    for(let i=1;i<img.pedacos.length;i++)if(img.pedacos[i].t<=img.pedacos[i-1].t)throw erroDeVideo('Não deu para gravar o vídeo mais leve neste navegador.');
-    passo(1);
-    return new Blob([montarMp4(img,som)],{type:'video/mp4'});
-  }finally{
-    try{if(ve&&ve.state!=='closed')ve.close();}catch(e){}
-    try{if(ae&&ae.state!=='closed')ae.close();}catch(e){}
-    v.removeAttribute('src');try{v.load();}catch(e){}
-    URL.revokeObjectURL(url);
-  }
+    if(falha())throw falha();
+    if(!img.desc||!img.pedacos.length)throw erroDeVideo(MSG_VL_GRAVAR);
+    for(let i=1;i<img.pedacos.length;i++)if(img.pedacos[i].t<=img.pedacos[i-1].t)throw erroDeVideo(MSG_VL_GRAVAR);
+    return img;
+  }finally{try{if(ve.state!=='closed')ve.close();}catch(e){}}
+}
+/* o som do vídeo leve (null = vídeo mudo). No computador ele é gravado de novo, mais leve.
+   No celular é copiado como está: gasta menos memória e nem todo aparelho grava som. */
+async function somDoVideo(blob,bytes,dur,falhou,de){
+  let tem=null,copia=null;
+  try{const t=trilhaMp4(bytes,'soun');if(t!==undefined)tem=!!t&&t.dur-t.inicio/t.rel>de+0.05;}catch(e){tem=true;}   // som que acaba antes do pedaço = mudo
+  if(tem===null)tem=videoTemSom(bytes);
+  if(!tem)return null;
+  try{copia=lerSomMp4(bytes,dur,de);}catch(e){}
+  const regrava=()=>regravarSom(blob,dur,falhou,de).catch(()=>null);
+  const s=vlNoToque()?copia||await regrava():await regrava()||copia;
+  if(!s&&!falhou())throw erroDeVideo('Não deu para ler o som deste vídeo.');
+  return s;
+}
+async function regravarSom(blob,dur,falhou,de){
+  const conf={codec:'mp4a.40.2',sampleRate:VL_HZ,numberOfChannels:2,bitrate:VL_BITS_SOM};
+  if(typeof AudioEncoder!=='function'||!(await AudioEncoder.isConfigSupported(conf)).supported)return null;
+  const buf=await new OfflineAudioContext(2,VL_HZ,VL_HZ).decodeAudioData(await blob.arrayBuffer());
+  const som={ch:Math.min(2,buf.numberOfChannels),hz:VL_HZ,bits:VL_BITS_SOM,pedacos:[],desc:null};let ruim=false;
+  const ae=new AudioEncoder({error:()=>{ruim=true;},output:(c,meta)=>{
+    const d=new Uint8Array(c.byteLength);c.copyTo(d);som.pedacos.push(d);
+    if(meta&&meta.decoderConfig&&meta.decoderConfig.description)som.desc=bytesDe(meta.decoderConfig.description);}});
+  try{
+    ae.configure({...conf,numberOfChannels:som.ch});
+    const ini=Math.round((de||0)*VL_HZ),total=Math.min(buf.length-ini,Math.ceil(dur*VL_HZ)),bloco=VL_HZ;
+    for(let i=0;i<total&&!ruim&&!falhou();i+=bloco){
+      const n=Math.min(bloco,total-i),d=new Float32Array(n*som.ch);
+      for(let c=0;c<som.ch;c++)d.set(buf.getChannelData(c).subarray(ini+i,ini+i+n),c*n);
+      const a=new AudioData({format:'f32-planar',sampleRate:VL_HZ,numberOfFrames:n,numberOfChannels:som.ch,timestamp:Math.round(i/VL_HZ*1e6),data:d});
+      ae.encode(a);a.close();
+    }
+    await ae.flush();
+    return !ruim&&som.desc&&som.pedacos.length?som:null;
+  }finally{try{if(ae.state!=='closed')ae.close();}catch(e){}}
 }
 function bytesDe(x){return x instanceof ArrayBuffer?new Uint8Array(x.slice(0)):new Uint8Array(x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength));}
 
@@ -24767,24 +24843,26 @@ function folgaDe(c){return new Promise(r=>{c.addEventListener('dequeue',r,{once:
 /* Lê os quadros em sequência, sem procurar um por um: umas 10 vezes mais rápido.
    Vídeo de 60 quadros por segundo sai com 30; o que tiver menos de 30 repete quadro. */
 async function quadrosEmSequencia(lido,o){
-  let erro=null,prox=0;
-  const {cx,cv}=o,w=cv.width,h=cv.height,giro=lido.giro;
+  let erro=null,prox=0,pintou=false,ini=0;
+  const {cx,cv}=o,w=cv.width,h=cv.height,giro=lido.giro,de=o.de||0,fim=de+o.n/VL_FPS;
+  lido.amostras.forEach((a,k)=>{if(a.chave&&a.t<=de+0.001)ini=k;});   // o quadro inteiro mais perto do começo do pedaço
   const dec=new VideoDecoder({error:e=>{erro=erroDeVideo('Não deu para ler este vídeo.');},output:q=>{
     try{
-      const i=Math.round(q.timestamp/1e6*VL_FPS);
-      if(i<prox||i>=o.n)return;
-      while(prox<i)o.gravar(prox++);
+      const i=Math.round((q.timestamp/1e6-de)*VL_FPS);
+      if(i>=o.n||(i<prox&&prox))return;
+      if(pintou)while(prox<i)o.gravar(prox++);
       cx.save();cx.translate(w/2,h/2);cx.rotate(giro*Math.PI/180);
       const deitado=giro%180!==0,lw=deitado?h:w,lh=deitado?w:h;
-      cx.drawImage(q,-lw/2,-lh/2,lw,lh);cx.restore();
-      o.gravar(prox++);
+      cx.drawImage(q,-lw/2,-lh/2,lw,lh);cx.restore();pintou=true;
+      while(prox<=i)o.gravar(prox++);           // antes do pedaço (i negativo): só pinta
     }catch(e){erro=erro||erroDeVideo('Não deu para ler este vídeo.');}
     finally{q.close();}
   }});
   try{
     dec.configure(lido.config);
-    for(const a of lido.amostras){
-      if(erro||o.falha())break;
+    for(let k=ini;k<lido.amostras.length;k++){
+      const a=lido.amostras[k];
+      if(erro||o.falha()||a.t>fim+1)break;
       dec.decode(new EncodedVideoChunk({type:a.chave?'key':'delta',timestamp:Math.round(a.t*1e6),data:lido.bytes.subarray(a.de,a.de+a.tam)}));
       while((dec.decodeQueueSize>10||o.ve.encodeQueueSize>10)&&!erro&&!o.falha())await folgaDe(dec.decodeQueueSize>10?dec:o.ve);
     }
@@ -24793,8 +24871,9 @@ async function quadrosEmSequencia(lido,o){
     if(prox<o.n*0.9)throw erroDeVideo('Não deu para ler este vídeo até o fim.');
   }finally{try{if(dec.state!=='closed')dec.close();}catch(e){}}
 }
-/* O índice de um MP4/MOV comum (H.264): onde está cada quadro e em que momento aparece. */
-function lerMp4(b){
+/* O índice de um MP4/MOV comum: onde está cada pedaço de uma trilha e em que momento aparece.
+   tipo 'vide' ou 'soun'. undefined = não é MP4; null = é MP4, mas sem essa trilha. */
+function trilhaMp4(b,tipo){
   const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),u=p=>dv.getUint32(p);
   const nome=p=>String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]);
   const dentro=(de,ate)=>{const r=[];
@@ -24802,20 +24881,17 @@ function lerMp4(b){
       if(t<c||p+t>ate)break;r.push({nome:nome(p+4),de:p+c,ate:p+t});p+=t;}
     return r;};
   const acha=(c,...ns)=>{for(const n of ns)c=c&&dentro(c.de,c.ate).find(x=>x.nome===n);return c;};
-  const moov=dentro(0,b.length).find(c=>c.nome==='moov');if(!moov)return null;
-  const trak=dentro(moov.de,moov.ate).filter(c=>c.nome==='trak').find(c=>{const x=acha(c,'mdia','hdlr');return x&&nome(x.de+8)==='vide';});
+  const moov=dentro(0,b.length).find(c=>c.nome==='moov');if(!moov)return undefined;
+  const trak=dentro(moov.de,moov.ate).filter(c=>c.nome==='trak').find(c=>{const x=acha(c,'mdia','hdlr');return x&&nome(x.de+8)===tipo;});
   if(!trak)return null;
   const mdhd=acha(trak,'mdia','mdhd'),rel=u(mdhd.de+(b[mdhd.de]?20:12)),stbl=acha(trak,'mdia','minf','stbl');
   const sd=acha(stbl,'stsd'),e={de:sd.de+8,ate:sd.de+8+u(sd.de+8)};
-  if(!/^avc[13]$/.test(nome(e.de+4)))return null;
-  const avc=dentro(e.de+86,e.ate).find(c=>c.nome==='avcC');if(!avc)return null;
-  const hex=x=>x.toString(16).padStart(2,'0'),desc=b.slice(avc.de,avc.ate);
   const lista=(n,larg,fn)=>{const c=acha(stbl,n);if(!c)return null;const r=[];for(let i=0,k=u(c.de+4);i<k;i++)r.push(fn(c.de+8+i*larg));return r;};
   const stts=lista('stts',8,p=>[u(p),u(p+4)]),ctts=lista('ctts',8,p=>[u(p),dv.getInt32(p+4)]),stsc=lista('stsc',12,p=>[u(p),u(p+4)]);
   const pos=lista('stco',4,u)||lista('co64',8,p=>Number(dv.getBigUint64(p))),chaves=lista('stss',4,u);
   const sz=acha(stbl,'stsz'),igual=u(sz.de+4),n=u(sz.de+8);
-  if(!n||!stts||!stsc||!pos)return null;
-  // vídeo que começa deslocado (edição do celular): o começo de verdade
+  if(!n||!stts||!stsc||!pos)throw erroDeVideo('Não deu para ler este vídeo.');
+  // trilha que começa deslocada (edição do celular): o começo de verdade
   let inicio=0;const el=acha(trak,'edts','elst');
   if(el){const v1=b[el.de]===1;for(let i=0,k=u(el.de+4);i<k;i++){const q=el.de+8+i*(v1?20:12),mt=v1?Number(dv.getBigInt64(q+8)):dv.getInt32(q+4);if(mt>=0){inicio=mt;break;}}}
   const tk=acha(trak,'tkhd'),mz=tk.de+(b[tk.de]?52:40),ma=dv.getInt32(mz),mb=dv.getInt32(mz+4);
@@ -24829,13 +24905,47 @@ function lerMp4(b){
       const tam=igual||u(sz.de+12+k*4);
       while(aR===0&&a+1<stts.length)aR=stts[++a][0];
       while(ctts&&cR===0&&c+1<ctts.length)cR=ctts[++c][0];
-      if(p+tam>b.length)return null;
+      if(p+tam>b.length)throw erroDeVideo('O arquivo do vídeo está incompleto.');
       amostras.push({de:p,tam,chave:!eChave||eChave.has(k+1),t:(tempo+(ctts?ctts[c][1]:0)-inicio)/rel});
       tempo+=stts[a][1];aR--;if(ctts)cR--;p+=tam;
     }
   }
-  if(k<n||!amostras[0].chave)return null;
-  return {bytes:b,amostras,giro,config:{codec:'avc1.'+hex(desc[1])+hex(desc[2])+hex(desc[3]),description:desc,codedWidth:dv.getUint16(e.de+32),codedHeight:dv.getUint16(e.de+34)}};
+  if(k<n)throw erroDeVideo('Não deu para ler este vídeo.');
+  return {amostras,giro,rel,inicio,dur:tempo/rel,e,dentro,acha,u16:p=>dv.getUint16(p),formato:nome(e.de+4),quantos:u(sd.de+4)};
+}
+/* imagem em H.264 (o comum) ou HEVC ("alta eficiência", padrão de muita câmera de celular) */
+function lerMp4(b){
+  const t=trilhaMp4(b,'vide');
+  if(!t||!/^(avc[13]|hvc1|hev1)$/.test(t.formato)||!t.amostras[0].chave)return null;
+  const h=t.formato[0]==='h',cx=t.dentro(t.e.de+86,t.e.ate).find(c=>c.nome===(h?'hvcC':'avcC'));if(!cx)return null;
+  const desc=b.slice(cx.de,cx.ate),hex=x=>x.toString(16).padStart(2,'0');
+  return {bytes:b,amostras:t.amostras,giro:t.giro,config:{codec:h?codecHevc(t.formato,desc):'avc1.'+hex(desc[1])+hex(desc[2])+hex(desc[3]),
+    description:desc,codedWidth:t.u16(t.e.de+32),codedHeight:t.u16(t.e.de+34)}};
+}
+/* o nome completo do HEVC, como o navegador pede: "hvc1.1.6.L93.B0" */
+function codecHevc(formato,d){
+  let compat=0;for(let i=0;i<32;i++)if(d[2+(i>>3)]>>(7-(i&7))&1)compat+=2**i;
+  const resto=[...d.slice(6,12)];while(resto.length&&!resto[resto.length-1])resto.pop();
+  return [formato,['','A','B','C'][d[1]>>6]+(d[1]&31),compat.toString(16).toUpperCase(),(d[1]>>5&1?'H':'L')+d[12],
+    ...resto.map(x=>x.toString(16).toUpperCase())].join('.');
+}
+/* o som original, pronto para ser copiado: só AAC comum, com 1 ou 2 canais */
+function lerSomMp4(b,dur,comeca){
+  const t=trilhaMp4(b,'soun');
+  if(!t||t.formato!=='mp4a'||t.quantos!==1)return null;
+  const de=t.e.de+36+[0,16,36][t.u16(t.e.de+16)],filhos=t.dentro(de,t.e.ate);   // versões 1 e 2 = .mov do iPhone
+  const es=filhos.find(c=>c.nome==='esds')||t.acha(filhos.find(c=>c.nome==='wave'),'esds');if(!es)return null;
+  let p=es.de+4;
+  const marca=q=>{if(b[p]!==q)throw erroDeVideo('som');p++;let n=0,x;do{x=b[p++];n=n*128+(x&127);}while(x&128);return n;};
+  marca(3);const fl=b[p+2];p+=3+(fl&128?2:0)+(fl&32?2:0);if(fl&64)return null;
+  marca(4);p+=13;const nd=marca(5),desc=b.slice(p,p+nd);
+  const tipo=desc[0]>>3,ih=(desc[0]&7)<<1|desc[1]>>7,ch=desc[1]>>3&15,curto=desc[1]>>2&1;
+  const hz=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000][ih];
+  if(tipo!==2||!hz||ch<1||ch>2||curto)return null;
+  const certo=t.amostras.length*1024/hz;if(Math.abs(certo-t.dur)>Math.max(0.15,certo*0.03))return null;   // som com buracos: melhor gravar de novo
+  const pula=Math.floor((t.inicio/t.rel+(comeca||0))*hz/1024),fica=t.amostras.slice(pula,pula+Math.ceil(dur*hz/1024)+1);
+  let soma=0;fica.forEach(x=>{soma+=x.tam;});
+  return fica.length?{hz,ch,desc,bits:Math.round(soma*8/(fica.length*1024/hz)),pedacos:fica.map(x=>b.subarray(x.de,x.de+x.tam))}:null;
 }
 
 /* Monta o MP4 com o índice no começo (a loja toca sem baixar tudo antes).
@@ -24848,14 +24958,18 @@ function montarMp4(img,som){
   const cx=(tipo,...ps)=>{const c=junta(ps);return junta([u32(c.length+8),txt(tipo),c]);};
   const tabela=nums=>{const r=new DataView(new ArrayBuffer(nums.length*4));nums.forEach((x,i)=>r.setUint32(i*4,x));return new Uint8Array(r.buffer);};
   const matriz=u32(0x10000,0,0,0,0x10000,0,0,0,0x40000000);
-  const TV=30000,PV=TV/VL_FPS,PA=1024;                       // relógio da imagem e do som
+  const TV=30000,PV=TV/VL_FPS,PA=1024,HZ=som?som.hz:VL_HZ;    // relógio da imagem e do som
   const trilhas=[{img:true,tam:img.pedacos.map(p=>p.d.length),dados:img.pedacos.map(p=>p.d),rel:TV,passo:PV,porSeg:VL_FPS}];
-  if(som)trilhas.push({img:false,tam:som.pedacos.map(p=>p.length),dados:som.pedacos,rel:VL_HZ,passo:PA,porSeg:VL_HZ/PA});
+  if(som)trilhas.push({img:false,tam:som.pedacos.map(p=>p.length),dados:som.pedacos,rel:HZ,passo:PA,porSeg:HZ/PA});
   // pedaços de 1 segundo
   trilhas.forEach(t=>{
     t.pedacos=[];const n=t.tam.length;
     for(let s=0,i=0;i<n;s++){const f=Math.min(n,Math.max(i+1,Math.round((s+1)*t.porSeg)));t.pedacos.push({de:i,ate:f,pos:0});i=f;}
-    t.dur=n*t.passo;
+    t.passos=[[n,t.passo]];t.dur=n*t.passo;
+    if(t.img){   // gravador que pula quadro: o anterior dura mais, e o som não sai do lugar
+      const q=img.pedacos.map(x=>Math.round(x.t*TV/1e6));t.passos=[];t.dur=0;
+      q.forEach((x,i)=>{const d=i+1<n?q[i+1]-x:t.passo,u=t.passos[t.passos.length-1];t.dur+=d;if(u&&u[1]===d)u[0]++;else t.passos.push([1,d]);});
+    }
   });
   const voltas=Math.max(...trilhas.map(t=>t.pedacos.length)),ordem=[];
   for(let s=0;s<voltas;s++)trilhas.forEach(t=>{if(t.pedacos[s])ordem.push([t,t.pedacos[s]]);});
@@ -24866,8 +24980,8 @@ function montarMp4(img,som){
   const desc=(tag,...ps)=>{const c=junta(ps);return junta([u8(tag,0x80,0x80,0x80,c.length),c]);};
   function amostra(t){
     if(t.img)return cx('avc1',zeros(6),u16(1),zeros(16),u16(img.w,img.h),u32(0x480000,0x480000,0),u16(1),zeros(32),u16(24,0xFFFF),cx('avcC',img.desc),cor);
-    return cx('mp4a',zeros(6),u16(1),zeros(8),u16(som.ch,16,0,0),u32(VL_HZ*65536),
-      cx('esds',u32(0),desc(3,u16(0),u8(0),desc(4,u8(0x40,0x15,0,0,0),u32(VL_BITS_SOM*2,VL_BITS_SOM),desc(5,som.desc)),desc(6,u8(2)))));
+    return cx('mp4a',zeros(6),u16(1),zeros(8),u16(som.ch,16,0,0),u32(HZ*65536),
+      cx('esds',u32(0),desc(3,u16(0),u8(0),desc(4,u8(0x40,0x15,0,0,0),u32(som.bits*2,som.bits),desc(5,som.desc)),desc(6,u8(2)))));
   }
   function trilha(t,i){
     const n=t.tam.length,stsc=[];
@@ -24881,7 +24995,7 @@ function montarMp4(img,som){
         cx('minf',t.img?cx('vmhd',u32(1),zeros(8)):cx('smhd',u32(0),zeros(4)),
           cx('dinf',cx('dref',u32(0,1),cx('url ',u32(1)))),
           cx('stbl',cx('stsd',u32(0,1),amostra(t)),
-            cx('stts',u32(0,1,n,t.passo)),
+            cx('stts',u32(0,t.passos.length),tabela([].concat(...t.passos))),
             t.img?cx('stss',u32(0,chaves.length),tabela(chaves)):zeros(0),
             cx('stsc',u32(0,stsc.length),tabela([].concat(...stsc.map(x=>[x[0],x[1],1])))),
             cx('stsz',u32(0,0,n),tabela(t.tam)),
@@ -24895,6 +25009,171 @@ function montarMp4(img,som){
   const partes=[ftyp,moov(),u32(total+8),txt('mdat')];
   ordem.forEach(([t,p])=>{for(let k=p.de;k<p.ate;k++)partes.push(t.dados[k]);});
   return junta(partes);
+}
+
+/* ------------------------------------------------------------
+   O VÍDEO NA FICHA DA PEÇA (v63, 24/12/2026)
+   Antes o vídeo subia do jeito que veio: direto da câmera, 20 segundos passavam de 40 MB e o
+   painel recusava — a saída era mandar pelo WhatsApp e salvar de volta. Agora ele fica leve
+   sozinho, aqui mesmo, e sobe. Vídeo que já é leve vai como está.
+   Limite de 15 segundos (pedido do Luan, 25/12/2026: "é o suficiente pra mostrar qualquer peça"): vídeo
+   mais comprido não é recusado — a pessoa escolhe o pedaço e o painel corta.
+   ------------------------------------------------------------ */
+var VF=null;                       // o vídeo que está sendo preparado na ficha aberta: {p, etapa, salvar}
+var VF_SEG=15,VF_FOLGA=0.5;        // duração máxima; a folga é do celular, que grava "15 s" com uns quadros a mais
+var VF_LEVE=3*1048576;             // até aqui nem mexe (vídeo que passou pelo WhatsApp)
+var VF_ORIGINAL_PC=500*1048576,VF_ORIGINAL_CEL=300*1048576;   // o arquivo inteiro cabe na memória
+var VF_PARADO=45000;               // sem andar por esse tempo = travou
+function videoNaFicha(){return !!VF;}
+function largarVideoDaFicha(){VF=null;pintarSalvarDaFicha();}
+async function videoDaFicha(f){
+  const eu=VF={p:0,etapa:'leve',salvar:false},valeu=()=>VF===eu&&dlgProduto.open;
+  renderMidiaProduto();
+  try{
+    const dur=await medirVideoDaFicha(f);let corte=null;
+    if(!valeu())return;
+    if(dur.seg>VF_SEG+VF_FOLGA){
+      if(f.size>vfOriginalMax())throw vfGrande(f);
+      if(!dur.abre||!(await videoLeveFunciona()))throw vfComprido(dur.seg);
+      if(!valeu())return;
+      const de=await escolherTrecho(f,dur.seg);
+      if(!valeu())return;
+      if(de===null){removerVideoProduto();return;}
+      corte={de,seg:VF_SEG};
+    }
+    const arq=await videoParaSubir(f,p=>{if(!valeu())return false;eu.p=p;pintarVideoDaFicha();},dur.abre?dur.seg:0,corte);
+    if(!valeu())return;
+    eu.etapa='envio';renderMidiaProduto();pintarSalvarDaFicha();
+    const url=await guardarMidia(await lerComoTexto(arq),'produtos');
+    if(!valeu())return;
+    VF=null;prodVideo=url;renderMidiaProduto();pintarSalvarDaFicha();
+    if(eu.salvar)salvarProduto();
+    else toast(arq===f?'Vídeo enviado ✓':'Vídeo enviado ✓ — ficou com '+(corte?VF_SEG+' segundos e ':'')+mbCurto(arq.size));
+  }catch(e){
+    if(VF!==eu)return;                    // tirou o vídeo ou abriu outra peça
+    VF=null;
+    if(!dlgProduto.open)return;
+    renderMidiaProduto();pintarSalvarDaFicha();
+    avisar((e&&e.msg)||'Não deu para enviar o vídeo. Tente de novo.',{titulo:(e&&e.titulo)||'Vídeo não enviado'});
+  }
+}
+function lerComoTexto(b){return new Promise((ok,ruim)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ruim(erroDeVideo('Não deu para abrir este vídeo.'));r.readAsDataURL(b);});}
+/* o que vai para a nuvem: o próprio arquivo, quando já é leve, ou a versão leve dele */
+async function videoParaSubir(f,andou,dur,corte){
+  const max=VIDEO_MAX_MB*1048576,cabe=f.size<=max;
+  if(corte){
+    let c=null;
+    try{c=await comVigia(anda=>diminuirVideo(f,p=>anda()?andou(p):false,corte));}catch(e){if(e&&e.tipo==='parou')throw e;}
+    if(c&&c.size<=max)return c;
+    throw {tipo:'corte',titulo:'Não deu para cortar o vídeo',msg:'Este aparelho não conseguiu cortar o vídeo.\n\n'+VF_CORTAR_FORA};
+  }
+  if(f.size<=VF_LEVE)return f;
+  if(!dur||f.size<=videoLeveEstimado(dur)*1.3||f.size>vfOriginalMax()||!(await videoLeveFunciona())){
+    if(cabe)return f;                     // já é leve, ou este navegador não consegue mexer nele
+    throw vfGrande(f);
+  }
+  try{
+    const leve=await comVigia(anda=>diminuirVideo(f,p=>anda()?andou(p):false));
+    if(leve.size<f.size*0.9&&leve.size<=max)return leve;
+  }catch(e){if(e&&e.tipo==='parou')throw e;}   // não conseguiu: se couber, sobe do jeito que veio
+  if(cabe)return f;
+  throw vfGrande(f);
+}
+function vfOriginalMax(){return vlNoToque()?VF_ORIGINAL_CEL:VF_ORIGINAL_PC;}
+/* {seg, abre}: quanto dura e se este navegador abre o vídeo (se não abre, a duração sai do índice do arquivo) */
+async function medirVideoDaFicha(f){
+  let url='',seg=0;
+  try{url=URL.createObjectURL(f);seg=await duracaoDoVideo(url);}catch(e){}finally{if(url)URL.revokeObjectURL(url);}
+  if(seg>0)return {seg,abre:true};
+  try{if(f.size<=VIDEO_MAX_MB*1048576){const t=trilhaMp4(new Uint8Array(await f.arrayBuffer()),'vide');if(t)seg=t.dur-t.inicio/t.rel;}}catch(e){}
+  return {seg:seg>0?seg:0,abre:false};
+}
+var VF_CORTAR_FORA='Corte na galeria do celular (abra o vídeo e toque em Editar) ou grave de novo, com até 15 segundos.';
+function vfComprido(seg){return {tipo:'comprido',titulo:'Vídeo comprido demais',msg:'Este vídeo tem '+duracaoPorExtenso(seg)+', e o limite é '+VF_SEG+' segundos.\n\n'+VF_CORTAR_FORA};}
+function vfGrande(f){return {tipo:'grande',titulo:'Vídeo grande demais',msg:textoVideoGrande(f.size)};}
+function duracaoPorExtenso(seg){const s=Math.round(seg);return s<60?s+' segundos':Math.floor(s/60)+' min'+(s%60?' e '+s%60+' s':'');}
+/* ---------- a janela que escolhe os 15 segundos ----------
+   A barra é o vídeo inteiro; o pedaço dourado é o que vai para a loja. Devolve o segundo em que
+   começa, ou null se desistiu. */
+var TRECHO=null;
+function relogioCurto(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function escolherTrecho(f,seg){
+  return new Promise(ok=>{
+    if(TRECHO)trechoFim(null);
+    const v=$('trVideo'),r=$('trBarra'),url=URL.createObjectURL(f);
+    TRECHO={ok,url,seg,de:0};
+    $('trTexto').textContent='Este vídeo tem '+duracaoPorExtenso(seg)+' e a loja mostra até '+VF_SEG+'. Arraste a barra para escolher o pedaço.';
+    r.max=Math.max(0.1,seg-VF_SEG).toFixed(1);r.value=0;
+    v.muted=true;v.src=url;
+    if(!$('dlgTrecho').open)$('dlgTrecho').showModal();
+    trechoMedir();trechoPintar();v.play().catch(()=>{});
+  });
+}
+/* a largura do pedaço dourado = 15 segundos na escala da barra */
+function trechoMedir(){if(!TRECHO)return;const r=$('trBarra');r.style.setProperty('--jan',Math.max(44,Math.round(r.clientWidth*Math.min(1,VF_SEG/TRECHO.seg)))+'px');}
+function trechoPintar(){
+  const a=relogioCurto(TRECHO.de),b=relogioCurto(Math.min(TRECHO.seg,TRECHO.de+VF_SEG));
+  $('trQual').textContent='De '+a+' a '+b;$('trBarra').setAttribute('aria-valuetext','de '+a+' a '+b);
+}
+function trechoArrastou(){
+  if(!TRECHO)return;
+  TRECHO.de=Math.max(0,+$('trBarra').value||0);trechoPintar();
+  const v=$('trVideo');v.pause();if(!v.seeking)v.currentTime=TRECHO.de;
+}
+function trechoSoltou(){if(!TRECHO)return;const v=$('trVideo');v.currentTime=TRECHO.de;v.play().catch(()=>{});}
+/* fica repetindo só o pedaço escolhido */
+function trechoTocou(){
+  if(!TRECHO)return;const v=$('trVideo');
+  if(!v.paused&&(v.currentTime>=TRECHO.de+VF_SEG||v.currentTime<TRECHO.de-0.5)||v.ended){v.currentTime=TRECHO.de;v.play().catch(()=>{});}
+}
+function trechoFim(de){
+  const T=TRECHO;if(!T)return;TRECHO=null;
+  const v=$('trVideo');v.pause();v.removeAttribute('src');try{v.load();}catch(e){}URL.revokeObjectURL(T.url);
+  if($('dlgTrecho').open)$('dlgTrecho').close();
+  T.ok(de);
+}
+function trechoUsar(){if(TRECHO)trechoFim(TRECHO.de);}
+window.addEventListener('resize',()=>trechoMedir());
+/* o celular pode "congelar" o navegador no meio (troca de app, pouca memória): não espera para sempre */
+async function comVigia(fazer){
+  let ult=Date.now(),travou=false,rel;
+  const vigia=new Promise((_,ruim)=>{rel=setInterval(()=>{if(Date.now()-ult>VF_PARADO){travou=true;ruim(erroDeVideo('O vídeo travou no meio.'));}},2000);});
+  try{return await Promise.race([fazer(()=>{ult=Date.now();return !travou;}),vigia]);}
+  finally{clearInterval(rel);}
+}
+function textoVideoGrande(bytes){
+  const mb=(bytes/1048576).toFixed(1).replace('.',',');
+  return 'Este vídeo tem '+mb+' MB e o limite é '+VIDEO_MAX_MB+' MB. Não deu para deixar ele mais leve neste aparelho.\n\n'
+    +'O que fazer:\n'
+    +'• Grave mais curto — até 15 segundos já mostram bem a peça.\n'
+    +'• Na câmera do celular, grave em 1080p ou 720p (4K pesa muito).\n'
+    +'• Ou mande o vídeo para você mesma no WhatsApp e salve de volta: ele chega comprimido.';
+}
+function videoDaFichaHTML(){
+  const envio=VF.etapa==='envio';
+  return `<div class="midia-slot vf"><b id="vfP">${envio?'↑':Math.round(VF.p*100)+'%'}</b><span>${envio?'enviando…':'deixando leve…'}</span>
+    <div class="es-anda"><i id="vfB" style="width:${envio?100:Math.round(VF.p*100)}%"></i></div>
+    <button type="button" class="rm" aria-label="Cancelar o vídeo" onclick="removerVideoProduto()">✕</button></div>
+    <p class="mut es-nota">Pode ir preenchendo o resto. Só não saia do painel até o vídeo terminar.</p>`;
+}
+function pintarVideoDaFicha(){
+  if(!VF)return;
+  const t=Math.round(VF.p*100)+'%',a=$('vfP'),b=$('vfB');
+  if(a&&a.textContent!==t){a.textContent=t;if(b)b.style.width=t;if(VF.salvar)pintarSalvarDaFicha();}
+}
+/* tocou em Salvar antes de o vídeo terminar: a peça é salva sozinha no fim */
+function segurarSalvarDaFicha(){
+  if(!VF)return false;
+  if(!VF.salvar){VF.salvar=true;pintarSalvarDaFicha();toast('A peça vai ser salva assim que o vídeo terminar');return true;}
+  const eu=VF;
+  confirmar('O vídeo ainda não terminou.\n\nQuer salvar a peça agora, sem o vídeo? Dá para pôr depois.',{titulo:'Vídeo a caminho',ok:'Salvar sem o vídeo'},
+    ()=>{if(VF!==eu)return;                 // terminou enquanto ela lia: já foi salva
+      largarVideoDaFicha();renderMidiaProduto();salvarProduto();});
+  return true;
+}
+function pintarSalvarDaFicha(){
+  const b=$('pBtSalvar');if(!b)return;
+  b.textContent=VF&&VF.salvar?(VF.etapa==='envio'?'Enviando o vídeo…':'Esperando o vídeo… '+Math.round(VF.p*100)+'%'):PROD_DA_VENDA?'Usar nesta venda':'Salvar';
 }
 
 /* ------------------------------------------------------------
@@ -25008,7 +25287,7 @@ async function conferirEspaco(){
   const l=lojaId(),r=await lerLimiteDoEspaco();
   if(r&&+r.limite>0&&l===lojaId()){const antes=espacoUsadoPc();anotarEspaco(+r.usado||0,+r.limite);if(espacoUsadoPc()>=90&&antes<90&&ui.tab==='produtos')renderProdutos();}
 }
-function espNoComputador(){try{return !matchMedia('(pointer:coarse)').matches;}catch(e){return true;}}
+function espNoComputador(){return !vlNoToque();}
 /* a duração vem só do começo do arquivo: não baixa o vídeo inteiro */
 function duracaoDoVideo(url){
   return new Promise(ok=>{
