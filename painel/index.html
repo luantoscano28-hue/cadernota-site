@@ -47,6 +47,7 @@
   --info-bg:#E6EEF6; --info-ln:#C5D6E8; --info-tx:#244B72;
   --cob-bg:#FBE7E1; --cob-ln:#EDBFB3; --cob-tx:#8E2F1C;
   --ouro:var(--acento); --ouro2:var(--acento2);
+  --mesa1:#7A5A3C; --mesa2:#4B3524; --mesa-tx:#FBF3E0;
 }
 /* escuro: a mesma caderneta à noite — papel quente e escuro, não cinza frio */
 :root[data-aparencia="escuro"]{
@@ -72,6 +73,7 @@
   --bd-fv-bg:#5A1512; --bd-fv-tx:#FF8580; --bd-fv-ln:#A83E39;
   --bd-off-bg:#3A2320; --bd-off-tx:#E2938E;
   --info-bg:#1D2F42; --info-ln:#2F4A6B; --info-tx:#BCD8F2;
+  --mesa1:#3A2B1D; --mesa2:#17110B;
   --cob-bg:#42201F; --cob-ln:#7E3734; --cob-tx:#FFB3AF;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -500,6 +502,8 @@ dialog::backdrop{background:rgba(20,18,12,.55)}
 .multi-pop label:hover{background:var(--painel3)}
 .multi-pop input[type=checkbox]{accent-color:var(--acento);margin:0}
 .multi-topo,.multi-fundo,.multi-pronto{display:none}
+.cad-rep{margin:0 0 .7rem}
+.cad-rep>span{flex:1;min-width:0}
 .multi-pop .multi-nome{flex:1;min-width:0;overflow-wrap:anywhere}
 .multi-pop label .ac-lapis{margin:-.3rem 0}
 /* coleções: etiquetas marcáveis no formulário do produto */
@@ -659,30 +663,55 @@ tr.zerado:hover td{opacity:1}
   .menu-acoes button{padding:.85rem .7rem;font-size:1rem}
 }
 /* ---- tela de entrada (nuvem) ---- */
-.login-fundo{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;padding:1rem;overflow:auto}
-.login-caixa{background:var(--painel);border:1px solid var(--borda);border-radius:14px;padding:1.6rem;width:100%;max-width:340px;display:flex;flex-direction:column;gap:.7rem;box-shadow:var(--sombra2);margin:auto}
+.login-fundo{position:fixed;inset:0;z-index:9000;background:var(--painel);display:flex;flex-direction:column;overflow:auto}
+.login-fundo[hidden]{display:none}
+/* v71: o desenho em cima (cheio na escolha; só a marca e o topo do caderno quando há campo para preencher, por causa do teclado) */
+.lg-arte{position:relative;flex:1 0 13rem;min-height:0;overflow:hidden;color:var(--mesa-tx);
+  background:repeating-linear-gradient(176deg,rgba(0,0,0,0) 0 74px,rgba(0,0,0,.14) 75px 76px,rgba(0,0,0,0) 78px 92px),radial-gradient(120% 110% at 30% 8%,var(--mesa1),var(--mesa2))}
+.login-fundo.campos .lg-arte{flex:0 0 calc(8.6rem + env(safe-area-inset-top))}
+.lg-nome{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:.75rem;padding-top:calc(1.5rem + env(safe-area-inset-top))}
+.lg-nome b{font-family:var(--serif,Literata,Georgia,serif);font-weight:600;font-size:2.25rem;letter-spacing:-.01em;line-height:1}
+.lg-nome .logo-cad{width:3.25rem;height:3.25rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.lg-caderno{position:absolute;left:50%;top:calc(5.4rem + env(safe-area-inset-top));width:min(100%,430px);height:auto;transform:translateX(-50%);display:block;overflow:visible}
+.lg-papel{filter:drop-shadow(0 14px 14px rgba(0,0,0,.42))}
+.lg-lapis{filter:drop-shadow(0 8px 6px rgba(0,0,0,.4))}
+.lg-mao{font:600 28px Caveat,"Segoe Print","Comic Sans MS",cursive;fill:#2F4E78}
+.lg-fiado{font-size:24px;fill:#B2452E}
+.login-caixa{position:relative;z-index:1;background:var(--painel);border-radius:28px 28px 0 0;margin-top:-28px;padding:1.8rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:.7rem;box-shadow:0 -14px 34px -18px rgba(0,0,0,.4)}
+.login-fundo.campos .login-caixa{flex:1 0 auto}
+.login-caixa[hidden]{display:none}
+.login-caixa>*{width:100%;max-width:380px;margin-left:auto!important;margin-right:auto!important}
+@media(min-width:760px){   /* computador e tablet: o desenho à esquerda, a entrada à direita */
+  .login-fundo{flex-direction:row;align-items:flex-start}
+  .login-fundo .lg-arte,.login-fundo.campos .lg-arte{flex:1.15 1 0;position:sticky;top:0;height:100%}
+  .lg-nome{padding-top:max(1.5rem,6vh)}
+  .lg-nome b{font-size:2.8rem}
+  .lg-nome .logo-cad{width:4rem;height:4rem}
+  .lg-caderno{top:max(6.4rem,17vh);width:min(88%,58vh)}
+  .login-caixa,.login-fundo.campos .login-caixa{flex:1 1 0;min-height:100%;margin:0 0 0 -28px;border-radius:28px 0 0 28px;padding:3.2rem 2rem 2rem;justify-content:center;box-shadow:-14px 0 34px -18px rgba(0,0,0,.4)}
+}
 /* o cartão de perguntas da entrada (convite, dados de outra loja, link vencido — part7) */
-#loginRecado{max-width:420px}
 #lrTxt{display:flex;flex-direction:column;gap:.6rem;line-height:1.5;overflow-wrap:anywhere}
 #lrTxt p{margin:0}
 #lrBts{display:flex;flex-direction:column;gap:.55rem;margin-top:.3rem}
 #lrBts .bt{white-space:normal;min-height:2.8rem}
 .lr-atencao{color:var(--laranja)}
-.login-caixa h2{margin:0;font-size:1.3rem;color:var(--texto)}
+.login-caixa h2{margin:0;font-size:1.5rem;color:var(--texto);text-align:center}
 .login-caixa p{margin:0 0 .3rem}
-.login-marca{display:flex;justify-content:center;margin-bottom:.4rem}
 .logo-cad{width:64px;height:64px;display:block;filter:drop-shadow(0 4px 10px var(--brilho))}
 .login-erro{background:rgba(178,69,46,.1);border:1px solid var(--vermelho);color:var(--vermelho);border-radius:8px;padding:.5rem .7rem;font-size:.82rem}
 .login-erro.ok{background:color-mix(in srgb,var(--verde) 10%,transparent);border-color:var(--verde);color:var(--verde)}
 .login-caixa .bt{padding:.6rem}
 .login-google{display:flex;align-items:center;justify-content:center;gap:.55rem}
 /* v65: entrar em dois passos (escolhe Google ou e-mail; os campos só aparecem para quem escolheu e-mail) */
-#formLogin{position:relative;gap:.85rem}
+#formLogin{gap:.85rem}
 #formLogin h2,#formLogin>p{text-align:center}
 #formLogin .bt{min-height:2.95rem;font-size:1rem}
+#loginVolta:not([hidden])~h2{margin-top:1.15rem}
+#formCadastro h2+p,#formSenhaNova h2+p{text-align:center}
 .login-passo{display:flex;flex-direction:column;gap:.95rem}
 #loginEscolha{margin-top:.35rem}
-.login-volta{position:absolute;left:.7rem;top:.7rem;padding:.5rem .6rem;border:0;background:none;color:var(--texto2);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.login-volta{position:absolute;left:.7rem;top:.7rem;width:auto!important;margin:0!important;padding:.5rem .6rem;border:0;background:none;color:var(--texto2);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
 .login-esqueci{text-align:center;font-size:.9rem}
 .login-caixa .login-pe{margin:.35rem 0 0;font-size:.92rem;color:var(--texto2)}
 .login-pe a,.cad-aceite a{color:var(--ouro2);font-weight:700}
@@ -1310,9 +1339,10 @@ main.larga{max-width:1480px}
   box-shadow:0 0 0 2px var(--acento) inset}
 .midia-slot .ed{position:absolute;top:2px;left:2px;background:#000a;color:#fff;border:none;
   border-radius:6px;width:20px;height:20px;font-size:.7rem;line-height:1;cursor:pointer}
-.midia-slot[draggable=true]{cursor:grab}
-.midia-slot.arrastando{opacity:.4;cursor:grabbing}
-.midia-slot.alvo{border-color:var(--acento);box-shadow:0 0 0 2px var(--acento) inset}
+.midia-slot[data-ord]{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s}
+.midia-slot[data-ord] img{pointer-events:none}   /* segurar a foto abriria o menu "salvar imagem" do celular */
+.midia-slot.arrastando{z-index:5;cursor:grabbing;opacity:.94;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:none}
+.midia-slot.vaga{outline:3px dashed var(--acento);outline-offset:2px}
 .barra-armaz{height:8px;background:var(--painel3);border-radius:5px;overflow:hidden;margin:.3rem 0}
 .barra-armaz>i{display:block;height:100%;background:var(--ouro)}
 
@@ -2250,11 +2280,33 @@ try{
 </div>
 <!-- tela de entrada: só aparece quando a nuvem está ligada e não há sessão salva -->
 <div id="telaLogin" class="login-fundo" hidden>
+  <!-- v71 (rascunho C, escolhido pelo Luan em 26/12, com a tela do iFood de exemplo): em cima o desenho — um caderno com
+       vendas anotadas —, embaixo a entrada. No computador ficam lado a lado. As palavras usam a letra Caveat, buscada
+       só quando esta tela aparece (part7, letraDoCaderno) -->
+  <div class="lg-arte" id="lgArte">
+    <div class="lg-nome"><svg class="logo-cad" viewBox="0 0 512 512" aria-hidden="true"><use href="#marcaCaderneta"/></svg><b>Cadernota</b></div>
+    <svg class="lg-caderno" viewBox="0 0 390 560" aria-hidden="true">
+      <defs>
+        <linearGradient id="lgPapel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF6"/><stop offset="1" stop-color="#F5EFDF"/></linearGradient>
+        <linearGradient id="lgMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#777"/><stop offset=".45" stop-color="#F4F4F4"/><stop offset="1" stop-color="#666"/></linearGradient>
+        <linearGradient id="lgLapis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D27C"/><stop offset=".5" stop-color="#E0AC47"/><stop offset="1" stop-color="#B27F25"/></linearGradient>
+        <g id="lgAnel"><circle r="4.6" fill="#3B2C1C"/><path d="M0 0C-8-13-6-30 2-28" fill="none" stroke="url(#lgMetal)" stroke-width="3.8" stroke-linecap="round"/></g>
+      </defs>
+      <g transform="rotate(-5 195 270)">
+        <rect class="lg-papel" x="22" y="26" width="346" height="496" rx="12" fill="url(#lgPapel)"/>
+        <path d="M22 88h346M22 128h346M22 168h346M22 208h346M22 248h346M22 288h346M22 328h346M22 368h346M22 408h346M22 448h346M22 488h346" stroke="#B7CDE0" stroke-width="1.3"/>
+        <path d="M66 26v496" stroke="#E79C8E" stroke-width="1.5"/>
+        <use href="#lgAnel" x="46" y="41"/><use href="#lgAnel" x="73" y="41"/><use href="#lgAnel" x="100" y="41"/><use href="#lgAnel" x="127" y="41"/><use href="#lgAnel" x="154" y="41"/><use href="#lgAnel" x="181" y="41"/><use href="#lgAnel" x="208" y="41"/><use href="#lgAnel" x="235" y="41"/><use href="#lgAnel" x="262" y="41"/><use href="#lgAnel" x="289" y="41"/><use href="#lgAnel" x="316" y="41"/><use href="#lgAnel" x="343" y="41"/>
+        <g class="lg-mao"><text x="78" y="81">Bolsa</text><text x="172" y="81">R$ 120</text><text x="78" y="121">Colar</text><text x="172" y="121">R$ 89</text><text x="78" y="161">Perfume</text><text x="172" y="161">R$ 75</text><text x="78" y="201">Blusa</text><text x="172" y="201">R$ 60</text><text x="78" y="241">Brinco</text><text x="172" y="241">R$ 35</text><text class="lg-fiado" textLength="100" lengthAdjust="spacingAndGlyphs" x="250" y="161">fiado dia 10</text></g>
+        <path d="M262 72l6 7 12-17M262 112l6 7 12-17M262 192l6 7 12-17M262 232l6 7 12-17" fill="none" stroke="#2D8A57" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g class="lg-lapis" transform="translate(160 288) rotate(38)"><path d="M0 0 30-10v20z" fill="#EBCBA0"/><path d="M0 0 11-3.7v7.4z" fill="#26211A"/><path d="M30-10h150v20H30z" fill="url(#lgLapis)"/><path d="M180-10h16v20h-16z" fill="#BDBDBD"/><rect x="196" y="-10" width="16" height="20" rx="5" fill="#D98476"/></g>
+    </svg>
+  </div>
   <form class="login-caixa" id="formLogin" onsubmit="event.preventDefault();fazerLogin()">
     <button type="button" class="login-volta" id="loginVolta" onclick="loginPasso('escolha')" hidden>‹ Voltar</button>
-    <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
-    <h2 id="loginTit">Cadernota</h2>
-    <p class="mut" id="loginSub">Entre para acessar seus dados</p>
+    <h2 id="loginTit">Que bom te ver</h2>
+    <p class="mut" id="loginSub">Entre para acessar a sua loja</p>
     <div class="login-erro" id="loginErro" hidden></div>
     <!-- v65 (o Luan: "o Google ou e-mail; aí, depois que clicar em e-mail, pede e-mail e senha"): 1º passo, com
          o que entrar. Só existe quando o Google está ligado na conta do banco (part7, conferirGoogle); sem ele a
@@ -2283,7 +2335,6 @@ try{
 
   <!-- criar conta: só o essencial, o resto se configura depois -->
   <form class="login-caixa" id="formCadastro" onsubmit="event.preventDefault();criarConta()" hidden>
-    <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
     <h2>Criar minha conta</h2>
     <p class="mut">14 dias para testar, sem cartão.</p>
     <button class="bt login-google" type="button" id="cadGoogle" hidden onclick="entrarComGoogle(true)"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Criar com a conta do Google</span></button>
@@ -2312,7 +2363,6 @@ try{
 
   <!-- voltou do link "Esqueci minha senha" (part7, mostrarSenhaNova): só troca a senha, não abre a loja -->
   <form class="login-caixa" id="formSenhaNova" onsubmit="event.preventDefault();salvarSenhaNova()" hidden>
-    <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
     <h2>Criar senha nova</h2>
     <p class="mut">Para a conta <b id="snEmail"></b></p>
     <label class="campo">Senha nova <small class="mut">no mínimo 8 caracteres</small>
@@ -2326,7 +2376,6 @@ try{
 
   <!-- uma pergunta no lugar do formulário: convite, dados de outra loja, confirmar o e-mail (part7, recadoNaEntrada) -->
   <div class="login-caixa" id="loginRecado" role="dialog" aria-labelledby="lrTit" hidden>
-    <div class="login-marca"><svg class="logo-cad" viewBox="0 0 512 512" role="img" aria-label="Cadernota"><use href="#marcaCaderneta"/></svg></div>
     <h2 id="lrTit"></h2>
     <div id="lrTxt"></div>
     <div id="lrBts"></div>
@@ -2686,7 +2735,7 @@ try{
         <div id="pMidia" class="midia-grade"></div>
         <input type="file" id="pFotoInput" accept="image/*" hidden onchange="addFotoProduto(this)">
         <input type="file" id="pVideoInput" accept="video/*" hidden onchange="addVideoProduto(this)">
-        <p class="mut p-midia-dica">💡 Arraste as fotos para mudar a ordem — a primeira é a capa. Vídeo: pode ser direto da câmera, com até 15 segundos — o painel deixa leve sozinho. Se for mais comprido, você escolhe o pedaço.</p>
+        <p class="mut p-midia-dica">💡 Arraste a foto para o lado para mudar a ordem — a primeira é a capa. Vídeo: pode ser direto da câmera, com até 15 segundos — o painel deixa leve sozinho. Se for mais comprido, você escolhe o pedaço.</p>
       </div>
     </div>
   </section>
@@ -3420,8 +3469,9 @@ function arrastarOrdem(ev,fila,aoSoltar,aoTocar){
     alvo.removeEventListener('pointermove',mover);alvo.removeEventListener('pointerup',soltar);alvo.removeEventListener('pointercancel',soltar);
     alvo.classList.remove('arrastando');alvo.style.transform='';
     itens.forEach(e=>e.classList.remove('vaga'));
+    if(ev2&&ev2.type==='pointercancel')return;   // o navegador tomou o dedo para rolar a tela: não muda nada
     if(mexeu&&para!==de)aoSoltar(de,para);
-    else if(!mexeu&&aoTocar&&!(ev2&&ev2.type==='pointercancel'))aoTocar(de);
+    else if(!mexeu&&aoTocar)aoTocar(de);
   };
   alvo.addEventListener('pointermove',mover);alvo.addEventListener('pointerup',soltar);alvo.addEventListener('pointercancel',soltar);
 }
@@ -3634,8 +3684,8 @@ function avisar(texto,op){
 function confirmar(texto,op,sim,nao){
   op=op||{};
   if(caixaModoTeste()){if(window.confirm(texto)){if(sim)sim();}else if(nao)nao();return;}
-  caixaAbrir({titulo:op.titulo||'Confirmar',texto,html:op.html,ok:op.ok||'Confirmar',cancelar:op.cancelar,perigo:!!op.perigo,
-    fim:r=>{if(r){if(sim)sim();}else if(nao)nao();}});
+  caixaAbrir({titulo:op.titulo||'Confirmar',texto,html:op.html,ok:op.ok||'Confirmar',cancelar:op.cancelar,perigo:!!op.perigo,esc:op.esc,
+    fim:r=>{if(r){if(sim)sim();}else if(r!==null&&nao)nao();}});   // v70: com esc:null, o Esc só fecha (não vale como "não")
 }
 function confirmarP(texto,op){return new Promise(r=>confirmar(texto,op,()=>r(true),()=>r(false)));}
 function pedir(op,feito,desistiu){
@@ -4262,7 +4312,9 @@ function aplicarAparencia(){
   const ef=aparenciaEfetiva();
   try{document.documentElement.setAttribute('data-aparencia',ef);}catch(e){}
   const t=$('btAparenciaTxt');if(t)t.textContent=ef==='escuro'?'Modo claro':'Modo escuro';
-  const cor=document.querySelector('meta[name="theme-color"]');if(cor)cor.setAttribute('content',ef==='escuro'?'#1A1812':'#FBFAF6');
+  const cor=document.querySelector('meta[name="theme-color"]');
+  const tl=$('telaLogin'),entrando=tl&&!tl.hidden;   // v71: na tela de entrar, a cor da mesa do desenho
+  if(cor)cor.setAttribute('content',entrando?(ef==='escuro'?'#35281B':'#715338'):ef==='escuro'?'#1A1812':'#FBFAF6');
 }
 function trocarAparencia(v){
   try{localStorage.setItem(LS_APARENCIA,APARENCIAS.some(x=>x[0]===v)?v:'claro');}catch(e){}
@@ -4758,7 +4810,7 @@ function painelCadastro(qual){
     const lista=cfg.colecoes||[];
     const nUso=id=>(dados.produtos||[]).filter(p=>(p.colecaoIds||[]).indexOf(id)>=0).length;
     const comCara=lista.filter(x=>x.texto||x.banner).length;
-    return `<div class="painel"><h3>Coleções</h3>
+    return `<div class="painel"><h3>Coleções</h3>${repetidosCadHTML('colecoes')}
       <p class="mut" style="font-size:.82rem;margin-bottom:.6rem">Agrupamentos que você inventa pra vender melhor — <b>Coleção Black</b>, <b>Coleção Rubi</b>, <b>Dia das Mães</b>... Um produto pode estar em <b>várias</b> ao mesmo tempo, e a coleção é independente do material (Aço, Folheado...).</p>
       <ul class="cfg-lista">${emOrdem(lista).map(x=>`<li>
         <span class="nm"><b>${esc(x.nome)}</b>
@@ -4774,15 +4826,16 @@ function painelCadastro(qual){
     const lista=(qual==='canaisVenda'?canaisVenda():cfg[qual])||[];const rot={categorias:'categoria',tipos:'tipo',locais:'local',canaisVenda:'canal'}[qual];
     const titulo={categorias:'Categorias',tipos:'Tipos',locais:'Locais',canaisVenda:'Canais de venda'}[qual];
     return `<div class="painel"><h3>${titulo}${qual==='canaisVenda'?' '+ajuda('Onde a venda aconteceu: no presencial, pelo site, pelo WhatsApp, numa feira… Cada venda escolhe o canal (o padrão é o primeiro) e o Resumo mostra quanto cada canal vendeu no mês. As vendas do site entram sozinhas no canal do site.'):''}</h3>
-      <ul class="cfg-lista">${(qual==='canaisVenda'?lista:emOrdem(lista)).map(x=>`<li><span class="nm">${esc(x.nome)}</span>
+      ${CAMPO_CAD[qual]?repetidosCadHTML(qual):''}<ul class="cfg-lista">${(qual==='canaisVenda'?lista:emOrdem(lista)).map(x=>`<li><span class="nm">${esc(x.nome)}</span>
         <button class="bt mini" onclick="editarCadItem('${qual}','${x.id}')">✎</button>
         <button class="bt mini perigo" onclick="removerCadItem('${qual}','${x.id}')">✕</button></li>`).join('')||'<li class="mut">Nenhum ainda.</li>'}</ul>
       <div class="cfg-add"><input id="addNome" placeholder="${qual==='categorias'?'Nova':'Novo'} ${rot}..." onkeydown="if(event.key==='Enter'){addCadItem('${qual}');}"><button class="bt primario" onclick="addCadItem('${qual}')">Adicionar</button></div></div>`;
   }
   if(qual==='fornecedores'){
-    return `<div class="painel"><h3>Fornecedores</h3>
-      <div class="rolagem"><table><tr><th>Nome</th><th>Contato</th><th>Obs</th><th></th></tr>
-      ${emOrdem(cfg.fornecedores).map(f=>`<tr><td>${esc(f.nome)}</td><td>${esc(f.contato||'')}</td><td>${esc(f.obs||'')}</td>
+    const temC=cfg.fornecedores.some(f=>f.contato),temO=cfg.fornecedores.some(f=>f.obs);   // v70: coluna vazia empurrava o ✕ para fora no celular
+    return `<div class="painel"><h3>Fornecedores</h3>${repetidosCadHTML('fornecedores')}
+      <div class="rolagem"><table><tr><th>Nome</th>${temC?'<th>Contato</th>':''}${temO?'<th>Obs</th>':''}<th></th></tr>
+      ${emOrdem(cfg.fornecedores).map(f=>`<tr><td>${esc(f.nome)}</td>${temC?`<td>${esc(f.contato||'')}</td>`:''}${temO?`<td>${esc(f.obs||'')}</td>`:''}
         <td class="acoes"><button class="bt mini" onclick="editarForn('${f.id}')">✎</button><button class="bt mini perigo" onclick="removerCadItem('fornecedores','${f.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="centro">Nenhum.</td></tr>'}
       </table></div>
       <div class="cfg-add"><input id="addNome" placeholder="Novo fornecedor..."><button class="bt primario" onclick="addForn()">Adicionar</button></div></div>`;
@@ -4884,7 +4937,8 @@ function addCadItem(qual){
   const item={id:novoId(),nome:nm};
   // coleção nasce com os campos da vitrine, mesmo criada pelo atalho
   if(qual==='colecoes'){item.texto='';item.banner='';}
-  (qual==='canaisVenda'?listaCanaisVenda():C()[qual]).push(item);salvar();renderConfig();
+  const poe=()=>{(qual==='canaisVenda'?listaCanaisVenda():C()[qual]).push(item);salvar();renderConfig();};
+  if(qual==='canaisVenda')poe();else conferirNomeNovo(qual,nm,poe);
 }
 function editarCadItem(qual,id){
   const it=acha(qual==='canaisVenda'?listaCanaisVenda():C()[qual],id);if(!it)return;
@@ -4940,7 +4994,7 @@ function removerCadItem(qual,id){
     C()[qual]=C()[qual].filter(x=>x.id!==id);salvar();renderConfig();
   });
 }
-function addForn(){const nm=$('addNome').value.trim();if(!nm)return;C().fornecedores.push({id:novoId(),nome:nm,contato:'',obs:''});salvar();renderConfig();}
+function addForn(){const nm=$('addNome').value.trim();if(!nm)return;conferirNomeNovo('fornecedores',nm,()=>{C().fornecedores.push({id:novoId(),nome:nm,contato:'',obs:''});salvar();renderConfig();});}
 function editarForn(id){
   const f=acha(C().fornecedores,id);if(!f)return;
   pedir({titulo:'Fornecedor',campos:[
@@ -4951,7 +5005,7 @@ function editarForn(id){
     corrigirCadastro('fornecedores',id,v.nome,()=>renderConfig());
   });
 }
-function addConta(){const nm=$('addNome').value.trim();if(!nm)return;C().contas.push({id:novoId(),nome:nm,tipo:$('addTipo').value});salvar();renderConfig();}
+function addConta(){const nm=$('addNome').value.trim(),tipo=$('addTipo').value;if(!nm)return;conferirNomeNovo('contas',nm,()=>{C().contas.push({id:novoId(),nome:nm,tipo});salvar();renderConfig();});}
 function taxaLida(n){return Math.max(0,Math.min(100,isNaN(n)?0:+n));}
 function diasLidos(n){return Math.max(0,Math.round(isNaN(n)?0:+n));}
 /* conta que recebe o dinheiro: lista com o nome (antes era "digite o número") */
@@ -5573,9 +5627,9 @@ function aplicarCorrecaoCad(qual,id,nome,junta){
   refazerListasCad(qual,id,junta.id);
 }
 /* confere se é repetido, pergunta, grava (direto ou pelo banco) e chama feito(idQueFicou) */
-function corrigirCadastro(qual,id,nomeNovo,feito){
+function corrigirCadastro(qual,id,nomeNovo,feito,com){
   const it=acha(C()[qual]||[],id),nome=String(nomeNovo||'').replace(/\s+/g,' ').trim();if(!it||!nome)return;
-  const outro=gemeoCad(qual,id,nome),rot=ROT_CAD[qual],f=qual==='colecoes';   // f: "a coleção"
+  const outro=com||gemeoCad(qual,id,nome),rot=ROT_CAD[qual],f=qual==='colecoes';   // f: "a coleção"
   const grava=junta=>{
     const fim=()=>{
       const velho=it.nome;aplicarCorrecaoCad(qual,id,nome,junta);salvar();
@@ -5600,6 +5654,46 @@ function corrigirPelaLista(qual,selId,id){
     dica:g?(qual==='colecoes'?'já existe outra "'+g.nome+'" — ao salvar, dá para juntar as duas':'já existe outro "'+g.nome+'" — ao salvar, dá para juntar os dois'):'muda em todas as peças que usam este nome'}]},
     v=>corrigirCadastro(qual,id,v.nome,fica=>{const s=selId?$(selId):null;if(s&&!s.value){s.value=fica;if(selId==='pTipo')pTipoMudou();}}));
 }
+/* ---------- v70: nome que já existe, em qualquer lugar que se cadastra ----------
+   O Luan apagou um "India", cadastrou outro pelo Adicionar das Configurações e o painel não disse nada, com
+   "Índia" logo acima na lista. Igual = sem ligar para acento, maiúscula, espaço e ponto. Parecido = uma letra
+   de diferença ("Ferrera" e "Ferreira"), só em nome com 5 letras ou mais e sem número ("Anel 17" e "Anel 18"
+   são coisas diferentes). Nunca impede: pergunta. */
+const ART_CAD={categorias:'o material',tipos:'o tipo',fornecedores:'o fornecedor',locais:'o local',colecoes:'a coleção',contas:'a conta'};
+function letrasDoNome(n){return chaveBusca(n).replace(/[^a-z0-9]/g,'');}
+function nomeQueJaExiste(qual,nome){
+  const ls=qual==='locais'?locaisTodos():(C()[qual]||[]),n=letrasDoNome(nome);if(!n)return null;
+  const igual=ls.find(x=>letrasDoNome(x.nome)===n);if(igual)return {item:igual,igual:true};
+  if(n.length<5||/\d/.test(n))return null;
+  const par=ls.find(x=>{const m=letrasDoNome(x.nome);return m.length>=5&&!/\d/.test(m)&&distancia(n,m)===1;});
+  return par?{item:par,igual:false}:null;
+}
+/* pelo Adicionar das Configurações: avisa e só cadastra se a pessoa quiser mesmo */
+function conferirNomeNovo(qual,nome,cadastrar){
+  const j=nomeQueJaExiste(qual,nome);if(!j){cadastrar();return;}
+  confirmar((j.igual?'Já existe '+ART_CAD[qual]+' "'+j.item.nome+'".':'Já existe um nome bem parecido: "'+j.item.nome+'".')+'\n\nCadastrar "'+nome+'" mesmo assim?',
+    {titulo:j.igual?'Esse nome já existe':'Será que é o mesmo?',ok:'Não cadastrar',cancelar:'Cadastrar',esc:null},()=>{},cadastrar);   // em destaque, o que não cria repetido
+}
+/* repetidos que já estão na lista: aviso no alto da tela, com o botão de juntar */
+function paresRepetidosCad(qual){
+  const ls=C()[qual]||[],vistos={},pares=[],acento=x=>String(x.nome).normalize('NFD').replace(/[^\u0300-\u036f]/g,'').length;
+  ls.forEach(x=>{const k=chaveBusca(x.nome);if(!k)return;(vistos[k]=vistos[k]||[]).push(x);});
+  Object.keys(vistos).forEach(k=>{
+    if(vistos[k].length<2)return;
+    // fica o que tem mais peças; empatou, o que tem acento
+    const o=vistos[k].slice().sort((a,b)=>pecasDoCad(qual,b.id).length-pecasDoCad(qual,a.id).length||acento(b)-acento(a));
+    o.slice(1).forEach(x=>pares.push({fica:o[0],sai:x}));
+  });
+  return pares;
+}
+function repetidosCadHTML(qual){
+  const pares=paresRepetidosCad(qual);if(!pares.length)return '';
+  return pares.map(p=>`<div class="aviso-solto cad-rep"><span>🔀 <b>${esc(p.sai.nome)}</b> e <b>${esc(p.fica.nome)}</b> parecem ser ${qual==='colecoes'?'a mesma':'o mesmo'}.</span>
+    <button type="button" class="bt mini" onclick="juntarRepetidoCad('${qual}','${esc(p.sai.id)}','${esc(p.fica.id)}')">Juntar</button></div>`).join('');
+}
+function juntarRepetidoCad(qual,sai,fica){
+  const f=acha(C()[qual]||[],fica);if(f)corrigirCadastro(qual,sai,f.nome,()=>renderConfig(),f);
+}
 /* cadastra (ou acha o que já existe com esse nome) e deixa escolhido no campo */
 function cadastrarInline(qual,selId,dadosItem){
   const rot=ROT_CAD[qual]||'item',sel=$(selId),nome=String(dadosItem.nome||'').replace(/\s+/g,' ').trim();if(!nome)return;
@@ -5610,8 +5704,15 @@ function cadastrarInline(qual,selId,dadosItem){
     if(typeof atualizarBotaoCombo==='function')atualizarBotaoCombo(sel);
     if(selId==='pTipo')pTipoMudou();
   };
-  const ja=qual==='locais'?null:(C()[qual]||[]).find(x=>chaveBusca(x.nome)===chaveBusca(nome));
-  if(ja){escolher(ja.id);toast('"'+esc(ja.nome)+'" já existia — deixei escolhido ✓');return;}
+  const j=nomeQueJaExiste(qual,nome),usar=()=>{escolher(j.item.id);toast('"'+esc(j.item.nome)+'" já existia — deixei escolhido ✓');};
+  if(j&&j.igual){usar();return;}
+  // v70: "Ferrera" com "Ferreira" já cadastrado — pergunta antes de criar mais um
+  if(j&&!dadosItem._certeza){
+    confirmar('Já existe um nome bem parecido: "'+j.item.nome+'".\n\nQuer usar esse ou cadastrar "'+nome+'"?',
+      {titulo:'Será que é o mesmo?',ok:'Usar "'+j.item.nome+'"',cancelar:'Cadastrar',esc:null},usar,()=>cadastrarInline(qual,selId,Object.assign({},dadosItem,{_certeza:true})));
+    return;
+  }
+  dadosItem=Object.assign({},dadosItem);delete dadosItem._certeza;
   const item=Object.assign({id:novoId()},dadosItem,{nome});
   if(qual==='fornecedores'){item.contato='';item.obs='';}
   // 04/12: quem não altera as Configurações (a Edilene) cria pelo banco — antes sumia na sincronização
@@ -5704,15 +5805,20 @@ function novaColecaoInline(prefixo){
   pedir({titulo:'Nova coleção',ok:'Criar',campos:[{id:'nome',rotulo:'Nome da coleção',exemplo:'ex.: Dia das Mães',
     pergunta:'Nome da nova coleção:',obrigatorio:true}]},v=>criarColecaoComNome(prefixo,v.nome));
 }
-function criarColecaoComNome(prefixo,nome){
+function criarColecaoComNome(prefixo,nome,certeza){
   nome=String(nome||'').trim();if(!nome)return;
-  const ja=colecoes().find(c=>c.nome.trim().toLowerCase()===nome.toLowerCase());
-  const sel=lerColecoesChecks(prefixo);
-  if(ja){
-    if(sel.indexOf(ja.id)<0)sel.push(ja.id);
+  const j=nomeQueJaExiste('colecoes',nome),usar=()=>{
+    const sel=lerColecoesChecks(prefixo);
+    if(sel.indexOf(j.item.id)<0)sel.push(j.item.id);
     renderColecoesChecks(prefixo,sel);
     const pop=$(prefixo+'ColPop');if(pop)pop.hidden=false;
-    toast('"'+esc(nome)+'" já existia — deixei marcada ✓');return;
+    toast('"'+esc(j.item.nome)+'" já existia — deixei marcada ✓');
+  };
+  if(j&&j.igual){usar();return;}
+  if(j&&!certeza){
+    confirmar('Já existe um nome bem parecido: "'+j.item.nome+'".\n\nQuer usar essa coleção ou criar "'+nome+'"?',
+      {titulo:'Será que é a mesma?',ok:'Usar "'+j.item.nome+'"',cancelar:'Criar',esc:null},usar,()=>criarColecaoComNome(prefixo,nome,true));
+    return;
   }
   // 04/12: quem não altera as Configurações cria pelo banco (criarCadastro, part7)
   criarCadastro('colecoes',{id:novoId(),nome},c=>{
@@ -6536,9 +6642,7 @@ function preencherSelectsProduto(){
 }
 function renderMidiaProduto(){
   let h='';
-  prodFotos.forEach((f,i)=>{h+=`<div class="midia-slot" draggable="true" data-i="${i}"
-    ondragstart="fotoArrastaInicio(event,${i})" ondragover="fotoArrastaSobre(event,${i})"
-    ondrop="fotoSolta(event,${i})" ondragend="fotoArrastaFim()"
+  prodFotos.forEach((f,i)=>{h+=`<div class="midia-slot" data-ord="${i}" onpointerdown="pegarFotoProduto(event)"
     title="arraste para mudar a ordem"><img src="${f}" alt="" draggable="false">
     <button type="button" class="ed" title="reenquadrar" onclick="reenquadrarFoto(${i})">✎</button>
     <button type="button" class="rm" onclick="removerFotoProduto(${i})">✕</button>
@@ -6553,36 +6657,19 @@ function renderMidiaProduto(){
 /* ---- reordenar as fotos arrastando ----
    A ordem importa: a primeira é a capa da loja, e a segunda é a que aparece
    quando o cliente passa o mouse por cima do produto no catálogo. */
-let fotoArrastada=-1;
-function fotoArrastaInicio(ev,i){
-  fotoArrastada=i;
-  ev.dataTransfer.effectAllowed='move';
-  try{ev.dataTransfer.setData('text/plain',String(i));}catch(e){}
-  ev.currentTarget.classList.add('arrastando');
+/* v70 (o Luan e a Edilene: "atualmente ela fica estática"): era o arrastar do navegador, que é do mouse e não
+   responde ao dedo. Agora é o mesmo arrastar dos banners (arrastarOrdem, part2). No celular o dedo de lado
+   arrasta a foto e o dedo para cima/baixo continua rolando a ficha (touch-action:pan-y). */
+function pegarFotoProduto(ev){
+  if(prodFotos.length<2||(ev.target.closest&&ev.target.closest('button')))return;   // ✎ e ✕ continuam botões
+  arrastarOrdem(ev,$('pMidia'),moverFotoProduto,()=>toast('Arraste a foto para o lado para mudar a ordem'));
 }
-function fotoArrastaSobre(ev,i){
-  if(fotoArrastada<0||fotoArrastada===i)return;
-  ev.preventDefault();                       // sem isto o navegador recusa o solte
-  ev.dataTransfer.dropEffect='move';
-  ev.currentTarget.classList.add('alvo');
+function moverFotoProduto(de,para){
+  if(!(prodFotos[de]&&prodFotos[para])||de===para)return;
+  prodFotos.splice(para,0,prodFotos.splice(de,1)[0]);
+  renderMidiaProduto();
+  toast(para===0?'Essa virou a capa ✓':'Ordem das fotos atualizada ✓');
 }
-function fotoSolta(ev,i){
-  ev.preventDefault();
-  if(fotoArrastada<0||fotoArrastada===i)return fotoArrastaFim();
-  const f=prodFotos.splice(fotoArrastada,1)[0];
-  prodFotos.splice(i,0,f);
-  fotoArrastada=-1;renderMidiaProduto();
-  toast(i===0?'Essa virou a capa ✓':'Ordem das fotos atualizada ✓');
-}
-function fotoArrastaFim(){
-  fotoArrastada=-1;
-  document.querySelectorAll('#pMidia .midia-slot').forEach(s=>s.classList.remove('arrastando','alvo'));
-}
-/* sair de cima de um alvo tem que limpar o destaque, senão fica tudo marcado */
-document.addEventListener('dragleave',e=>{
-  const s=e.target&&e.target.closest?e.target.closest('#pMidia .midia-slot'):null;
-  if(s)s.classList.remove('alvo');
-},true);
 /* ============================================================
    ENQUADRAR A FOTO
    A loja mostra tudo em quadrado. Recortar sozinho pelo centro
@@ -12022,8 +12109,10 @@ function addLocalOnde(gid){
   pedir({titulo:'Novo local em '+g.nome,ok:'Adicionar',campos:[{id:'nome',rotulo:'Nome',pergunta:'Nome do local:',obrigatorio:true}]},v=>{
     const nm=String(v.nome||'').trim();if(!nm)return;
     if(!Array.isArray(C().locais))C().locais=[];
-    C().locais.push({id:novoId(),nome:nm,grupo:gid});salvar();renderConfig();
-    toast('"'+esc(nm)+'" adicionado em '+esc(g.nome)+' ✓');
+    conferirNomeNovo('locais',nm,()=>{
+      C().locais.push({id:novoId(),nome:nm,grupo:gid});salvar();renderConfig();
+      toast('"'+esc(nm)+'" adicionado em '+esc(g.nome)+' ✓');
+    });
   });
 }
 function renomearLocalOnde(id){
@@ -13501,7 +13590,7 @@ function verDadosNaLoja(){
    Caso real: os limpadores e o porta-joias (material "Acessórios") abriam a loja, só porque
    "Acessórios" vem primeiro no A–Z. C().loja.ordemLoja = [{t:'col'|'cat'|'tipo',id}…, {t:'resto'}, …]:
    o que está acima de "resto" abre a loja, o que está abaixo vai para o fim. A peça fica no
-   lugar do PRIMEIRO item da lista em que ela se encaixa; dentro do mesmo lugar, material e A–Z
+   lugar do PRIMEIRO item da lista em que ela se encaixa; dentro do mesmo lugar, por tipo e A–Z (loja, tipoENome)
    como sempre. Lista vazia = loja como sempre. */
 function listaDoItemOrdem(t){return t==='col'?colecoes():t==='cat'?(C().categorias||[]):t==='tipo'?(C().tipos||[]):[];}
 function itemOrdemValido(x){return !!(x&&(x.t==='resto'||acha(listaDoItemOrdem(x.t),x.id)));}
@@ -13529,7 +13618,7 @@ function painelOrdemLoja(){
     return l.length?`<optgroup label="${ROT_ITEM_ORDEM[t]}">${l.map(x=>`<option value="${t}:${esc(x.id)}">${esc(x.nome)}</option>`).join('')}</optgroup>`:'';};
   const linha=(x,i)=>{
     if(x.t==='resto')return `<div class="ord-it resto" data-ord="${i}"><span class="ord-alca" title="arraste">⠿</span>
-      <span class="ord-nome"><b>Todo o resto das peças</b><small>por material e nome, como sempre · ${nPecas(i)} peça(s)</small></span></div>`;
+      <span class="ord-nome"><b>Todo o resto das peças</b><small>por tipo de peça, em ordem alfabética · ${nPecas(i)} peça(s)</small></span></div>`;
     const n=nPecas(i);
     return `<div class="ord-it" data-ord="${i}"><span class="ord-alca" title="arraste">⠿</span>
       <span class="ord-tag t-${x.t}">${ROT_ITEM_ORDEM[x.t]}</span>
@@ -13537,7 +13626,7 @@ function painelOrdemLoja(){
       <button class="bt mini" title="tirar da lista" aria-label="tirar da lista" onpointerdown="event.stopPropagation()" onclick="tirarOrdemLoja(${i})">✕</button></div>`;
   };
   return `<div class="painel ord-loja">
-    <h3>↕️ O que aparece primeiro na loja ${ajuda('Quando a cliente abre a loja (em “Todos”), as peças aparecem nesta ordem. Peça que está em dois itens da lista fica no primeiro deles. Os botões de material e de tipo da loja seguem a mesma ordem. A loja muda sozinha, sem precisar publicar nada.')}</h3>
+    <h3>↕️ O que aparece primeiro na loja ${ajuda('Quando a cliente abre a loja (em “Todos”), as peças aparecem nesta ordem. Peça que está em dois itens da lista fica no primeiro deles. Os botões de material e de tipo da loja seguem a mesma ordem. As peças do mesmo tipo ficam sempre juntas, em ordem alfabética, também dentro de cada coleção, material e na busca. A loja muda sozinha, sem precisar publicar nada.')}</h3>
     <p class="mut ord-expl">Coloque na lista o que você quer mostrar primeiro (uma coleção, um material ou um tipo de peça) e <b>arraste</b> para mudar a ordem. O que ficar <b>abaixo de “Todo o resto”</b> vai para o fim da loja.</p>
     <div class="ord-lista" id="ordLista" onpointerdown="if(event.pointerType!=='mouse'&&!event.target.closest('.ord-alca'))return;arrastarOrdem(event,this,moverOrdemLoja)">
       ${o.map(linha).join('')}
@@ -14244,14 +14333,13 @@ var LOJA_APP = __LOJA_APP__;
   var loja, produtos, categorias, tipos, colecoes;
   function absorverCatalogo(){
     loja=CATALOGO.loja||{};
-    produtos=(CATALOGO.produtos||[]).slice().sort(function(a,b){
-      /* ordem escolhida no painel (11/12/2026): "o" = lugar na fila; sem ela, material e A–Z */
-      var oa=a.o||0,ob=b.o||0;if(oa!==ob)return oa-ob;
-      if(a.cat!==b.cat)return a.cat.localeCompare(b.cat,"pt-BR");
-      return a.nome.localeCompare(b.nome,"pt-BR");
-    });
     categorias=CATALOGO.categorias||[];
     tipos=CATALOGO.tipos||[];
+    produtos=(CATALOGO.produtos||[]).slice().sort(function(a,b){
+      /* ordem escolhida no painel (11/12/2026): "o" = lugar na fila; dentro dela, por tipo e A–Z */
+      var oa=a.o||0,ob=b.o||0;if(oa!==ob)return oa-ob;
+      return tipoENome(a,b);
+    });
     colecoes=CATALOGO.colecoes||[];
   }
   /* ---- a última vitrine fica guardada no aparelho ----
@@ -14537,7 +14625,7 @@ var LOJA_APP = __LOJA_APP__;
 
   function produtosFiltrados(){
     var termos=chaveBusca(estado.busca).split(" ").filter(function(x){return x;});
-    return produtos.filter(function(p){
+    var lista=produtos.filter(function(p){
       if(estado.cat&&p.cat!==estado.cat)return false;
       if(estado.tipo&&p.tipo!==estado.tipo)return false;
       if(estado.col&&(p.cols||[]).indexOf(estado.col)<0)return false;
@@ -14547,7 +14635,16 @@ var LOJA_APP = __LOJA_APP__;
       }
       return true;
     });
+    return algumFiltro()?lista.sort(tipoENome):lista;
   }
+  /* 26/12/2026 (a Edilene notou na coleção Pé na Areia; o Luan: "é bom ver em todos"): a ordem era material e
+     depois A–Z, então as tornozeleiras de aço ficavam em cima e as folheadas lá embaixo, e a cliente achava que só
+     havia as de cima. Agora as peças do mesmo tipo ficam juntas (na ordem dos botões de tipo) e, dentro do tipo, em
+     ordem alfabética. Em "Todos", isso acontece dentro de cada lugar da fila escolhida no painel; com um filtro
+     ligado a fila não conta, senão ela separaria de novo as peças do mesmo tipo. */
+  function lugarDoTipo(p){var i=p.tipo?tipos.indexOf(p.tipo):-1;return i>=0?i:tipos.length+(p.tipo?0:1);}
+  function nomeLimpo(p){return String(p.nome||"").replace(/\\s+/g," ").trim();}
+  function tipoENome(a,b){return lugarDoTipo(a)-lugarDoTipo(b)||nomeLimpo(a).localeCompare(nomeLimpo(b),"pt-BR");}
 
   /* Busca que não trai: acento, letra maiúscula e espaço a mais não podem
      esconder a peça. Uma peça cadastrada como "Brinco Coração  Black" (com dois
@@ -16824,7 +16921,7 @@ const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta nest
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-26 00:28';
+const VERSAO_APP='2026-12-26 01:11';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -17103,9 +17200,23 @@ async function entradaPendente(){
 var ENTRADA=null;
 function quadroDaEntrada(id){
   const t=$('telaLogin');if(!t)return;
-  t.hidden=false;t.scrollTop=0;
+  t.hidden=false;t.scrollTop=0;letraDoCaderno();
+  t.classList.toggle('campos',id==='formCadastro'||id==='formSenhaNova');   // v71: com o que preencher, o desenho encolhe (o teclado do celular come meia tela)
   ['formLogin','formCadastro','formSenhaNova','loginRecado'].forEach(x=>{const e=$(x);if(e)e.hidden=x!==id;});
 }
+/* v71: a letra de mão do caderno (Caveat), só com as letras usadas no desenho e só quando a tela aparece */
+function letraDoCaderno(){
+  if($('lgLetra')||!/^https?:$/.test(location.protocol))return;
+  const l=document.createElement('link');l.id='lgLetra';l.rel='stylesheet';
+  l.href='https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap&text='+encodeURIComponent([...new Set($('lgArte').querySelector('.lg-mao').textContent)].join(''));
+  document.head.appendChild(l);
+}
+/* a barra de cima do celular acompanha a mesa do desenho enquanto a tela de entrar está aberta */
+function vigiarTelaDeEntrada(){
+  const t=$('telaLogin');if(!t||t._vigia||!window.MutationObserver)return;
+  t._vigia=new MutationObserver(()=>aplicarAparencia());t._vigia.observe(t,{attributes:true,attributeFilter:['hidden']});
+}
+vigiarTelaDeEntrada();
 function recadoNaEntrada(p){
   ENTRADA=p;
   $('lrTit').textContent=p.titulo||'';
@@ -17446,7 +17557,8 @@ function pintarLogin(){
   const google=!$('loginGoogle').hidden,campos=!google||LOGIN_PASSO==='email',segundo=google&&campos;
   $('loginEscolha').hidden=campos;$('loginCampos').hidden=!campos;
   $('loginVolta').hidden=!segundo;$('loginSub').hidden=segundo;$('loginPe').hidden=segundo;
-  $('loginTit').textContent=segundo?'Entrar com e-mail':'Cadernota';
+  $('loginTit').textContent=segundo?'Entrar com e-mail':'Que bom te ver';
+  if(!$('formLogin').hidden)$('telaLogin').classList.toggle('campos',campos);
 }
 /* dica enquanto digita: corrige o engano antes de a conta existir */
 function conferirEmailCad(){
@@ -21185,6 +21297,8 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":71,"data":"2026-12-26","itens":["Tela de entrar nova: o caderno com as vendas anotadas em cima e os botões embaixo.","Na loja online, as peças do mesmo tipo ficam juntas, em ordem alfabética: na página inicial, nas coleções e na busca."]},
+{"n":70,"data":"2026-12-26","itens":["Cadastrou um nome que já existe, ou bem parecido (Ferrera e Ferreira)? O painel avisa antes, também em Configurações.","Em Configurações, se houver dois nomes iguais na lista (com e sem acento, por exemplo), aparece um aviso no alto com o botão Juntar.","Fotos da peça: agora dá para arrastar com o dedo e escolher qual é a capa, sem apagar e pôr de novo."]},
 {"n":69,"data":"2026-12-26","itens":["Na ficha da peça, cada coleção da lista tem um ✎ para corrigir o nome ali mesmo. Se houver duas iguais, dá para juntar as duas numa só."]},
 {"n":68,"data":"2026-12-26","itens":[
 "Digitou um fornecedor, material ou tipo que não existe? A própria lista mostra Cadastrar com o nome que você escreveu. Um toque e ele já fica escolhido. Vale também para coleção, local da venda, conta e categoria.",
