@@ -126,7 +126,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acento);outline-off
 .bt-icone{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:none;border:1px solid var(--borda);color:var(--texto2);flex:none}
 /* menu "Mais" do celular */
 #dlgMais{max-width:420px}
-.mais-abas{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.mais-abas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45rem}
 .mais-abas button{display:flex;align-items:center;gap:.55rem;background:var(--painel2);border:1px solid var(--borda);color:var(--texto);border-radius:10px;padding:.7rem .75rem;font-size:.92rem;text-align:left}
 .mais-abas button.ativo{background:var(--nav-on);color:var(--nav-on-tx);border-color:transparent;font-weight:600}
 .mais-quem{font-size:.85rem;margin:.35rem 0 0;overflow-wrap:anywhere}
@@ -410,7 +410,7 @@ button.bd-clica:hover{filter:brightness(.95);text-decoration:underline}
 .f-rodape{text-align:center;margin:1rem 0;font-size:.85rem}
 .f-rodape a{color:var(--texto2)}
 .cob-parcs{display:flex;flex-direction:column;gap:.3rem;margin:.6rem 0}
-.cob-parc{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border:1px solid var(--borda);border-radius:9px;background:var(--painel2);font-size:.88rem;cursor:pointer}
+.cob-parc{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.45rem .6rem;border:1px solid var(--borda);border-radius:9px;background:var(--painel2);font-size:.88rem;cursor:pointer}
 .cob-msg{white-space:pre-wrap;font:.76rem/1.4 ui-monospace,Consolas,monospace;background:var(--painel2);border:1px solid var(--borda);border-radius:9px;padding:.6rem;max-height:280px;overflow:auto}
 /* 04/12 item 6: recibo junto da cobrança */
 .cob-recibo{display:flex;align-items:center;gap:.45rem;margin:.6rem 0 .1rem;font-size:.9rem;font-weight:600;cursor:pointer}
@@ -450,9 +450,11 @@ dialog.larga{max-width:820px;width:min(96vw,820px)}
 /* ::backdrop não herda as variáveis em todos os navegadores: cor fixa que
    serve para os dois modos */
 dialog::backdrop{background:rgba(20,18,12,.55)}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .7rem}
+/* minmax(0,…): com 1fr puro a coluna não fica menor que o campo de número dentro dela — no celular o "Paguei"
+   vazava da janela Novo produto e ela ganhava barra de rolar para o lado (v68, print do Luan) */
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem .7rem}
 .fgrid .span2{grid-column:1/-1}
-@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
+@media(max-width:560px){.fgrid{grid-template-columns:minmax(0,1fr)}}
 .rodape{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
 
 #toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--toast-bg);border:none;color:var(--toast-tx);padding:.65rem 1.15rem;border-radius:10px;font-size:.9rem;z-index:99;display:none;box-shadow:0 8px 24px var(--sombra-forte);max-width:90vw;text-align:center}
@@ -497,6 +499,7 @@ dialog::backdrop{background:rgba(20,18,12,.55)}
   border-radius:7px;font-size:.87rem;cursor:pointer;color:var(--texto)}
 .multi-pop label:hover{background:var(--painel3)}
 .multi-pop input[type=checkbox]{accent-color:var(--acento);margin:0}
+.multi-topo,.multi-fundo,.multi-pronto{display:none}
 /* coleções: etiquetas marcáveis no formulário do produto */
 .chk-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
 .chk-tags label{display:flex;align-items:center;gap:.35rem;background:var(--painel2);border:1px solid var(--borda);border-radius:20px;padding:.28rem .7rem;font-size:.84rem;cursor:pointer}
@@ -525,7 +528,7 @@ tr.zerado:hover td{opacity:1}
 .ls-lin>select,.ls-lin>.combo{flex:1 1 200px;max-width:320px}
 .par-cli{background:var(--painel2);border:1px solid var(--borda);border-radius:10px;margin-bottom:.7rem;padding:.6rem .7rem}
 .par-por{font-size:.72rem;margin-bottom:.35rem}
-.par-lados{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.par-lados{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
 .par-lado{display:flex;flex-direction:column;gap:.25rem;align-items:flex-start;font-size:.86rem}
 .par-lado .mut{font-size:.76rem}
 .par-acoes{margin-top:.5rem;padding-top:.5rem;border-top:1px dashed var(--borda);text-align:right}
@@ -720,6 +723,7 @@ tr.zerado:hover td{opacity:1}
 .lista-prod .thumb,.lista-prod .thumb-vazio{width:72px;height:72px;border-radius:10px}
 .lista-prod img.thumb{cursor:zoom-in}
 #dlgVerFoto{max-width:560px;width:94vw;padding:.8rem}
+@media(max-width:699px){#dlgVerFoto .rodape{margin-left:-.8rem;margin-right:-.8rem}}
 .vf-palco{position:relative;background:var(--painel3);border-radius:12px;overflow:hidden;touch-action:pan-y}
 .vf-palco img{display:block;width:100%;max-height:68vh;object-fit:contain}
 .vf-seta{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:none;background:rgba(0,0,0,.45);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
@@ -813,16 +817,39 @@ main.larga{max-width:1480px}
   /* no celular a lista sobe de baixo, como o menu de tres pontos: teclado e
      rolagem nao mexem mais nela (era o que fazia a lista sumir ao tocar) */
   .combo-fundo{position:fixed;inset:0;z-index:998;background:rgba(20,18,12,.45)}
-  .combo-pop.folha{left:0;right:0;top:auto;bottom:0;min-width:0;max-width:none;
-    max-height:min(72vh,70%);display:flex;flex-direction:column;overflow:hidden;
-    border-radius:16px 16px 0 0;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom));
-    animation:sobeFolha .16s ease-out}
+  /* v68: a lista sobe até onde precisar — comprida, ocupa quase a tela toda. Antes parava no meio e a Edilene
+     via 3 tipos por vez (a regra de 262 px do computador, .ac-pop.combo-pop, valia aqui também). */
+  .combo-pop.folha,.ac-pop.combo-pop.folha{left:0;right:0;top:auto;bottom:0;min-width:0;max-width:none;
+    max-height:calc(100vh - 3rem);max-height:calc(100dvh - 3rem);display:flex;flex-direction:column;border-radius:16px 16px 0 0;border-bottom:none;
+    padding:.75rem .8rem calc(.6rem + env(safe-area-inset-bottom,0px));z-index:999;animation:sobeFolha .16s ease-out}
+  .combo-topo{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex:none;margin-bottom:.5rem}
+  .combo-topo .combo-cab{margin:0!important}
   .combo-pop.folha .combo-cab{flex:none;font-size:.72rem;font-weight:700;letter-spacing:.09em;
     text-transform:uppercase;color:var(--texto2);padding:.15rem .3rem .45rem}
   .combo-pop.folha .combo-busca{font-size:16px;padding:.6rem .65rem;margin-bottom:.4rem;flex:none}
   .combo-pop.folha .combo-itens{flex:1;min-height:0;max-height:none}
-  .combo-pop.folha .ac-item{padding:.8rem .6rem}
+  .combo-pop.folha .ac-item{padding:.85rem .5rem;align-items:center;gap:.5rem}
+  .combo-pop.folha .ac-item>.ac-nome{flex:1;min-width:0}
+  .combo-pop.folha .ac-item .ac-cat{display:none}
+  .combo-pop.folha .ac-item[data-k]::after{content:"";flex:none;width:1.15rem;height:1.15rem;border-radius:50%;border:2px solid var(--texto2);box-sizing:border-box}
+  .combo-pop.folha .ac-item.escolhido::after{border-color:var(--acento2);border-width:.36rem}
+  .combo-pop.folha .ac-item.escolhido .ac-nome{font-weight:700}
+  .combo-pop.folha .ac-lapis{font-size:1.1rem;padding:.8rem .9rem;margin:-.8rem 0}
   .combo-pop.folha .ac-nome{font-size:1rem}
+  /* v68: a lista de coleções abre igual às outras, na tela inteira; como dá para marcar várias, fecha no Pronto */
+  .multi:has(>.multi-pop:not([hidden]))>.multi-fundo{display:block;position:fixed;inset:0;z-index:998;background:rgba(20,18,12,.45)}
+  .multi>.multi-pop:not([hidden]){position:fixed;left:0;right:0;bottom:0;margin:0;z-index:999;display:flex;flex-direction:column;overflow:hidden;
+    max-height:calc(100vh - 3rem);max-height:calc(100dvh - 3rem);background:var(--painel2);border-width:1px 1px 0;border-radius:16px 16px 0 0;
+    padding:.75rem .8rem calc(.7rem + env(safe-area-inset-bottom,0px));animation:sobeFolha .16s ease-out}
+  .multi-topo{display:flex}
+  .multi-topo .combo-cab{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--texto2);padding:.15rem .3rem}
+  .multi-pop .multi-busca{flex:none;font-size:16px;padding:.6rem .65rem;margin-bottom:.4rem}
+  .multi-pop .multi-lista{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .multi-pop .multi-lista label:not([hidden]){flex-direction:row-reverse;justify-content:space-between;gap:.6rem;padding:.85rem .5rem;font-size:1rem;font-weight:500;border-radius:0;border-bottom:1px solid var(--borda)}
+  .multi-pop .multi-lista label:has(input:checked){font-weight:700}
+  .multi-pop .multi-lista input[type=checkbox]{flex:none;width:1.25rem;height:1.25rem}
+  .multi-pop>.multi-criar,.multi-pop>.bt{flex:none}
+  .multi-pronto{display:block;width:100%;margin-top:.5rem;text-align:center}
 }
 /* alterar vários produtos de uma vez: opções em lista clicável */
 #dlgLote{max-width:520px}
@@ -1198,7 +1225,7 @@ main.larga{max-width:1480px}
 @keyframes nfcOnda{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){.nfc-ondas span{animation:none;opacity:.3}}
 /* cor da peça: lista com as cores mais usadas + uma personalizada (nome + tom) */
-.cor-campo{display:flex;align-items:center;gap:.45rem;margin-top:.3rem}
+.cor-campo{display:flex;align-items:center;gap:.45rem}
 .cor-campo>select{flex:1;min-width:0}
 .cor-bolha{width:16px;height:16px;border-radius:50%;border:1px solid var(--borda);display:inline-block;flex:none}
 .cor-bolha.sem{background:repeating-linear-gradient(45deg,var(--painel3),var(--painel3) 3px,var(--painel) 3px,var(--painel) 6px)}
@@ -1234,6 +1261,14 @@ main.larga{max-width:1480px}
 .ac-item{display:flex;justify-content:space-between;align-items:baseline;gap:.7rem;padding:.34rem .5rem;cursor:pointer;border-bottom:1px solid var(--borda)}
 .ac-item:last-child{border-bottom:none}
 .ac-item.hl,.ac-item:hover{background:var(--painel3)}
+/* v68: cadastrar o que foi digitado, na própria lista (e a coleção nova, na lista de coleções) */
+.ac-criar .ac-nome{color:var(--acento2)}
+.ac-criar b{display:block;font-weight:700;overflow-wrap:anywhere}
+.ac-criar small{display:block;font-size:.78rem;color:var(--texto2);margin-top:.1rem}
+.ac-lapis{flex:none;align-self:center;border:none;background:none;color:var(--texto2);font-size:.95rem;line-height:1;padding:.35rem .5rem;margin:-.3rem -.3rem -.3rem 0;border-radius:8px;cursor:pointer}
+.ac-lapis:hover{color:var(--texto);background:var(--painel2)}
+.multi-criar{display:block;width:100%;text-align:left;background:var(--painel3);border:1px dashed var(--acento2);border-radius:9px;padding:.55rem .65rem;margin-top:.3rem;color:var(--acento2);font:inherit;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.multi-criar[hidden]{display:none}
 .ac-nome{flex:1;min-width:0;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-cat{font-size:.7rem;color:var(--texto2);white-space:nowrap}
 .ac-vazio{padding:.4rem .5rem;font-size:.78rem;color:var(--texto2)}
@@ -1315,12 +1350,12 @@ main.larga{max-width:1480px}
   .com-margem table{background-image:none}
 
   /* dois cartões por linha: o resumo cabe numa olhada, sem rolar */
-  .cards{grid-template-columns:repeat(2,1fr);gap:.55rem;margin-bottom:.9rem}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-bottom:.9rem}
   .card{padding:.7rem .8rem;border-radius:5px 10px 10px 5px}
   .card .rotulo{font-size:.62rem;letter-spacing:.06em}
-  .card .valor{font-size:1.25rem;margin-top:.25rem}
+  .card .valor{font-size:min(1.25rem,5.4vw);margin-top:.25rem}
   .card .extra{font-size:.7rem}
-  .mini-cards{grid-template-columns:repeat(2,1fr);gap:.5rem}
+  .mini-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
   .painel{padding:.85rem .8rem;border-radius:11px;margin-bottom:.8rem}
 
   /* Filtros dois a dois: um por linha empurraria a lista pra três telas
@@ -1410,7 +1445,7 @@ main.larga{max-width:1480px}
      dois botões ocupando a largura (dedo acerta fácil) */
   .barra>.f-busca{max-width:none}
   .f-cli>header{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"dot nome" "nums nums" "acoes acoes";padding:.65rem .75rem}
-  .f-nums{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.3rem}
+  .f-nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem;margin-top:.3rem}
   .f-num{align-items:flex-start;min-width:0}
   .f-num.f-total{padding-left:.7rem}
   .f-acoes{margin-top:.45rem}
@@ -1433,7 +1468,7 @@ main.larga{max-width:1480px}
   .r-per .esp{order:1;flex-basis:100%;height:0}
   .r-per .bt.mini{order:2}
   .r-conta .ln{font-size:.9rem}
-  .r-kpis{grid-template-columns:1fr 1fr}
+  .r-kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .r-kpis .r-kpi:first-child{grid-column:1/-1}
   .r-rosca{gap:.7rem}.r-rosca svg{width:118px;height:118px}
   .r-rosca-leg{font-size:.76rem}
@@ -1444,29 +1479,41 @@ main.larga{max-width:1480px}
   /* Produtos (V13): topo numa linha, avisos deslizando e a peça num cartão baixo */
   .so-pc{display:none}
   .so-cel{display:inline}
-  .p-topo{flex-wrap:nowrap}
+  /* v68: letra grande em tela estreita vazava para o lado — os botões encolhem, o título fica inteiro */
+  .p-topo{flex-wrap:wrap;gap:.35rem}
+  .p-topo>.bt.primario{margin-left:auto}
+  .tab>.barra.p-topo>h2{flex:0 1 auto;min-width:0;font-size:min(1.5rem,6.4vw)}
+  .p-topo .bt{padding:.5rem .6rem;white-space:nowrap;flex:none}
   .p-alertas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
   .p-alertas .bd{flex:none}
   .p-escopo:not(.com-sel){display:none}
   .barra.p-busca{flex-wrap:nowrap}
   .barra.p-busca>.busca-larga{flex:1 1 auto!important}
   .barra.p-busca .bt{flex:none;white-space:nowrap}
-  .lista-prod tr:not(.grupo){display:grid;grid-template-columns:76px auto minmax(0,1fr) auto;gap:.15rem .55rem;align-items:center;padding:.55rem .6rem}
+  /* v68: a linha material · preço · estoque QUEBRA quando não cabe. Antes eram colunas de grade, e a do preço
+     podia encolher até zero: com a letra do celular aumentada e "Folheado" do lado, o "R$ 35,00" ficava por
+     cima do "1 em estoque" (celular da Edilene). A foto fica fora da fila, presa à esquerda. */
+  .lista-prod tr:not(.grupo){display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:.15rem .5rem;
+    padding:.55rem .5rem .55rem calc(76px + 1.1rem);min-height:calc(76px + 1.1rem)}
+  .lista-prod tr:has(.capa .mut){min-height:calc(76px + 2.2rem)}
   .lista-prod td::before{content:none}
-  .lista-prod td.capa{position:static;grid-area:1/1/3/2}
+  .lista-prod td.capa{left:.6rem;right:auto;width:76px}
   .lista-prod .thumb,.lista-prod .thumb-vazio{width:76px;height:76px}
-  .lista-prod td.titulo{grid-area:1/2/2/4;border:none;padding:0;margin:0;min-height:0;font-size:.92rem}
-  .lista-prod td.acoes{grid-area:1/4/2/5;padding:0}
-  .lista-prod td[data-rot="Material"]{grid-area:2/2/3/3;justify-content:flex-start}
-  .lista-prod td[data-rot="Preço"]{grid-area:2/3/3/4;justify-content:flex-start;font-weight:700}
-  .lista-prod td[data-rot="Estoque"]{grid-area:2/4/3/5;font-size:.78rem;font-weight:700;color:var(--bd-ok-tx);flex-wrap:wrap;justify-content:flex-end}
+  .lista-prod td.titulo{order:1;flex:1 1 calc(100% - 3.4rem);min-width:0;border:none;padding:0;margin:0;min-height:0;font-size:.92rem}
+  .lista-prod td.acoes{order:2;flex:none;padding:0}
+  .lista-prod td[data-rot="Material"]{order:3;flex:0 1 auto;min-width:0;max-width:100%;justify-content:flex-start}
+  .lista-prod td[data-rot="Material"] .bd{white-space:normal;text-align:left}
+  .lista-prod td[data-rot="Preço"]{order:4;flex:1 1 auto;min-width:0;max-width:100%;gap:.3rem;white-space:normal;flex-wrap:wrap;justify-content:flex-start;font-weight:700}
+  .lista-prod td.titulo .tag-col{max-width:100%;white-space:normal}
+  .lista-prod td.titulo{overflow-wrap:anywhere}
+  .lista-prod td[data-rot="Estoque"]{order:5;flex:0 1 auto;min-width:0;gap:.3rem;white-space:normal;text-align:left;font-size:.78rem;font-weight:700;color:var(--bd-ok-tx);flex-wrap:wrap;justify-content:flex-start}
   .lista-prod td[data-rot="Estoque"].alerta-estoque{color:var(--vermelho)}
   /* peça com tamanhos: a fileira "16:5 · 17:10…" desce para uma linha própria —
      no canto ela alargava a coluna e espremia o nome da peça */
-  .lista-prod td[data-rot="Estoque"]:has(.grade-mini){grid-area:3/2/4/5;justify-content:flex-start;align-items:baseline;gap:.15rem .5rem}
-  .lista-prod td[data-rot="Custo"],.lista-prod td[data-rot="Margem"],.lista-prod td[data-rot="Cadastro"],.lista-prod td[data-rot="Status"]{display:none}
-  .lista-prod tr.st-oculto td[data-rot="Status"],.lista-prod tr.st-esgotado td[data-rot="Status"]{display:flex;grid-column:2/-1;justify-content:flex-start}
-  .lista-prod tr.aberto td[data-rot="Custo"],.lista-prod tr.aberto td[data-rot="Margem"],.lista-prod tr.aberto td[data-rot="Cadastro"],.lista-prod tr.aberto td[data-rot="Status"]{display:flex;grid-column:2/-1;border-top:1px dashed var(--borda);padding-top:.25rem}
+  .lista-prod td[data-rot="Estoque"]:has(.grade-mini){flex:1 1 100%;align-items:baseline;gap:.15rem .5rem}
+  .lista-prod td[data-rot="Custo"],.lista-prod td[data-rot="Margem"],.lista-prod td[data-rot="Cadastro"],.lista-prod td[data-rot="Status"]{display:none;order:6;flex:1 1 100%}
+  .lista-prod tr.st-oculto td[data-rot="Status"],.lista-prod tr.st-esgotado td[data-rot="Status"]{display:flex;justify-content:flex-start}
+  .lista-prod tr.aberto td[data-rot="Custo"],.lista-prod tr.aberto td[data-rot="Margem"],.lista-prod tr.aberto td[data-rot="Cadastro"],.lista-prod tr.aberto td[data-rot="Status"]{display:flex;border-top:1px dashed var(--borda);padding-top:.25rem}
   .lista-prod tr.aberto td::before{content:attr(data-rot)}
   .lista-prod tr.aberto td.titulo::before,.lista-prod tr.aberto td.capa::before,.lista-prod tr.aberto td.acoes::before,.lista-prod tr.aberto td[data-rot="Material"]::before,.lista-prod tr.aberto td[data-rot="Preço"]::before,.lista-prod tr.aberto td[data-rot="Estoque"]::before{content:none}
   /* Vendas (V14): período numa linha; busca + Filtros na de baixo */
@@ -1556,7 +1603,7 @@ main.larga{max-width:1480px}
   text-transform:uppercase;letter-spacing:.03em}
 .rf-kpis b{display:block;font-size:.98rem;color:var(--texto);text-transform:none;letter-spacing:0}
 .rf-kpis b.pos{color:var(--verde)}.rf-kpis b.neg{color:var(--vermelho)}
-.rf-acoes{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.6rem}
+.rf-acoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem;margin-top:.6rem}
 .rf-acoes .bt{font-size:.82rem;padding:.55rem .4rem}
 .rf-acoes .rf-largo,.rf-acoes .rf-ok{grid-column:1/-1}
 .rf-ok{text-align:center;color:var(--verde);font-weight:700;font-size:.88rem;padding:.4rem}
@@ -1692,7 +1739,8 @@ label.campo,div.caixa-campo,div.campo-div{font-size:.92rem;font-weight:600;color
 /* o "?" fica do lado do nome do campo (em coluna ele caía sozinho numa linha e empurrava o campo para baixo) */
 label.campo,div.caixa-campo,div.campo-div{flex-direction:row;flex-wrap:wrap;align-items:center;align-content:flex-start;column-gap:0}
 label.campo>*:not(.aj),div.caixa-campo>*:not(.aj),div.campo-div>*:not(.aj){flex:1 1 100%;min-width:0}
-label.campo>.aj,div.caixa-campo>.aj,div.campo-div>.aj{margin-left:.4rem}
+/* margem de cima e de baixo negativa: o "?" é mais alto que a letra e empurrava o campo dele para baixo do vizinho */
+label.campo>.aj,div.caixa-campo>.aj,div.campo-div>.aj{margin:-.3rem 0 -.3rem .4rem}
 .combo-bt{min-height:2.8rem;font-size:1rem;padding:.55rem .8rem;border-radius:11px;font-weight:400}
 .multi-bt{min-height:2.8rem;font-size:1rem!important;padding:.55rem .8rem!important;border-radius:11px!important;font-weight:400}
 /* menu ⋮: com a letra maior ele pode passar da altura de uma tela baixa — rola por dentro */
@@ -1755,7 +1803,7 @@ dialog.dlg-a>form{padding:0 1.4rem}
 .v-data-aviso{display:block;margin:-.5rem 0 .6rem;text-align:right}
 .v-data-aviso:empty{display:none}
 .v-cli-dica{font-size:.85rem;font-weight:400;min-height:1rem;display:block}
-.v-ajustes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .9rem;margin-top:.9rem}
+.v-ajustes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem .9rem;margin-top:.9rem}
 .seg{display:flex;align-items:stretch}
 .seg input{flex:1;min-width:0;border-radius:11px 0 0 11px;text-align:right}
 .seg select{width:4.3rem;flex:none;border-radius:0 11px 11px 0;border-left:0;background:var(--painel3)!important;padding-right:.3rem}
@@ -1804,8 +1852,9 @@ label.linha.lin-chave{flex-direction:row-reverse;justify-content:space-between;a
   .dlg-rodape .bt{flex:1}
   .dlg-rodape .bt.primario{flex:2}
   /* como no rascunho: dois campos por linha também no celular (Material | Tipo, Vendo por | Paguei) */
-  .dlg-prod .fgrid{grid-template-columns:1fr 1fr}
+  .dlg-prod .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .dlg-prod .sel-add .bt.mini{padding:.3rem .45rem}
+  .dlg-prod label:has(>#pStatus),#pColecoesBox{grid-column:1/-1}   /* na metade da tela o texto e a lista de coleções ficavam espremidos */
 }
 
 /* aviso de virada do mês */
@@ -1829,12 +1878,15 @@ label.linha.lin-chave{flex-direction:row-reverse;justify-content:space-between;a
   /* rodapé preso da caixa de perguntas: subia por cima do último campo e escondia a opção de baixo */
   #dlgCaixa .rodape{bottom:-1.5rem;margin:.8rem -1.5rem -1.5rem;padding:.7rem 1.5rem 1rem}
   dialog.dlg-a>form{padding:0 .8rem}
-  .dlg-a .dlg-cab{margin:0 -.8rem .8rem;padding:.8rem}
+  .dlg-a .dlg-cab{margin:0 -.8rem .8rem;padding:.8rem;gap:.5rem}
+  .dlg-a .dlg-cab h3{min-width:0}
+  .pill-data{min-width:0;padding-left:.6rem}
+  .pill-data input{min-width:0}
   .dlg-a .dlg-cab h3{font-size:1.25rem}
   .venda-rodape{margin:1rem -.8rem 0;padding:.75rem .8rem}
   .v-tot{min-width:0;flex-basis:100%}
   .v-tot>b{font-size:1.65rem}
-  .v-ajustes{grid-template-columns:1fr}
+  .v-ajustes{grid-template-columns:minmax(0,1fr)}
   .bloco{padding:.85rem .8rem}
   .painel{padding:1.1rem 1rem}
 }
@@ -1874,6 +1926,7 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
    a folha de busca ocupa só o pedaço da tela que o teclado deixa livre: nome do campo, a busca e a
    lista logo embaixo (antes ela ficava presa no pé da tela, atrás do teclado) */
 @media (max-width:700px){
+  html.teclado-aberto .multi>.multi-pop:not([hidden]){top:calc(var(--vv-topo,0px) + 6px);bottom:auto;height:calc(var(--vv-altura,100vh) - 6px);max-height:none;border-radius:16px;animation:none}
   html.teclado-aberto .combo-pop.folha{top:calc(var(--vv-topo,0px) + 6px);bottom:auto;
     height:calc(var(--vv-altura,100vh) - 6px);max-height:none;border-radius:16px;animation:none}
   /* Fiado: com texto na busca, os cartões e os avisos saem da frente do resultado */
@@ -1885,10 +1938,10 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
 /* ===== V21 (15/12/2026) ===== */
 /* V21 (15/12): compra dividida com outra cliente */
 .v-div{margin-top:.6rem}
-.v-div-campos{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .7rem;margin-top:.45rem;padding:.6rem .7rem;border:1px dashed var(--borda);border-radius:10px;background:var(--painel2)}
+.v-div-campos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem .7rem;margin-top:.45rem;padding:.6rem .7rem;border:1px dashed var(--borda);border-radius:10px;background:var(--painel2)}
 .v-div-campos .v-div-meio{justify-self:start}
 .v-div-campos #vDivDica{grid-column:1/-1;margin:0;font-size:.84rem}
-@media(max-width:560px){.v-div-campos{grid-template-columns:1fr}}
+@media(max-width:560px){.v-div-campos{grid-template-columns:minmax(0,1fr)}}
 .v-div-nota{margin:.5rem 0 0;font-size:.84rem;padding:.45rem .6rem;border-radius:8px;background:var(--painel2)}
 .v-div-bd{font-size:.72rem;font-weight:400;white-space:normal}
 /* V21 (15/12): encomenda com várias peças + preço de cada peça na lista com busca */
@@ -2008,14 +2061,14 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
 .fc-falta{color:var(--laranja);font-weight:700;font-size:.88rem}
 .fc-linha{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 8rem auto;gap:.5rem;align-items:center;margin-bottom:.5rem}
 .fc-linha input.v{text-align:right;font-weight:700}
-.fc-pag{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .9rem}
+.fc-pag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem .9rem}
 @media (max-width:700px){
   .cc-barra .esp{display:none}
   .cc-barra>.bt{flex:1}
   .cc-mes{width:100%;justify-content:space-between}
   .fc-linha{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d x" "c c" "v v";padding-bottom:.6rem;border-bottom:1px dashed var(--borda)}
   .fc-linha .d{grid-area:d}.fc-linha .c{grid-area:c}.fc-linha .v{grid-area:v}.fc-linha .x{grid-area:x}
-  .fc-pag{grid-template-columns:1fr}
+  .fc-pag{grid-template-columns:minmax(0,1fr)}
   .cc-linha .bt{display:none}
 }
 
@@ -2060,7 +2113,7 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
 .es-passos .on{color:var(--texto);font-weight:700;border-color:var(--acento)}
 .es-passos .on i{background:var(--acento);color:var(--painel)}
 .es-passos .ok i{background:var(--verde);color:var(--painel)}
-.es-fs{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:0 0 1rem}
+.es-fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;margin:0 0 1rem}
 .es-fs div{border:1px solid var(--borda);border-radius:12px;padding:.7rem .85rem;background:var(--painel);font-size:.9rem;line-height:1.45;color:var(--texto2)}
 .es-fs b{display:block;color:var(--texto);margin-bottom:.15rem}
 .es-rod{display:flex;gap:.7rem;align-items:center;margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--borda);flex-wrap:wrap}
@@ -2086,11 +2139,11 @@ html.abrindo-saindo #abrindo{opacity:0;pointer-events:none}
 #trBarra::-moz-range-track{height:46px;background:none}
 #trBarra::-moz-range-thumb{box-sizing:border-box;width:var(--jan,90px);height:46px;border:3px solid var(--acento);border-radius:10px;background:color-mix(in srgb,var(--acento) 30%,transparent)}
 #trBarra:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
-.vl-dois{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.vl-dois{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.9rem}
 .vl-dois b{display:block;margin-bottom:.35rem;font-size:.95rem}
 .vl-dois video{width:100%;max-height:62vh;border-radius:12px;background:#000;object-fit:contain}
 @media(max-width:700px){
-  .es-leg{grid-template-columns:1fr 1fr}
+  .es-leg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .es-l{grid-template-columns:auto minmax(0,1fr) auto}.es-l .bt{grid-column:2/4;justify-self:stretch}
   .es-v{grid-template-columns:56px minmax(0,1fr) auto}.es-v>.bt,.es-v .es-bts{grid-column:2/4;justify-self:stretch}.es-bts .bt{flex:1}
   .es-v>span:empty{display:none}
@@ -2407,7 +2460,7 @@ try{
     <div class="bloco-cab"><span class="bic verde"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><h4>Cliente</h4></div>
     <div class="fgrid">
       <label class="campo">Quem comprou <input id="vCliente" placeholder="digite pra buscar ou criar" autocomplete="off" oninput="vClienteMudou();acClientes(this,vClienteMudou)" onfocus="acClientes(this,vClienteMudou)" onkeydown="acTeclas(event,()=>acClientes(this,vClienteMudou))" onblur="acBlur()"><small id="vClienteHint" class="v-cli-dica"></small></label>
-      <label class="campo">Onde vendeu <span class="sel-add"><select id="vLocal" aria-label="Onde vendeu"></select><button type="button" class="bt mini" title="novo local" onclick="novoCadInline('locais','vLocal')">+</button></span></label>
+      <label class="campo">Onde vendeu <span class="sel-add"><select id="vLocal" aria-label="Onde vendeu" data-criar="locais" data-busca="1"></select><button type="button" class="bt mini" title="novo local" onclick="novoCadInline('locais','vLocal')">+</button></span></label>
       <label class="campo span2" id="vTelBox" hidden>Telefone do novo cliente (opcional, ajuda na cobrança) <input id="vTelNovo" placeholder="(11) 9...."></label>
     </div>
   </section>
@@ -2541,9 +2594,9 @@ try{
     <div class="bloco-cab"><span class="bic azul"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 1-4.5 4 1 6L12 17l-5.5 3 1-6L3 10l6-1z"/></svg></span><h4>A peça</h4></div>
     <div class="fgrid">
       <label class="campo span2">Nome <input id="pNome" required></label>
-      <label class="campo">Material <span class="sel-add"><select id="pCat"></select><button type="button" class="bt mini" title="novo material" onclick="novoCadInline('categorias','pCat')">+</button></span></label>
-      <label class="campo">Tipo <span class="sel-add"><select id="pTipo"></select><button type="button" class="bt mini" title="novo tipo" onclick="novoCadInline('tipos','pTipo')">+</button></span></label>
-      <label class="campo">Fornecedor <span class="sel-add"><select id="pForn"></select><button type="button" class="bt mini" title="novo fornecedor" onclick="novoCadInline('fornecedores','pForn')">+</button></span></label>
+      <label class="campo">Material <span class="sel-add"><select id="pCat" data-criar="categorias" data-busca="1"></select><button type="button" class="bt mini" title="novo material" onclick="novoCadInline('categorias','pCat')">+</button></span></label>
+      <label class="campo">Tipo <span class="sel-add"><select id="pTipo" data-criar="tipos" data-busca="1"></select><button type="button" class="bt mini" title="novo tipo" onclick="novoCadInline('tipos','pTipo')">+</button></span></label>
+      <label class="campo">Fornecedor <span class="sel-add"><select id="pForn" data-criar="fornecedores" data-busca="1"></select><button type="button" class="bt mini" title="novo fornecedor" onclick="novoCadInline('fornecedores','pForn')">+</button></span></label>
       <div class="campo-div" id="pCorBox">Cor <button type="button" class="aj" data-ajuda="Escolha na lista ou crie a sua em “🎨 cor personalizada…”. Peça que existe em várias cores: ligue “Tem cores diferentes” no bloco Estoque." aria-label="Ajuda">?</button>
         <div id="pCor"></div>
       </div>
@@ -2657,7 +2710,7 @@ try{
     <label class="linha span2" id="mCompraBox"><input type="checkbox" id="mCompra"> Foi uma compra — lançar a saída de dinheiro no Financeiro</label>
     <p class="mut span2" id="mCompraSem" style="margin:0;font-size:.85rem" hidden>Se foi uma compra, avise quem cuida do Financeiro: o valor pago é lançado lá.</p>
     <label class="campo" id="mValorBox" hidden>Valor pago (R$) <input type="number" id="mValor" min="0" step="0.01"></label>
-    <label class="campo" id="mFornBox" hidden>Fornecedor <select id="mForn"></select></label>
+    <label class="campo" id="mFornBox" hidden>Fornecedor <select id="mForn" data-criar="fornecedores" data-busca="1"></select></label>
     <label class="campo span2">Observação <input id="mObs"></label>
   </div>
   <div class="rodape">
@@ -2716,7 +2769,7 @@ try{
     </select></label>
     <label class="campo"><span id="lDataRot">Data</span> <input type="date" id="lData" required onchange="lDataMudou()"><small class="aviso-dia" id="lDataAviso"></small></label>
     <label class="campo"><span id="lValorRot">Valor (R$)</span> <input type="number" id="lValor" min="0" step="0.01" required oninput="lCartaoPintar()"></label>
-    <label class="campo" id="lContaBox"><span id="lContaRot">Conta</span> <span class="sel-add"><select id="lConta" onchange="lContaMudou()"></select><button type="button" class="bt mini" title="nova conta" onclick="novaContaInline('lConta')">+</button></span></label>
+    <label class="campo" id="lContaBox"><span id="lContaRot">Conta</span> <span class="sel-add"><select id="lConta" data-criar="contas" onchange="lContaMudou()"></select><button type="button" class="bt mini" title="nova conta" onclick="novaContaInline('lConta')">+</button></span></label>
     <!-- v56: compra no cartão de crédito (part13) — uma saída por parcela, cada uma na fatura do mês dela -->
     <input type="hidden" id="lCompraId">
     <label class="campo" id="lParcBox" hidden>Em quantas vezes? <select id="lParcelas" onchange="lCartaoPintar()">
@@ -2726,8 +2779,8 @@ try{
     </select></label>
     <label class="linha lin-chave span2" id="lJaPagasBox" hidden><input type="checkbox" id="lJaPagas" checked onchange="lCartaoPintar()"><span id="lJaPagasRot">Não lançar as parcelas que já foram pagas<small class="mut"></small></span></label>
     <p class="cc-info span2" id="lCartaoInfo" hidden></p>
-    <label class="campo" id="lContraBox" hidden>Para a conta <span class="sel-add"><select id="lContra"></select><button type="button" class="bt mini" title="nova conta" onclick="novaContaInline('lContra')">+</button></span></label>
-    <label class="campo" id="lCatBox">Categoria <span class="sel-add"><select id="lCat"></select><button type="button" class="bt mini" title="nova categoria" onclick="novaCatFinInline('lCat')">+</button></span></label>
+    <label class="campo" id="lContraBox" hidden>Para a conta <span class="sel-add"><select id="lContra" data-criar="contas"></select><button type="button" class="bt mini" title="nova conta" onclick="novaContaInline('lContra')">+</button></span></label>
+    <label class="campo" id="lCatBox">Categoria <span class="sel-add"><select id="lCat" data-criar="catFin" data-busca="1"></select><button type="button" class="bt mini" title="nova categoria" onclick="novaCatFinInline('lCat')">+</button></span></label>
     <label class="campo span2">Descrição <input id="lDesc" required placeholder="ex.: Aluguel do espaço, Compra fornecedor..."></label>
   </div>
   <p class="mut" id="lDica" style="font-size:.78rem;margin-top:.5rem"></p>
@@ -2793,7 +2846,7 @@ try{
     <label class="campo span2">Nome <input id="cNome" required></label>
     <label class="campo span2">Apelido / como chamar na cobrança <input id="cApelido" placeholder="deixe vazio p/ usar o primeiro nome"></label>
     <label class="campo">Telefone / WhatsApp <input id="cTel" placeholder="(11) 9...."></label>
-    <label class="campo">Local <select id="cLocal"></select></label>
+    <label class="campo">Local <select id="cLocal" data-criar="locais" data-busca="1"></select></label>
     <!-- V13: o dia em que ela recebe/prefere pagar — vira a sugestão de vencimento -->
     <label class="campo">Costuma pagar <select id="cDiaPagaTipo" onchange="cDiaPagaMudou()">
       <option value="">não sei</option><option value="dia">todo mês no dia…</option>
@@ -4355,9 +4408,9 @@ function abrirCombo(sel,bt){
   const onde=bt.closest('dialog')||document.body;
   const pop=document.createElement('div');
   pop.id='comboPop';pop.className='ac-pop combo-pop'+(comboFolha?' folha':'');
-  const cab=comboFolha?rotuloDoCampo(sel):'';
-  pop.innerHTML=(cab?'<div class="combo-cab">'+esc(cab)+'</div>':'')
-    +'<input class="combo-busca" placeholder="🔎 digite para achar" autocomplete="off"><div class="combo-itens"></div>';
+  const cab=comboFolha?rotuloDoCampo(sel):'',cria=typeof criarDoCombo==='function'?criarDoCombo(sel):null;
+  pop.innerHTML=(cab?'<div class="combo-topo"><div class="combo-cab">'+esc(cab)+'</div><button type="button" class="dlg-x" aria-label="Fechar" onclick="fecharCombo()">✕</button></div>':'')
+    +'<input class="combo-busca" placeholder="🔎 digite para achar'+(cria?' ou cadastrar':'')+'" autocomplete="off"><div class="combo-itens"></div>';
   if(comboFolha){
     // folha de baixo, igual ao menu de três pontos: tocar fora fecha
     const fundo=document.createElement('div');
@@ -4374,9 +4427,13 @@ function abrirCombo(sel,bt){
     pop.style.top=(r.bottom+2+250>window.innerHeight&&r.top>260?Math.max(4,r.top-252):r.bottom+2)+'px';
   }
   const campo=pop.querySelector('.combo-busca'),lista=pop.querySelector('.combo-itens');
-  let mostrando=[],marcado=0;
+  let mostrando=[],marcado=0,novo='';
   function desenhar(){
     const termos=termosBusca(campo.value);
+    /* v68 (26/12/2026): a Edilene digitava o fornecedor novo aqui, lia "Nada com esse nome" e não achava o "+" ao
+       lado do campo. Agora a própria lista oferece cadastrar o que foi digitado (criarDoCombo, part3). */
+    const digitado=String(campo.value).replace(/\s+/g,' ').trim(),chave=chaveBusca(digitado);
+    novo=cria&&chave&&!Array.prototype.some.call(sel.options,o=>chaveBusca(o.textContent)===chave)?digitado:'';
     mostrando=Array.prototype.filter.call(sel.options,o=>casaBusca([o.textContent,o.parentNode&&o.parentNode.tagName==='OPTGROUP'?o.parentNode.label:''],termos));
     marcado=Math.max(0,mostrando.findIndex(o=>o.value===sel.value));
     // V16: <optgroup> (ex.: "Onde vendeu" — Presencial / Internet) vira um cabeçalho na lista
@@ -4385,9 +4442,14 @@ function abrirCombo(sel,bt){
       ? mostrando.map((o,k)=>{
           const g=o.parentNode&&o.parentNode.tagName==='OPTGROUP'?o.parentNode.label:'';
           const cab=g&&g!==grupoAntes?`<div class="combo-grupo">${esc(g)}</div>`:'';grupoAntes=g;
-          return cab+`<div class="ac-item${k===marcado?' hl':''}${g?' no-grupo':''}" data-k="${k}">
-          <span class="ac-nome">${o.dataset.cor?`<span class="cor-bolha mini" style="background:${esc(o.dataset.cor)}"></span>`:''}${esc(o.textContent)}</span>${o.dataset.dir?'<span class="ac-preco">'+esc(o.dataset.dir)+'</span>':''}${o.value===sel.value?'<span class="ac-cat">em uso</span>':''}</div>`;}).join('')
-      : '<div class="ac-item"><span class="ac-nome mut">Nada com esse nome.</span></div>';
+          return cab+`<div class="ac-item${k===marcado?' hl':''}${o.value===sel.value?' escolhido':''}${g?' no-grupo':''}" data-k="${k}">
+          <span class="ac-nome">${o.dataset.cor?`<span class="cor-bolha mini" style="background:${esc(o.dataset.cor)}"></span>`:''}${esc(o.textContent)}</span>${cria&&cria.editar&&o.value?`<button type="button" class="ac-lapis" data-editar="${k}" tabindex="-1" title="corrigir o nome" aria-label="Corrigir o nome de ${esc(o.textContent)}">✎</button>`:''}${o.dataset.dir?'<span class="ac-preco">'+esc(o.dataset.dir)+'</span>':''}${o.value===sel.value?'<span class="ac-cat">em uso</span>':''}</div>`;}).join('')
+      : (novo?'':'<div class="ac-item"><span class="ac-nome mut">Nada com esse nome.</span></div>');
+    if(novo)lista.innerHTML+=`<div class="ac-item ac-criar${mostrando.length?'':' hl'}" data-criar="1"><span class="ac-nome"><b>＋ Cadastrar “${esc(novo)}”</b><small>${mostrando.length?'como '+esc(cria.novo):'ainda não existe — toque para cadastrar e já usar'}</small></span></div>`;
+  }
+  function criar(){
+    const nome=novo;if(!nome)return;
+    fecharCombo();bt.focus();cria.ao(nome);
   }
   function escolher(k){
     const o=mostrando[k];if(!o)return;
@@ -4398,19 +4460,21 @@ function abrirCombo(sel,bt){
     bt.focus();
   }
   lista.onmousedown=e=>{
-    const it=e.target.closest('.ac-item');
+    const it=e.target.closest('.ac-item'),lp=e.target.closest('.ac-lapis');
+    if(lp){e.preventDefault();const o=mostrando[+lp.dataset.editar];if(o){const v=o.value;fecharCombo();bt.focus();cria.editar(v);}return;}
+    if(it&&it.dataset.criar){e.preventDefault();criar();return;}
     if(it&&it.dataset.k!=null){e.preventDefault();escolher(+it.dataset.k);}
   };
   campo.oninput=desenhar;
   campo.onkeydown=e=>{
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();
-      const n=mostrando.length;if(!n)return;
+      const n=mostrando.length+(novo?1:0);if(!n)return;
       marcado=(marcado+(e.key==='ArrowDown'?1:-1)+n)%n;
       const its=lista.querySelectorAll('.ac-item');   // (os cabeçalhos de grupo não contam)
       Array.prototype.forEach.call(its,(c,k)=>c.classList.toggle('hl',k===marcado));
       const at=its[marcado];if(at&&at.scrollIntoView)at.scrollIntoView({block:'nearest'});
-    }else if(e.key==='Enter'){e.preventDefault();escolher(marcado);}
+    }else if(e.key==='Enter'){e.preventDefault();if(novo&&marcado>=mostrando.length)criar();else escolher(marcado);}
     else if(e.key==='Escape'){e.stopPropagation();fecharCombo();bt.focus();}
   };
   desenhar();
@@ -4423,6 +4487,8 @@ function abrirCombo(sel,bt){
       pop.style.top=Math.round(r.top-2-h)+'px';
     }
   }
+  /* v68: no celular a lista usa a tela inteira (até onde precisar) e já abre mostrando o que está escolhido */
+  if(comboFolha){const at=lista.querySelector('.escolhido');if(at)lista.scrollTop=Math.max(0,at.offsetTop-lista.offsetTop-(lista.clientHeight-at.offsetHeight)/2);}
   // no celular não damos foco: o teclado subiria tapando a lista toda.
   // quem quiser filtrar toca na caixa de busca da folha.
   if(!comboFolha){
@@ -4512,6 +4578,7 @@ function rolavelDaBusca(el){
 }
 function levarBuscaAoAlto(el){
   if(!el||!el.isConnected||document.activeElement!==el||!telaEstreita())return;
+  if(el.closest('.multi-pop'))return;   // v68: a lista de coleções já é uma folha própria, que acompanha o teclado
   const alvo=el.closest('.vr-busca,label.campo')||el;
   const vv=window.visualViewport,topoV=vv?Math.max(0,vv.offsetTop):0;
   const sc=rolavelDaBusca(el);
@@ -4550,6 +4617,10 @@ function folgaNaPagina(d){
   tab.dataset.folga='1';
 }
 function tirarFolgaDasAbas(){document.querySelectorAll('.tab[data-folga]').forEach(t=>{t.style.paddingBottom='';delete t.dataset.folga;});}
+/* v68 (sugestão da Edilene, 26/12/2026): nas listas de escolher, os cadastros aparecem de A a Z, sem ligar para
+   acento e maiúscula. É só o que se VÊ: a ordem guardada não muda, porque ela decide o padrão (peça nova abre
+   no 1º material cadastrado) e a ordem da loja. Contas, formas de pagamento e cores ficam na ordem de sempre. */
+function emOrdem(lista){return (lista||[]).slice().sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR',{sensitivity:'base',numeric:true}));}
 function opcoes(lista,sel,rotulo){
   return lista.map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(rotulo?rotulo(x):x.nome)}</option>`).join('');
 }
@@ -4685,7 +4756,7 @@ function painelCadastro(qual){
     const comCara=lista.filter(x=>x.texto||x.banner).length;
     return `<div class="painel"><h3>Coleções</h3>
       <p class="mut" style="font-size:.82rem;margin-bottom:.6rem">Agrupamentos que você inventa pra vender melhor — <b>Coleção Black</b>, <b>Coleção Rubi</b>, <b>Dia das Mães</b>... Um produto pode estar em <b>várias</b> ao mesmo tempo, e a coleção é independente do material (Aço, Folheado...).</p>
-      <ul class="cfg-lista">${lista.map(x=>`<li>
+      <ul class="cfg-lista">${emOrdem(lista).map(x=>`<li>
         <span class="nm"><b>${esc(x.nome)}</b>
           <span class="mut" style="font-size:.76rem">— ${nUso(x.id)} produto(s)${(x.texto||x.banner)?' · 🎨 personalizada na loja':''}</span></span>
         <button class="bt mini" onclick="abrirColecao('${x.id}')">✎ editar</button>
@@ -4699,7 +4770,7 @@ function painelCadastro(qual){
     const lista=(qual==='canaisVenda'?canaisVenda():cfg[qual])||[];const rot={categorias:'categoria',tipos:'tipo',locais:'local',canaisVenda:'canal'}[qual];
     const titulo={categorias:'Categorias',tipos:'Tipos',locais:'Locais',canaisVenda:'Canais de venda'}[qual];
     return `<div class="painel"><h3>${titulo}${qual==='canaisVenda'?' '+ajuda('Onde a venda aconteceu: no presencial, pelo site, pelo WhatsApp, numa feira… Cada venda escolhe o canal (o padrão é o primeiro) e o Resumo mostra quanto cada canal vendeu no mês. As vendas do site entram sozinhas no canal do site.'):''}</h3>
-      <ul class="cfg-lista">${lista.map(x=>`<li><span class="nm">${esc(x.nome)}</span>
+      <ul class="cfg-lista">${(qual==='canaisVenda'?lista:emOrdem(lista)).map(x=>`<li><span class="nm">${esc(x.nome)}</span>
         <button class="bt mini" onclick="editarCadItem('${qual}','${x.id}')">✎</button>
         <button class="bt mini perigo" onclick="removerCadItem('${qual}','${x.id}')">✕</button></li>`).join('')||'<li class="mut">Nenhum ainda.</li>'}</ul>
       <div class="cfg-add"><input id="addNome" placeholder="${qual==='categorias'?'Nova':'Novo'} ${rot}..." onkeydown="if(event.key==='Enter'){addCadItem('${qual}');}"><button class="bt primario" onclick="addCadItem('${qual}')">Adicionar</button></div></div>`;
@@ -4707,7 +4778,7 @@ function painelCadastro(qual){
   if(qual==='fornecedores'){
     return `<div class="painel"><h3>Fornecedores</h3>
       <div class="rolagem"><table><tr><th>Nome</th><th>Contato</th><th>Obs</th><th></th></tr>
-      ${cfg.fornecedores.map(f=>`<tr><td>${esc(f.nome)}</td><td>${esc(f.contato||'')}</td><td>${esc(f.obs||'')}</td>
+      ${emOrdem(cfg.fornecedores).map(f=>`<tr><td>${esc(f.nome)}</td><td>${esc(f.contato||'')}</td><td>${esc(f.obs||'')}</td>
         <td class="acoes"><button class="bt mini" onclick="editarForn('${f.id}')">✎</button><button class="bt mini perigo" onclick="removerCadItem('fornecedores','${f.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="centro">Nenhum.</td></tr>'}
       </table></div>
       <div class="cfg-add"><input id="addNome" placeholder="Novo fornecedor..."><button class="bt primario" onclick="addForn()">Adicionar</button></div></div>`;
@@ -4814,6 +4885,7 @@ function addCadItem(qual){
 function editarCadItem(qual,id){
   const it=acha(qual==='canaisVenda'?listaCanaisVenda():C()[qual],id);if(!it)return;
   pedir({titulo:'Renomear',campos:[{id:'nome',rotulo:'Nome',pergunta:'Editar:',valor:it.nome,obrigatorio:true}]},v=>{
+    if(CAMPO_CAD[qual]){corrigirCadastro(qual,id,v.nome,()=>renderConfig());return;}   // v68: nome repetido → oferece juntar
     it.nome=v.nome.trim()||it.nome;salvar();renderConfig();
   });
 }
@@ -4871,8 +4943,8 @@ function editarForn(id){
     {id:'nome',rotulo:'Nome',pergunta:'Nome do fornecedor:',valor:f.nome,obrigatorio:true},
     {id:'contato',rotulo:'Contato',dica:'telefone ou observação',pergunta:'Contato (telefone/obs):',valor:f.contato||''}
   ]},v=>{
-    f.nome=v.nome.trim()||f.nome;f.contato=v.contato.trim();
-    salvar();renderConfig();
+    f.contato=v.contato.trim();salvar();renderConfig();
+    corrigirCadastro('fornecedores',id,v.nome,()=>renderConfig());
   });
 }
 function addConta(){const nm=$('addNome').value.trim();if(!nm)return;C().contas.push({id:novoId(),nome:nm,tipo:$('addTipo').value});salvar();renderConfig();}
@@ -5373,7 +5445,7 @@ function massaCadastro(qual){
   }
   const rot={categorias:'categoria',tipos:'tipo',fornecedores:'fornecedor'}[qual];
   const campo={categorias:'catId',tipos:'tipoId',fornecedores:'fornId'}[qual];
-  const itens=C()[qual]||[];
+  const itens=emOrdem(C()[qual]);
   if(!itens.length){toast('Nenhum(a) '+rot+' cadastrado(a).');return;}
   LOTE.busca='';
   LOTE.itens=()=>{
@@ -5392,10 +5464,10 @@ function massaCadastro(qual){
 }
 
 /* cadastro rápido de conta e de categoria financeira (usado no diálogo do Financeiro) */
-function novaContaInline(selId){
+function novaContaInline(selId,nome){
   const ops=TIPOS_CONTA.map(t=>[t[0],t[1]]);
   pedir({titulo:'Nova conta',ok:'Criar',campos:[
-    {id:'nome',rotulo:'Nome da conta',exemplo:'ex.: Nubank, Caixa da loja',pergunta:'Nome da nova conta:',obrigatorio:true},
+    {id:'nome',rotulo:'Nome da conta',valor:nome||'',exemplo:'ex.: Nubank, Caixa da loja',pergunta:'Nome da nova conta:',obrigatorio:true},
     {id:'tipo',tipo:'lista',rotulo:'Tipo da conta',opcoes:ops,valor:ops[1]&&ops[1][0],
       pergunta:'Tipo da conta:\n'+ops.map((o,i)=>i+') '+o[1]).join('\n')}
   ]},v=>{
@@ -5407,7 +5479,7 @@ function novaContaInline(selId){
     toast('Conta "'+esc(c.nome)+'" criada ✓');
   });
 }
-function novaCatFinInline(selId){
+function novaCatFinInline(selId,nome){
   const nat=$('lTipo').value==='entrada'?'entrada':'saida';
   const grupos=nat==='saida'?GRUPOS_SAIDA:GRUPOS_ENTRADA;
   /* O padrão precisa ser a opção mais INOFENSIVA: uma categoria de gasto que
@@ -5417,7 +5489,7 @@ function novaCatFinInline(selId){
   const padrao=grupos.find(g=>g.id===(nat==='saida'?'outra':'outra_ent'))||grupos[0];
   const ops=opcoesGrupoFin(nat);
   pedir({titulo:'Nova categoria',ok:'Criar',campos:[
-    {id:'nome',rotulo:'Nome da categoria',pergunta:'Nome da nova categoria:',obrigatorio:true},
+    {id:'nome',rotulo:'Nome da categoria',valor:nome||'',pergunta:'Nome da nova categoria:',obrigatorio:true},
     {id:'grupo',tipo:'lista',rotulo:'Grupo',dica:'é ele que decide como o valor entra no lucro — na dúvida, deixe como está',
       opcoes:ops,valor:padrao.id,pergunta:'Grupo — é ele que decide como o valor entra no lucro:\n\n'+ops.map((o,i)=>i+') '+o[1]).join('\n')}
   ]},v=>{
@@ -5425,34 +5497,124 @@ function novaCatFinInline(selId){
     const g=grupos.find(x=>x.id===v.grupo)||padrao;
     const c={id:novoId(),nome:nm,natureza:nat,grupo:g.id};
     C().catFin.push(c);salvar();
-    $(selId).innerHTML=opcoes(C().catFin.filter(x=>x.natureza===nat));
+    $(selId).innerHTML=opcoes(emOrdem(C().catFin.filter(x=>x.natureza===nat)));
     $(selId).value=c.id;
     toast('Categoria "'+esc(c.nome)+'" criada em "'+esc(g.nome)+'" ✓');
   });
 }
-/* cadastro rápido de categoria/tipo/fornecedor direto do formulário */
-function novoCadInline(qual,selId){
-  const rot={categorias:'categoria',tipos:'tipo',fornecedores:'fornecedor',locais:'local'}[qual]||'item';
-  const titulo={categorias:'Nova categoria',tipos:'Novo tipo',fornecedores:'Novo fornecedor',locais:'Novo local'}[qual]||'Novo item';
-  const campos=[{id:'nome',rotulo:'Nome',pergunta:'Nome do novo '+rot+':',obrigatorio:true}];
+/* v68: o que a lista com busca faz com um nome que não existe (`data-criar` no <select>). Material, tipo e
+   fornecedor nascem na hora, já escolhidos; os que precisam de mais uma resposta (o grupo do local, o tipo
+   da conta, o grupo da categoria) abrem o formulário do "+" com o nome já escrito. */
+const ROT_CAD={categorias:'material',tipos:'tipo',fornecedores:'fornecedor',locais:'local'};
+function criarDoCombo(sel){
+  const q=sel&&sel.dataset?sel.dataset.criar:'',id=sel&&sel.id;if(!q||!id)return null;
+  if(q==='contas')return {novo:'conta nova',ao:n=>novaContaInline(id,n)};
+  if(q==='catFin')return {novo:'categoria nova',ao:n=>novaCatFinInline(id,n)};
+  if(q==='locais')return {novo:'local novo',ao:n=>novoCadInline('locais',id,n)};
+  return ROT_CAD[q]?{novo:ROT_CAD[q]+' novo',ao:n=>cadastrarInline(q,id,{nome:n}),editar:it=>corrigirPelaLista(q,id,it)}:null;
+}
+/* ---------- v68: corrigir o nome (e juntar repetidos) sem sair da lista ----------
+   Foto do celular da Edilene (26/12/2026): a lista de Fornecedor mostrava "India" e "Índia". O ✎ de cada linha
+   corrige o nome ali mesmo; se já existe outro com esse nome (sem ligar para acento e maiúscula), oferece juntar
+   os dois. Só material, tipo e fornecedor — os locais têm grupo e padrões próprios (Onde você vende). */
+const CAMPO_CAD={categorias:'catId',tipos:'tipoId',fornecedores:'fornId'};
+function gemeoCad(qual,id,nome){return (C()[qual]||[]).find(x=>x.id!==id&&chaveBusca(x.nome)===chaveBusca(nome));}
+/* onde mais, na configuração, um material/tipo é citado (promoção, banner, ordem da loja, folha de etiqueta):
+   chama troca(texto) para cada texto e devolve quantos eram dele */
+function citacoesCad(qual,id,para){
+  let n=0;const alvo=(qual==='categorias'?'cat:':'tipo:')+id;
+  const anda=v=>{
+    if(!v||typeof v!=='object')return;
+    Object.keys(v).forEach(k=>{
+      const x=v[k];
+      if(x===id||x===alvo){n++;if(para)v[k]=x===id?para:x.replace(id,()=>para);}
+      else anda(x);
+    });
+  };
+  Object.keys(C()).forEach(k=>{if(k!==qual&&k!=='apagados')anda(C()[k]);});
+  return n;
+}
+function pecasDoCad(qual,id){const c=CAMPO_CAD[qual];return (dados.produtos||[]).filter(p=>p[c]===id);}
+function refazerListasCad(qual,de,para){
+  document.querySelectorAll('select[data-criar="'+qual+'"]').forEach(s=>{
+    if(!s.options.length)return;
+    const v=s.value===de?para:s.value;
+    s.innerHTML=(qual!=='categorias'?'<option value="">—</option>':'')+opcoes(emOrdem(C()[qual]));s.value=v;atualizarBotaoCombo(s);
+  });
+}
+/* corrige o nome; com `junta` (o outro cadastro), as peças passam para ele e este some */
+function aplicarCorrecaoCad(qual,id,nome,junta){
+  const lista=C()[qual]||[],it=acha(lista,id);if(!it)return;
+  if(!junta){it.nome=nome;refazerListasCad(qual);return;}
+  const campo=CAMPO_CAD[qual];
+  pecasDoCad(qual,id).forEach(p=>{p[campo]=junta.id;});
+  if(qual==='fornecedores')(dados.movEstoque||[]).forEach(m=>{if(m.fornId===id)m.fornId=junta.id;});
+  if(typeof itensVenda!=='undefined'&&Array.isArray(itensVenda))itensVenda.forEach(i=>{if(i&&i.novoProd&&i.novoProd[campo]===id)i.novoProd[campo]=junta.id;});
+  citacoesCad(qual,id,junta.id);
+  ['contato','obs','descricaoLoja'].forEach(k=>{if(it[k]&&!junta[k])junta[k]=it[k];});
+  junta.nome=nome;
+  registrarApagado(qual,id);C()[qual]=C()[qual].filter(x=>x.id!==id);
+  const fl={categorias:'cat',tipos:'tipo',fornecedores:'forn'}[qual];if(ui.p&&ui.p[fl]===id)ui.p[fl]=junta.id;
+  refazerListasCad(qual,id,junta.id);
+}
+/* confere se é repetido, pergunta, grava (direto ou pelo banco) e chama feito(idQueFicou) */
+function corrigirCadastro(qual,id,nomeNovo,feito){
+  const it=acha(C()[qual]||[],id),nome=String(nomeNovo||'').replace(/\s+/g,' ').trim();if(!it||!nome)return;
+  const outro=gemeoCad(qual,id,nome),rot=ROT_CAD[qual];
+  const grava=junta=>{
+    const fim=()=>{
+      const velho=it.nome;aplicarCorrecaoCad(qual,id,nome,junta);salvar();
+      toast(junta?'"'+esc(velho)+'" e "'+esc(nome)+'" agora são um só ✓':'Nome corrigido: '+esc(nome)+' ✓');
+      if(feito)feito(junta?junta.id:id);
+    };
+    if(!cadastroPeloBanco()){fim();return;}
+    if(junta&&citacoesCad(qual,id)){avisar('"'+it.nome+'" está numa promoção, num banner ou na ordem da loja. Peça para quem cuida das Configurações juntar os dois.',{titulo:'Não dá para juntar por aqui'});return;}
+    toast('Salvando "'+esc(nome)+'"…');
+    corrigirCadastroNoBanco(qual,id,nome,junta?junta.id:null).then(r=>{if(!r.ok){avisar(r.msg,{titulo:'Nome não corrigido'});return;}fim();});
+  };
+  if(!outro){if(nome!==it.nome)grava(null);else if(feito)feito(id);return;}
+  const n=pecasDoCad(qual,id).length;
+  confirmar('Já existe outro '+rot+' com esse nome: "'+outro.nome+'".\n\nJuntar os dois num só, chamado "'+nome+'"? '
+    +(n?(n===1?'1 peça passa':n+' peças passam')+' para ele':'Nenhuma peça usa "'+it.nome+'"')+', e o repetido sai da lista.',
+    {titulo:'Juntar os dois?',ok:'Juntar'},()=>grava(outro));
+}
+function corrigirPelaLista(qual,selId,id){
+  const it=acha(C()[qual]||[],id);if(!it)return;
+  const g=gemeoCad(qual,id,it.nome);
+  pedir({titulo:'Corrigir '+ROT_CAD[qual],ok:'Salvar',campos:[{id:'nome',rotulo:'Nome',valor:it.nome,pergunta:'Nome certo:',obrigatorio:true,
+    dica:g?'já existe outro "'+g.nome+'" — ao salvar, dá para juntar os dois':'muda em todas as peças que usam este nome'}]},
+    v=>corrigirCadastro(qual,id,v.nome,fica=>{const s=$(selId);if(s&&!s.value){s.value=fica;if(selId==='pTipo')pTipoMudou();}}));
+}
+/* cadastra (ou acha o que já existe com esse nome) e deixa escolhido no campo */
+function cadastrarInline(qual,selId,dadosItem){
+  const rot=ROT_CAD[qual]||'item',sel=$(selId),nome=String(dadosItem.nome||'').replace(/\s+/g,' ').trim();if(!nome)return;
+  const escolher=id=>{
+    if(!sel)return;
+    sel.innerHTML=(qual!=='categorias'?'<option value="">—</option>':'')+(qual==='locais'?opcoesLocais(id):opcoes(emOrdem(C()[qual])));
+    sel.value=id;
+    if(typeof atualizarBotaoCombo==='function')atualizarBotaoCombo(sel);
+    if(selId==='pTipo')pTipoMudou();
+  };
+  const ja=qual==='locais'?null:(C()[qual]||[]).find(x=>chaveBusca(x.nome)===chaveBusca(nome));
+  if(ja){escolher(ja.id);toast('"'+esc(ja.nome)+'" já existia — deixei escolhido ✓');return;}
+  const item=Object.assign({id:novoId()},dadosItem,{nome});
+  if(qual==='fornecedores'){item.contato='';item.obs='';}
+  // 04/12: quem não altera as Configurações (a Edilene) cria pelo banco — antes sumia na sincronização
+  criarCadastro(qual,item,()=>{
+    escolher(item.id);
+    toast(rot.charAt(0).toUpperCase()+rot.slice(1)+' "'+esc(item.nome)+'" cadastrado ✓');
+  });
+}
+/* cadastro rápido de material/tipo/fornecedor/local pelo "+" ao lado do campo */
+function novoCadInline(qual,selId,nome){
+  const rot=ROT_CAD[qual]||'item';
+  const campos=[{id:'nome',rotulo:'Nome',valor:nome||'',pergunta:'Nome do novo '+rot+':',obrigatorio:true}];
   // V16 (item 4): o local nasce dentro de um grupo (Presencial, Internet…)
   if(qual==='locais')campos.push({id:'grupo',tipo:'lista',rotulo:'Grupo',opcoes:canaisVenda().map(g=>[g.id,g.nome]),valor:GRUPO_PRESENCIAL,pergunta:'Grupo:'});
-  pedir({titulo,ok:'Criar',campos},v=>{
-    const nm=String(v.nome||'').trim();if(!nm)return;
-    const item={id:novoId(),nome:nm};
-    if(qual==='fornecedores'){item.contato='';item.obs='';}
+  pedir({titulo:'Novo '+rot,ok:'Criar',campos},v=>{
+    const item={nome:v.nome};
     if(qual==='locais')item.grupo=canaisVenda().some(g=>g.id===v.grupo)?v.grupo:GRUPO_PRESENCIAL;
-    // 04/12: quem não altera as Configurações (a Edilene) cria pelo banco — antes sumia na sincronização
-    criarCadastro(qual,item,()=>{
-      const sel=$(selId),temVazio=(qual!=='categorias');
-      if(sel){
-        sel.innerHTML=(temVazio?'<option value="">—</option>':'')+(qual==='locais'?opcoesLocais(item.id):opcoes(C()[qual]));
-        sel.value=item.id;
-        if(typeof atualizarBotaoCombo==='function')atualizarBotaoCombo(sel);
-        if(selId==='pTipo')pTipoMudou();
-      }
-      toast(rot.charAt(0).toUpperCase()+rot.slice(1)+' "'+esc(item.nome)+'" cadastrado ✓');
-    });
+    cadastrarInline(qual,selId,item);
   });
 }
 
@@ -5472,16 +5634,21 @@ function produtoNaColecao(p,colId){return !!p&&((p.colecaoIds||[]).indexOf(colId
    lerColecoesChecks() lê, e é assim que a seleção sobrevive à busca. */
 function renderColecoesChecks(prefixo,marcadas){
   const box=$(prefixo+'Colecoes'),wrap=$(prefixo+'ColecoesBox');if(!box)return;
-  const cs=colecoes(),sel=marcadas||[];
+  const cs=emOrdem(colecoes()),sel=marcadas||[];
   if(wrap)wrap.hidden=false;
   box.className='multi';
   box.innerHTML=`<button type="button" class="multi-bt" onclick="abrirColecoes('${prefixo}')">
       <span id="${prefixo}ColResumo"></span><i>▾</i></button>
+    <div class="multi-fundo" onclick="abrirColecoes('${prefixo}')"></div>
     <div class="multi-pop" id="${prefixo}ColPop" hidden>
-      ${cs.length>6?`<input class="multi-busca" placeholder="🔎 filtrar coleção..." oninput="filtrarColecoes('${prefixo}',this.value)">`:''}
-      <div id="${prefixo}ColLista">${cs.map(c=>linhaColecao(prefixo,c,sel.indexOf(c.id)>=0)).join('')
+      <div class="combo-topo multi-topo"><div class="combo-cab">Coleções</div><button type="button" class="dlg-x" aria-label="Fechar" onclick="abrirColecoes('${prefixo}')">✕</button></div>
+      <input class="multi-busca" placeholder="🔎 digite para achar ou criar" autocomplete="off" oninput="filtrarColecoes('${prefixo}',this.value)"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();if(!$('${prefixo}ColCriar').hidden)criarColecaoDigitada('${prefixo}');}">
+      <div class="multi-lista" id="${prefixo}ColLista">${cs.map(c=>linhaColecao(prefixo,c,sel.indexOf(c.id)>=0)).join('')
         ||'<div class="mut" style="font-size:.8rem;padding:.3rem .45rem">Nenhuma coleção criada ainda.</div>'}</div>
+      <button type="button" class="multi-criar" id="${prefixo}ColCriar" hidden onclick="criarColecaoDigitada('${prefixo}')"></button>
       <button type="button" class="bt mini mt" style="width:100%" onclick="novaColecaoInline('${prefixo}')">+ nova coleção</button>
+      <button type="button" class="bt primario multi-pronto" onclick="abrirColecoes('${prefixo}')">Pronto</button>
     </div>`;
   resumoColecoes(prefixo);
 }
@@ -5490,7 +5657,10 @@ function linhaColecao(prefixo,c,marcada){
     onchange="resumoColecoes('${prefixo}')"> ${esc(c.nome)}</label>`;
 }
 function abrirColecoes(prefixo){
-  const pop=$(prefixo+'ColPop');if(pop)pop.hidden=!pop.hidden;
+  const pop=$(prefixo+'ColPop');if(!pop)return;
+  pop.hidden=!pop.hidden;
+  // abre sempre com a lista inteira: a busca da vez passada não fica escondendo nomes
+  const b=pop.querySelector('.multi-busca');if(!pop.hidden&&b&&b.value){b.value='';filtrarColecoes(prefixo,'');}
 }
 function filtrarColecoes(prefixo,q){
   const termos=termosBusca(q);
@@ -5500,35 +5670,41 @@ function filtrarColecoes(prefixo,q){
     const casa=casaBusca(l.dataset.nome||'',termos)||l.querySelector('input').checked;
     l.hidden=!casa;
   });
+  // v68: nome que ainda não existe — cria ali mesmo, sem procurar o botão "+ nova coleção"
+  const nome=String(q||'').replace(/\s+/g,' ').trim(),bt=$(prefixo+'ColCriar');if(!bt)return;
+  bt.hidden=!chaveBusca(nome)||colecoes().some(c=>chaveBusca(c.nome)===chaveBusca(nome));
+  bt.dataset.nome=nome;bt.textContent='＋ Criar a coleção “'+nome+'”';
 }
+function criarColecaoDigitada(prefixo){const bt=$(prefixo+'ColCriar');if(bt&&bt.dataset.nome)criarColecaoComNome(prefixo,bt.dataset.nome);}
 function resumoColecoes(prefixo){
   const el=$(prefixo+'ColResumo');if(!el)return;
   const nomes=lerColecoesChecks(prefixo).map(colecaoNome).filter(Boolean);
   el.innerHTML=nomes.length
     ?nomes.map(n=>`<span class="tag-col">${esc(n)}</span>`).join('')
-    :'<span class="mut">nenhuma coleção marcada</span>';
+    :'<span class="mut">nenhuma</span>';
 }
 /* cria a coleção sem sair do cadastro do produto — já marcada */
 function novaColecaoInline(prefixo){
   pedir({titulo:'Nova coleção',ok:'Criar',campos:[{id:'nome',rotulo:'Nome da coleção',exemplo:'ex.: Dia das Mães',
-    pergunta:'Nome da nova coleção:',obrigatorio:true}]},v=>{
-    const nome=String(v.nome||'').trim();if(!nome)return;
-    const ja=colecoes().find(c=>c.nome.trim().toLowerCase()===nome.toLowerCase());
-    const sel=lerColecoesChecks(prefixo);
-    if(ja){
-      if(sel.indexOf(ja.id)<0)sel.push(ja.id);
-      renderColecoesChecks(prefixo,sel);
-      const pop=$(prefixo+'ColPop');if(pop)pop.hidden=false;
-      toast('"'+esc(nome)+'" já existia — deixei marcada ✓');return;
-    }
-    // 04/12: quem não altera as Configurações cria pelo banco (criarCadastro, part7)
-    criarCadastro('colecoes',{id:novoId(),nome},c=>{
-      const marcadas=lerColecoesChecks(prefixo);
-      if(marcadas.indexOf(c.id)<0)marcadas.push(c.id);
-      renderColecoesChecks(prefixo,marcadas);
-      const pop=$(prefixo+'ColPop');if(pop)pop.hidden=false;
-      toast('Coleção "'+esc(nome)+'" criada e marcada ✓');
-    });
+    pergunta:'Nome da nova coleção:',obrigatorio:true}]},v=>criarColecaoComNome(prefixo,v.nome));
+}
+function criarColecaoComNome(prefixo,nome){
+  nome=String(nome||'').trim();if(!nome)return;
+  const ja=colecoes().find(c=>c.nome.trim().toLowerCase()===nome.toLowerCase());
+  const sel=lerColecoesChecks(prefixo);
+  if(ja){
+    if(sel.indexOf(ja.id)<0)sel.push(ja.id);
+    renderColecoesChecks(prefixo,sel);
+    const pop=$(prefixo+'ColPop');if(pop)pop.hidden=false;
+    toast('"'+esc(nome)+'" já existia — deixei marcada ✓');return;
+  }
+  // 04/12: quem não altera as Configurações cria pelo banco (criarCadastro, part7)
+  criarCadastro('colecoes',{id:novoId(),nome},c=>{
+    const marcadas=lerColecoesChecks(prefixo);
+    if(marcadas.indexOf(c.id)<0)marcadas.push(c.id);
+    renderColecoesChecks(prefixo,marcadas);
+    const pop=$(prefixo+'ColPop');if(pop)pop.hidden=false;
+    toast('Coleção "'+esc(nome)+'" criada e marcada ✓');
   });
 }
 function lerColecoesChecks(prefixo){
@@ -5872,11 +6048,11 @@ function barraFiltrosProdutos(){
   </div>
   <div class="p-filtros"${aberto?'':' hidden'}>
   <div class="barra">
-    <select onchange="ui.p.cat=this.value;renderProdutosTab()"><option value="">Material: todos</option>${opcoes(C().categorias,u.cat)}</select>
-    <select onchange="ui.p.tipo=this.value;renderProdutosTab()"><option value="">Tipo: todos</option>${opcoes(C().tipos,u.tipo)}</select>
-    ${colecoes().length?`<select onchange="ui.p.col=this.value;renderProdutosTab()"><option value="">Coleção: todas</option><option value="__sem"${u.col==='__sem'?' selected':''}>— sem coleção —</option>${opcoes(colecoes(),u.col)}</select>`:''}
+    <select onchange="ui.p.cat=this.value;renderProdutosTab()"><option value="">Material: todos</option>${opcoes(emOrdem(C().categorias),u.cat)}</select>
+    <select onchange="ui.p.tipo=this.value;renderProdutosTab()"><option value="">Tipo: todos</option>${opcoes(emOrdem(C().tipos),u.tipo)}</select>
+    ${colecoes().length?`<select onchange="ui.p.col=this.value;renderProdutosTab()"><option value="">Coleção: todas</option><option value="__sem"${u.col==='__sem'?' selected':''}>— sem coleção —</option>${opcoes(emOrdem(colecoes()),u.col)}</select>`:''}
     ${cores.length?`<select onchange="ui.p.cor=this.value;renderProdutosTab()"><option value="">Cor: todas</option>${cores.map(c=>`<option value="${esc(c.nome)}"${u.cor===c.nome?' selected':''}>${esc(c.nome)}</option>`).join('')}</select>`:''}
-    <select onchange="ui.p.forn=this.value;renderProdutosTab()"><option value="">Fornecedor: todos</option>${opcoes(C().fornecedores,u.forn)}</select>
+    <select onchange="ui.p.forn=this.value;renderProdutosTab()"><option value="">Fornecedor: todos</option>${opcoes(emOrdem(C().fornecedores),u.forn)}</select>
   </div>
   <div class="barra">
     <select onchange="ui.p.estoque=this.value;renderProdutosTab()" title="a loja mostra só o que tem saldo; quem não controla estoque continua aparecendo">
@@ -6335,9 +6511,10 @@ function renderProdutosTab(){
 /* ---- mídia (fotos + vídeo) ---- */
 let prodFotos=[],prodVideo='';
 function preencherSelectsProduto(){
-  $('pCat').innerHTML=opcoes(C().categorias);
-  $('pTipo').innerHTML='<option value="">—</option>'+opcoes(C().tipos);
-  $('pForn').innerHTML='<option value="">—</option>'+opcoes(C().fornecedores);
+  $('pCat').innerHTML=opcoes(emOrdem(C().categorias));
+  if(C().categorias[0])$('pCat').value=C().categorias[0].id;   // o padrão continua o 1º cadastrado, não o 1º do alfabeto
+  $('pTipo').innerHTML='<option value="">—</option>'+opcoes(emOrdem(C().tipos));
+  $('pForn').innerHTML='<option value="">—</option>'+opcoes(emOrdem(C().fornecedores));
   $('pTipo').onchange=pTipoMudou;
 }
 function renderMidiaProduto(){
@@ -7092,7 +7269,7 @@ window.addEventListener('scroll',()=>{if(!menuEhFolha())fecharMenuProduto();},tr
 function abrirMov(id){
   const p=prodPorId(id);if(!p)return;
   $('formMov').reset();$('mProdutoId').value=id;
-  $('mForn').innerHTML='<option value="">—</option>'+opcoes(C().fornecedores);
+  $('mForn').innerHTML='<option value="">—</option>'+opcoes(emOrdem(C().fornecedores));
   const grade=temGrade(p),eixos=eixosDe(p);
   $('mVarBox').hidden=!grade;
   $('mVarRotulo').textContent=eixos.indexOf('cor')>=0?(eixos.indexOf('tamanho')>=0?'Tamanho e cor':'Cor'):'Tamanho';
@@ -7942,7 +8119,7 @@ function canalVendaDe(v){
 }
 // <option>s agrupadas por grupo (no celular/com busca, o cabeçalho de cada grupo aparece na lista)
 function opcoesLocais(sel){
-  const ls=locaisTodos();
+  const ls=emOrdem(locaisTodos());
   let h=canaisVenda().map(g=>{const its=ls.filter(l=>grupoDoLocal(l)===g.id);
     return its.length?`<optgroup label="${esc(g.nome)}">${its.map(l=>`<option value="${esc(l.id)}"${l.id===sel?' selected':''}>${esc(l.nome)}</option>`).join('')}</optgroup>`:'';}).join('');
   // local já tirado da lista, mas que esta venda/cliente usa: continua aparecendo
@@ -7952,7 +8129,7 @@ function opcoesLocais(sel){
 /* filtro "Onde" de Vendas: o grupo inteiro ("g:id") ou um local ("l:id").
    Valor sem prefixo = grupo (filtro guardado da v35). */
 function opcoesFiltroOnde(sel){
-  const ls=locaisTodos(true);
+  const ls=emOrdem(locaisTodos(true));
   return canaisVenda().map(g=>{const its=ls.filter(l=>grupoDoLocal(l)===g.id&&(!l.oculto||sel==='l:'+l.id));
     return `<optgroup label="${esc(g.nome)}"><option value="g:${esc(g.id)}"${sel==='g:'+g.id||sel===g.id?' selected':''}>${esc(g.nome)} — todos</option>${its.map(l=>`<option value="l:${esc(l.id)}"${sel==='l:'+l.id?' selected':''}>${esc(l.nome)}</option>`).join('')}</optgroup>`;}).join('');
 }
@@ -9788,10 +9965,10 @@ function renderVendas(){
   <div class="p-filtros v-filtros"${aberto?'':' hidden'}><div class="barra">
     <select onchange="ui.v.canal=this.value;renderVendas()" aria-label="Onde vendeu"><option value="">Onde: todos</option>${opcoesFiltroOnde(u.canal)}</select>
     <span class="mut" style="font-size:.8rem">Filtrar pelas peças vendidas:</span>
-    <select onchange="ui.v.forn=this.value;renderVendas()"><option value="">Fornecedor: todos</option>${opcoes(C().fornecedores,u.forn)}</select>
-    <select onchange="ui.v.cat=this.value;renderVendas()"><option value="">Material: todos</option>${opcoes(C().categorias,u.cat)}</select>
-    <select onchange="ui.v.tipo=this.value;renderVendas()"><option value="">Tipo: todos</option>${opcoes(C().tipos,u.tipo)}</select>
-    ${colecoes().length?`<select onchange="ui.v.col=this.value;renderVendas()"><option value="">Coleção: todas</option>${opcoes(colecoes(),u.col)}</select>`:''}
+    <select onchange="ui.v.forn=this.value;renderVendas()"><option value="">Fornecedor: todos</option>${opcoes(emOrdem(C().fornecedores),u.forn)}</select>
+    <select onchange="ui.v.cat=this.value;renderVendas()"><option value="">Material: todos</option>${opcoes(emOrdem(C().categorias),u.cat)}</select>
+    <select onchange="ui.v.tipo=this.value;renderVendas()"><option value="">Tipo: todos</option>${opcoes(emOrdem(C().tipos),u.tipo)}</select>
+    ${colecoes().length?`<select onchange="ui.v.col=this.value;renderVendas()"><option value="">Coleção: todas</option>${opcoes(emOrdem(colecoes()),u.col)}</select>`:''}
   </div></div><div id="vendasTabela"></div>`;
   renderVendasTab();
   ativarBuscaSelects($('tab-vendas'));   // redesenho sem passar pelo renderTudo (filtro, dia, semana)
@@ -11930,7 +12107,8 @@ function lancTipoMudou(){
   $('lContaRot').textContent=t==='transferencia'?'Da conta':(t==='entrada'?'Cai na conta':'Sai da conta');
   if(t!=='transferencia'){
     const nat=t==='entrada'?'entrada':'saida';
-    $('lCat').innerHTML=opcoes(C().catFin.filter(c=>c.natureza===nat));
+    const cf=C().catFin.filter(c=>c.natureza===nat);
+    $('lCat').innerHTML=opcoes(emOrdem(cf));if(cf[0])$('lCat').value=cf[0].id;   // padrão de sempre
   }
   const dicas={saida:'Compra de mercadoria vira estoque (não é despesa até vender). Aluguel, pró-labore e marketing são despesas do resultado.',
     entrada:'Use para dinheiro que NÃO é venda (reembolso, etc.). Vendas registre na aba Vendas.',
@@ -13350,7 +13528,7 @@ function painelOrdemLoja(){
     <label class="campo ord-novo">Colocar na lista
       <select id="ordNovo" onchange="addOrdemLoja(this.value)">
         <option value="">escolha uma coleção, material ou tipo…</option>
-        ${opcoes('col',colecoes())}${opcoes('cat',C().categorias||[])}${opcoes('tipo',C().tipos||[])}
+        ${opcoes('col',emOrdem(colecoes()))}${opcoes('cat',emOrdem(C().categorias))}${opcoes('tipo',emOrdem(C().tipos))}
       </select></label>
   </div>`;
 }
@@ -16629,7 +16807,7 @@ const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta nest
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-25 23:26';
+const VERSAO_APP='2026-12-26 00:17';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -17865,6 +18043,19 @@ async function incluirCadastroNoBanco(lista,item){
     if(e&&e.tipo==='rede')return {ok:false,msg:'Sem internet agora — o cadastro não foi criado. Tente de novo quando a conexão voltar.'};
     if(e&&(e.status===401||e.status===403))return {ok:false,msg:'Seu acesso não permite criar esse cadastro. Peça para quem cuida das Configurações.'};
     return {ok:false,msg:'Não deu para criar o cadastro agora ('+esc((e&&e.msg)||'erro')+'). Tente de novo.'};
+  }
+}
+/* v68: corrige o nome (ou junta dois repetidos) para quem não grava a configuração — supabase-corrigir-cadastro.sql */
+async function corrigirCadastroNoBanco(lista,id,nome,juntar){
+  try{
+    if(tokenVencendo()){try{await renovarToken();}catch(e){}}
+    await chamarApi('/rest/v1/rpc/corrigir_cadastro',{metodo:'POST',corpo:{p_loja:lojaId(),p_lista:lista,p_id:id,p_nome:nome,p_juntar:juntar||null}});
+    return {ok:true};
+  }catch(e){
+    if(e&&e.status===404)return {ok:false,msg:'Esta conta ainda não deixa corrigir o nome por aqui. Peça para quem cuida das Configurações.'};
+    if(e&&e.tipo==='rede')return {ok:false,msg:'Sem internet agora — o nome não foi corrigido. Tente de novo quando a conexão voltar.'};
+    if(e&&(e.status===401||e.status===403))return {ok:false,msg:'Seu acesso não permite corrigir esse nome. Peça para quem cuida das Configurações.'};
+    return {ok:false,msg:'Não deu para corrigir o nome agora. Tente de novo daqui a pouco.'};
   }
 }
 /* cria o cadastro e chama feito(item): direto no aparelho quando a pessoa altera as
@@ -20977,6 +21168,12 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":68,"data":"2026-12-26","itens":[
+"Digitou um fornecedor, material ou tipo que não existe? A própria lista mostra Cadastrar com o nome que você escreveu. Um toque e ele já fica escolhido. Vale também para coleção, local da venda, conta e categoria.",
+"Escreveu errado? Toque no ✎ ao lado do nome, na própria lista, e corrija. Se houver dois iguais, dá para juntar os dois num só.",
+"No celular, a lista de escolher (tipo, fornecedor, cor, coleções) agora sobe pela tela inteira: dá para ver muito mais nomes de uma vez. E os nomes aparecem em ordem alfabética.",
+"No celular, o preço da peça não fica mais por cima do estoque: quando não cabe na linha, o estoque desce.",
+"As janelas não rolam mais para o lado no celular: em Novo produto, o campo Paguei ficava cortado."]},
 {"n":67,"data":"2026-12-25","itens":[
 "Vende sem CNPJ? Em Site da loja, Dados da loja e trocas, o CPF agora aparece com números escondidos e, do endereço, só o bairro, a cidade e o estado.",
 "Quem tem ponto comercial pode ligar Mostrar tudo completo na loja. A tela mostra, enquanto você digita, como vai ficar para a cliente."]},
@@ -24949,7 +25146,7 @@ function fcLinhasHTML(){
   const cats=C().catFin.filter(x=>x.natureza==='saida'&&x.grupo!=='ajuste_saldo'&&x.grupo!=='taxa_cartao');
   return FATURA_CONF.linhas.map((x,i)=>`<div class="fc-linha">
       <input class="d" id="fcD${i}" placeholder="ex.: Anúncio Instagram" value="${esc(x.desc||'')}" oninput="fcResumo()">
-      <select class="c" id="fcC${i}" onchange="fcResumo()"><option value="">categoria…</option>${opcoes(cats,x.catId)}</select>
+      <select class="c" id="fcC${i}" onchange="fcResumo()"><option value="">categoria…</option>${opcoes(emOrdem(cats),x.catId)}</select>
       <input class="v" id="fcV${i}" type="text" inputmode="decimal" placeholder="R$ 0,00" value="${x.valor?fmtNum(x.valor):''}" oninput="fcResumo()">
       <button type="button" class="bt mini x" title="tirar" onclick="fcTirar(${i})">✕</button></div>`).join('');
 }
