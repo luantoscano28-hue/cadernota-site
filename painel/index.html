@@ -500,6 +500,8 @@ dialog::backdrop{background:rgba(20,18,12,.55)}
 .multi-pop label:hover{background:var(--painel3)}
 .multi-pop input[type=checkbox]{accent-color:var(--acento);margin:0}
 .multi-topo,.multi-fundo,.multi-pronto{display:none}
+.multi-pop .multi-nome{flex:1;min-width:0;overflow-wrap:anywhere}
+.multi-pop label .ac-lapis{margin:-.3rem 0}
 /* coleções: etiquetas marcáveis no formulário do produto */
 .chk-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
 .chk-tags label{display:flex;align-items:center;gap:.35rem;background:var(--painel2);border:1px solid var(--borda);border-radius:20px;padding:.28rem .7rem;font-size:.84rem;cursor:pointer}
@@ -845,7 +847,9 @@ main.larga{max-width:1480px}
   .multi-topo .combo-cab{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--texto2);padding:.15rem .3rem}
   .multi-pop .multi-busca{flex:none;font-size:16px;padding:.6rem .65rem;margin-bottom:.4rem}
   .multi-pop .multi-lista{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-  .multi-pop .multi-lista label:not([hidden]){flex-direction:row-reverse;justify-content:space-between;gap:.6rem;padding:.85rem .5rem;font-size:1rem;font-weight:500;border-radius:0;border-bottom:1px solid var(--borda)}
+  .multi-pop .multi-lista input[type=checkbox]{order:3}
+  .multi-pop .multi-lista .ac-lapis{font-size:1.1rem;padding:.8rem .9rem;margin:-.8rem 0}
+  .multi-pop .multi-lista label:not([hidden]){gap:.5rem;padding:.85rem .5rem;font-size:1rem;font-weight:500;border-radius:0;border-bottom:1px solid var(--borda)}
   .multi-pop .multi-lista label:has(input:checked){font-weight:700}
   .multi-pop .multi-lista input[type=checkbox]{flex:none;width:1.25rem;height:1.25rem}
   .multi-pop>.multi-criar,.multi-pop>.bt{flex:none}
@@ -5505,7 +5509,7 @@ function novaCatFinInline(selId,nome){
 /* v68: o que a lista com busca faz com um nome que não existe (`data-criar` no <select>). Material, tipo e
    fornecedor nascem na hora, já escolhidos; os que precisam de mais uma resposta (o grupo do local, o tipo
    da conta, o grupo da categoria) abrem o formulário do "+" com o nome já escrito. */
-const ROT_CAD={categorias:'material',tipos:'tipo',fornecedores:'fornecedor',locais:'local'};
+const ROT_CAD={categorias:'material',tipos:'tipo',fornecedores:'fornecedor',locais:'local',colecoes:'coleção'};
 function criarDoCombo(sel){
   const q=sel&&sel.dataset?sel.dataset.criar:'',id=sel&&sel.id;if(!q||!id)return null;
   if(q==='contas')return {novo:'conta nova',ao:n=>novaContaInline(id,n)};
@@ -5517,12 +5521,12 @@ function criarDoCombo(sel){
    Foto do celular da Edilene (26/12/2026): a lista de Fornecedor mostrava "India" e "Índia". O ✎ de cada linha
    corrige o nome ali mesmo; se já existe outro com esse nome (sem ligar para acento e maiúscula), oferece juntar
    os dois. Só material, tipo e fornecedor — os locais têm grupo e padrões próprios (Onde você vende). */
-const CAMPO_CAD={categorias:'catId',tipos:'tipoId',fornecedores:'fornId'};
+const CAMPO_CAD={categorias:'catId',tipos:'tipoId',fornecedores:'fornId',colecoes:'colecaoIds'};   // v69: coleções também (a peça pode estar em várias)
 function gemeoCad(qual,id,nome){return (C()[qual]||[]).find(x=>x.id!==id&&chaveBusca(x.nome)===chaveBusca(nome));}
 /* onde mais, na configuração, um material/tipo é citado (promoção, banner, ordem da loja, folha de etiqueta):
    chama troca(texto) para cada texto e devolve quantos eram dele */
 function citacoesCad(qual,id,para){
-  let n=0;const alvo=(qual==='categorias'?'cat:':'tipo:')+id;
+  let n=0;const alvo=(qual==='categorias'?'cat:':qual==='colecoes'?'col:':'tipo:')+id;
   const anda=v=>{
     if(!v||typeof v!=='object')return;
     Object.keys(v).forEach(k=>{
@@ -5534,8 +5538,20 @@ function citacoesCad(qual,id,para){
   Object.keys(C()).forEach(k=>{if(k!==qual&&k!=='apagados')anda(C()[k]);});
   return n;
 }
-function pecasDoCad(qual,id){const c=CAMPO_CAD[qual];return (dados.produtos||[]).filter(p=>p[c]===id);}
+function pecasDoCad(qual,id){const c=CAMPO_CAD[qual];return (dados.produtos||[]).filter(p=>qual==='colecoes'?produtoNaColecao(p,id):p[c]===id);}
+// troca um cadastro pelo outro numa peça; na coleção, sem repetir quando a peça já estava nas duas
+function trocarCadNaPeca(p,qual,de,para){
+  const c=CAMPO_CAD[qual];
+  if(qual!=='colecoes'){if(p[c]===de)p[c]=para;return;}
+  if(Array.isArray(p[c])&&p[c].indexOf(de)>=0)p[c]=p[c].map(x=>x===de?para:x).filter((x,i,a)=>a.indexOf(x)===i);
+}
 function refazerListasCad(qual,de,para){
+  if(qual==='colecoes'){
+    const box=$('pColecoes'),pop=$('pColPop');if(!box||!pop)return;
+    const aberta=!pop.hidden,m=lerColecoesChecks('p').map(x=>x===de?para:x).filter((x,i,a)=>a.indexOf(x)===i);
+    renderColecoesChecks('p',m);if(aberta)$('pColPop').hidden=false;
+    return;
+  }
   document.querySelectorAll('select[data-criar="'+qual+'"]').forEach(s=>{
     if(!s.options.length)return;
     const v=s.value===de?para:s.value;
@@ -5546,44 +5562,43 @@ function refazerListasCad(qual,de,para){
 function aplicarCorrecaoCad(qual,id,nome,junta){
   const lista=C()[qual]||[],it=acha(lista,id);if(!it)return;
   if(!junta){it.nome=nome;refazerListasCad(qual);return;}
-  const campo=CAMPO_CAD[qual];
-  pecasDoCad(qual,id).forEach(p=>{p[campo]=junta.id;});
+  pecasDoCad(qual,id).forEach(p=>trocarCadNaPeca(p,qual,id,junta.id));
   if(qual==='fornecedores')(dados.movEstoque||[]).forEach(m=>{if(m.fornId===id)m.fornId=junta.id;});
-  if(typeof itensVenda!=='undefined'&&Array.isArray(itensVenda))itensVenda.forEach(i=>{if(i&&i.novoProd&&i.novoProd[campo]===id)i.novoProd[campo]=junta.id;});
+  if(typeof itensVenda!=='undefined'&&Array.isArray(itensVenda))itensVenda.forEach(i=>{if(i&&i.novoProd)trocarCadNaPeca(i.novoProd,qual,id,junta.id);});
   citacoesCad(qual,id,junta.id);
-  ['contato','obs','descricaoLoja'].forEach(k=>{if(it[k]&&!junta[k])junta[k]=it[k];});
+  ['contato','obs','descricaoLoja','texto','banner'].forEach(k=>{if(it[k]&&!junta[k])junta[k]=it[k];});
   junta.nome=nome;
   registrarApagado(qual,id);C()[qual]=C()[qual].filter(x=>x.id!==id);
-  const fl={categorias:'cat',tipos:'tipo',fornecedores:'forn'}[qual];if(ui.p&&ui.p[fl]===id)ui.p[fl]=junta.id;
+  const fl={categorias:'cat',tipos:'tipo',fornecedores:'forn',colecoes:'col'}[qual];[ui.p,ui.v].forEach(u=>{if(u&&u[fl]===id)u[fl]=junta.id;});
   refazerListasCad(qual,id,junta.id);
 }
 /* confere se é repetido, pergunta, grava (direto ou pelo banco) e chama feito(idQueFicou) */
 function corrigirCadastro(qual,id,nomeNovo,feito){
   const it=acha(C()[qual]||[],id),nome=String(nomeNovo||'').replace(/\s+/g,' ').trim();if(!it||!nome)return;
-  const outro=gemeoCad(qual,id,nome),rot=ROT_CAD[qual];
+  const outro=gemeoCad(qual,id,nome),rot=ROT_CAD[qual],f=qual==='colecoes';   // f: "a coleção"
   const grava=junta=>{
     const fim=()=>{
       const velho=it.nome;aplicarCorrecaoCad(qual,id,nome,junta);salvar();
-      toast(junta?'"'+esc(velho)+'" e "'+esc(nome)+'" agora são um só ✓':'Nome corrigido: '+esc(nome)+' ✓');
+      toast(junta?'"'+esc(velho)+'" e "'+esc(nome)+'" agora são '+(f?'uma só':'um só')+' ✓':'Nome corrigido: '+esc(nome)+' ✓');
       if(feito)feito(junta?junta.id:id);
     };
     if(!cadastroPeloBanco()){fim();return;}
-    if(junta&&citacoesCad(qual,id)){avisar('"'+it.nome+'" está numa promoção, num banner ou na ordem da loja. Peça para quem cuida das Configurações juntar os dois.',{titulo:'Não dá para juntar por aqui'});return;}
+    if(junta&&citacoesCad(qual,id)){avisar('"'+it.nome+'" está numa promoção, num banner ou na ordem da loja. Peça para quem cuida das Configurações juntar '+(f?'as duas.':'os dois.'),{titulo:'Não dá para juntar por aqui'});return;}
     toast('Salvando "'+esc(nome)+'"…');
     corrigirCadastroNoBanco(qual,id,nome,junta?junta.id:null).then(r=>{if(!r.ok){avisar(r.msg,{titulo:'Nome não corrigido'});return;}fim();});
   };
   if(!outro){if(nome!==it.nome)grava(null);else if(feito)feito(id);return;}
   const n=pecasDoCad(qual,id).length;
-  confirmar('Já existe outro '+rot+' com esse nome: "'+outro.nome+'".\n\nJuntar os dois num só, chamado "'+nome+'"? '
-    +(n?(n===1?'1 peça passa':n+' peças passam')+' para ele':'Nenhuma peça usa "'+it.nome+'"')+', e o repetido sai da lista.',
-    {titulo:'Juntar os dois?',ok:'Juntar'},()=>grava(outro));
+  confirmar('Já existe '+(f?'outra ':'outro ')+rot+' com esse nome: "'+outro.nome+'".\n\nJuntar '+(f?'as duas numa só, chamada':'os dois num só, chamado')+' "'+nome+'"? '
+    +(n?(n===1?'1 peça passa':n+' peças passam')+(f?' para ela':' para ele'):'Nenhuma peça usa "'+it.nome+'"')+(f?', e a repetida sai da lista.':', e o repetido sai da lista.'),
+    {titulo:f?'Juntar as duas?':'Juntar os dois?',ok:'Juntar'},()=>grava(outro));
 }
 function corrigirPelaLista(qual,selId,id){
   const it=acha(C()[qual]||[],id);if(!it)return;
   const g=gemeoCad(qual,id,it.nome);
   pedir({titulo:'Corrigir '+ROT_CAD[qual],ok:'Salvar',campos:[{id:'nome',rotulo:'Nome',valor:it.nome,pergunta:'Nome certo:',obrigatorio:true,
-    dica:g?'já existe outro "'+g.nome+'" — ao salvar, dá para juntar os dois':'muda em todas as peças que usam este nome'}]},
-    v=>corrigirCadastro(qual,id,v.nome,fica=>{const s=$(selId);if(s&&!s.value){s.value=fica;if(selId==='pTipo')pTipoMudou();}}));
+    dica:g?(qual==='colecoes'?'já existe outra "'+g.nome+'" — ao salvar, dá para juntar as duas':'já existe outro "'+g.nome+'" — ao salvar, dá para juntar os dois'):'muda em todas as peças que usam este nome'}]},
+    v=>corrigirCadastro(qual,id,v.nome,fica=>{const s=selId?$(selId):null;if(s&&!s.value){s.value=fica;if(selId==='pTipo')pTipoMudou();}}));
 }
 /* cadastra (ou acha o que já existe com esse nome) e deixa escolhido no campo */
 function cadastrarInline(qual,selId,dadosItem){
@@ -5654,7 +5669,8 @@ function renderColecoesChecks(prefixo,marcadas){
 }
 function linhaColecao(prefixo,c,marcada){
   return `<label data-nome="${esc(chaveBusca(c.nome))}"><input type="checkbox" value="${c.id}"${marcada?' checked':''}
-    onchange="resumoColecoes('${prefixo}')"> ${esc(c.nome)}</label>`;
+    onchange="resumoColecoes('${prefixo}')"> <span class="multi-nome">${esc(c.nome)}</span><button type="button" class="ac-lapis" tabindex="-1" title="corrigir o nome" aria-label="Corrigir o nome de ${esc(c.nome)}"
+    onclick="event.preventDefault();event.stopPropagation();corrigirPelaLista('colecoes','','${esc(c.id)}')">✎</button></label>`;
 }
 function abrirColecoes(prefixo){
   const pop=$(prefixo+'ColPop');if(!pop)return;
@@ -5748,7 +5764,8 @@ function salvarColecao(){
   if(!nome){toast('Informe o nome da coleção.');return;}
   const id=$('colId').value;
   const dupe=colecoes().find(c=>c.id!==id&&c.nome.trim().toLowerCase()===nome.toLowerCase());
-  if(dupe){toast('Já existe uma coleção chamada "'+esc(nome)+'".');return;}
+  // v69: editando para um nome que já existe, oferece juntar (a frase e o banner da que fica continuam)
+  if(dupe){if(id)corrigirCadastro('colecoes',id,nome,()=>{dlgColecao.close();renderConfig();});else toast('Já existe uma coleção chamada "'+esc(nome)+'".');return;}
   const dado={nome,texto:$('colTexto').value.trim(),banner:colBanner};
   if(id){const c=acha(colecoes(),id);if(c)Object.assign(c,dado);}
   else C().colecoes.push(Object.assign({id:novoId()},dado));
@@ -16807,7 +16824,7 @@ const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta nest
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-26 00:17';
+const VERSAO_APP='2026-12-26 00:28';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -21168,6 +21185,7 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":69,"data":"2026-12-26","itens":["Na ficha da peça, cada coleção da lista tem um ✎ para corrigir o nome ali mesmo. Se houver duas iguais, dá para juntar as duas numa só."]},
 {"n":68,"data":"2026-12-26","itens":[
 "Digitou um fornecedor, material ou tipo que não existe? A própria lista mostra Cadastrar com o nome que você escreveu. Um toque e ele já fica escolhido. Vale também para coleção, local da venda, conta e categoria.",
 "Escreveu errado? Toque no ✎ ao lado do nome, na própria lista, e corrija. Se houver dois iguais, dá para juntar os dois num só.",
