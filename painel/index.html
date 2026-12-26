@@ -684,6 +684,8 @@ tr.zerado:hover td{opacity:1}
 .login-caixa .cad-aceite,.caixa-texto .cad-aceite{font-size:.84rem;line-height:1.5;color:var(--texto2);margin:0}
 .login-caixa .cad-aceite{text-align:center}
 /* v66: dados da loja que a lei pede e ainda não foram preenchidos (Site da loja) */
+.ld-previa{margin:.8rem 0 .4rem;padding:.7rem .85rem;border:1px dashed var(--borda);border-radius:10px;font-size:.92rem;line-height:1.55;overflow-wrap:anywhere}
+.ld-previa small{display:block;color:var(--texto2);font-size:.8rem;margin-bottom:.15rem}
 .ld-falta{margin:0 0 .8rem;padding:.6rem .8rem;border-radius:10px;font-size:.88rem;line-height:1.45;color:var(--texto);background:color-mix(in srgb,var(--laranja) 12%,transparent);border:1px solid color-mix(in srgb,var(--laranja) 45%,transparent)}
 /* v64: "Último usado" — a etiqueta fica na borda do botão com que a pessoa entrou da última vez */
 .login-met{position:relative;display:flex;flex-direction:column}
@@ -13200,9 +13202,22 @@ function catalogoLoja(embutir){
    defeito são direito da cliente e não dá para tirar. Troca por gosto é escolha da loja e vem desligada —
    desligada, a loja não fala do assunto (pedido do Luan). */
 function dadosLegais(){return (C().loja&&C().loja.legal)||{};}
+/* v67 (25/12/2026): quase nenhum cliente do Cadernota tem CNPJ, e muitos vendem de casa. O CPF vai
+   ESCONDIDO e do endereço só bairro, cidade e estado; a loja mostra tudo se a pessoa ligar "completo".
+   ⚠️ A vitrine é pública: o que não aparece na loja NÃO PODE sair daqui (esconder só na tela da loja
+   deixaria o CPF inteiro no código da página). `parcial` = a loja avisa que os dados completos são
+   passados a quem comprou. `endereco` guardado sem `cidade` é da v66: não sai até salvar de novo. */
+function docParaLoja(doc,completo){
+  const d=arrumarDoc(doc);
+  return d.length===14&&!completo?'***'+d.slice(3,11)+'-**':d;      // 14 = CPF; CNPJ é público e vai inteiro
+}
 function legalParaLoja(l){
   l=l||dadosLegais();const s=k=>String(l[k]||'').trim(),x={};
-  ['nome','doc','endereco','email','recado'].forEach(k=>{if(s(k))x[k]=s(k);});
+  ['nome','email','recado'].forEach(k=>{if(s(k))x[k]=s(k);});
+  const doc=docParaLoja(s('doc'),l.completo),rua=l.completo?s('rua'):'';
+  if(doc)x.doc=doc;
+  if(rua||s('cidade'))x.endereco=[rua,s('cidade')].filter(Boolean).join(' — ');
+  if(!l.completo&&(doc.slice(0,1)==='*'||s('cidade')))x.parcial=true;
   if(l.trocaGosto&&+l.trocaDias>0)x.troca={dias:Math.round(+l.trocaDias)};
   return Object.keys(x).length?x:null;
 }
@@ -13223,23 +13238,25 @@ function arrumarDoc(v){
   return '';
 }
 function faltaNosDadosDaLoja(){
-  const l=dadosLegais(),q=[['nome','o nome da empresa ou da pessoa'],['doc','o CNPJ ou CPF'],['endereco','o endereço comercial']]
-    .filter(x=>!String(l[x[0]]||'').trim()).map(x=>x[1]);
+  const l=dadosLegais(),q=[['nome','o nome da empresa ou da pessoa'],['doc','o CNPJ ou CPF'],['cidade','o bairro e a cidade']]
+    .concat(l.completo?[['rua','a rua e o número']]:[]).filter(x=>!String(l[x[0]]||'').trim()).map(x=>x[1]);
   return q.length>1?q.slice(0,-1).join(', ')+' e '+q[q.length-1]:(q[0]||'');
 }
 function painelDadosDaLoja(){
   const l=dadosLegais(),pode=podeEscrever('loja'),falta=faltaNosDadosDaLoja();
   return `<div class="painel" id="painelDadosLoja">
-    <h3>🏪 Dados da loja e trocas ${ajuda('Aparecem no fim da página da sua loja, para qualquer pessoa ver, junto com "Trocas e devoluções" e "Privacidade". A lei pede esses dados de quem vende pela internet.')}</h3>
-    ${falta?`<p class="ld-falta" id="ldFalta">Falta preencher ${esc(falta)}. A lei pede de quem vende pela internet.</p>`:''}
-    <fieldset class="ck-campos"${pode?'':' disabled'}>
+    <h3>🏪 Dados da loja e trocas ${ajuda('Aparecem no fim da página da sua loja, para qualquer pessoa ver, junto com "Trocas e devoluções" e "Privacidade". A cliente compra mais tranquila quando sabe quem está vendendo, e a lei pede que a loja se identifique.')}</h3>
+    ${falta?`<p class="ld-falta" id="ldFalta">Falta preencher ${esc(falta)}. Assim a cliente sabe de quem está comprando.</p>`:''}
+    <fieldset class="ck-campos"${pode?'':' disabled'} oninput="ldPintar()">
     <div class="fgrid">
       <label class="campo">Nome da empresa ou da pessoa <input id="ldNome" value="${esc(l.nome||'')}" maxlength="120" autocomplete="off"></label>
       <label class="campo">CNPJ ou CPF <input id="ldDoc" value="${esc(l.doc||'')}" maxlength="22" autocomplete="off"></label>
-      <label class="campo span2">Endereço comercial ${ajuda('Este endereço fica público. Se você trabalha em casa e não quer mostrar, pergunte ao seu contador sobre um endereço fiscal.')}
-        <input id="ldEnd" value="${esc(l.endereco||'')}" maxlength="200" autocomplete="off" placeholder="rua, número, bairro, cidade e estado"></label>
-      <label class="campo span2">E-mail para as clientes (opcional) <input id="ldEmail" type="email" value="${esc(l.email||'')}" maxlength="120" autocomplete="off"></label>
+      <label class="campo">Bairro, cidade e estado <input id="ldCidade" value="${esc(l.cidade||'')}" maxlength="120" autocomplete="off" placeholder="ex.: Centro, São Paulo/SP"></label>
+      <label class="campo">E-mail para as clientes (opcional) <input id="ldEmail" type="email" value="${esc(l.email||'')}" maxlength="120" autocomplete="off"></label>
     </div>
+    <label class="linha" style="margin:.9rem 0 .7rem"><input type="checkbox" id="ldCompleto" ${l.completo?'checked':''} onchange="$('ldRuaBox').hidden=!this.checked;ldPintar()"> Mostrar tudo completo na loja ${ajuda('Desligado, o CPF aparece com números escondidos e, do endereço, só o bairro, a cidade e o estado. É mais seguro para quem vende de casa. Ligado, aparecem o CPF inteiro, a rua e o número. A lei do comércio eletrônico pede o endereço completo no site: se você tem ponto comercial, vale ligar.')}</label>
+    <label class="campo" id="ldRuaBox"${l.completo?'':' hidden'}>Rua e número <input id="ldRua" value="${esc(l.rua||'')}" maxlength="140" autocomplete="off" placeholder="ex.: Rua das Flores, 100"></label>
+    <div class="ld-previa"><small>Na loja aparece assim:</small><div id="ldPrevia">${ldPreviaHTML(l)}</div></div>
     <h4 style="margin-top:1rem">Trocas ${ajuda('Os 7 dias para desistir da compra pela internet e a garantia de defeito aparecem sempre: são direito da cliente. A troca por gosto (não há nada de errado com a peça, ela só quer outra) é escolha sua. Desligada, a loja não fala do assunto.')}</h4>
     <label class="linha" style="margin-bottom:.6rem"><input type="checkbox" id="ldTroca" ${l.trocaGosto?'checked':''} onchange="$('ldDiasBox').hidden=!this.checked"> Aceito troca por gosto</label>
     <div class="fgrid">
@@ -13251,13 +13268,24 @@ function painelDadosDaLoja(){
     <div class="rodape"><button class="bt" onclick="verDadosNaLoja()">👁 Ver como fica</button>${pode?'<button class="bt primario" onclick="salvarDadosDaLoja()">Salvar</button>':''}</div>
   </div>`;
 }
+/* o que a cliente vai ver, atualizado a cada letra: a pessoa confere o que fica público antes de salvar */
+function ldPreviaHTML(l){
+  const x=legalParaLoja(Object.assign({},l,{trocaGosto:false,recado:''}))||{},fone=C().loja.whatsapp?foneBonito(C().loja.whatsapp):'';
+  if(!(x.nome||x.doc||x.endereco||x.email))return '<span class="mut">nada ainda</span>';
+  return [[x.nome,x.doc?(x.doc.length===14?'CPF ':'CNPJ ')+x.doc:''],[x.endereco],[fone?'WhatsApp '+fone:'',x.email]]
+    .map(q=>q.filter(Boolean).map(esc).join(' · ')).filter(Boolean).join('<br>');
+}
+function ldPintar(){
+  const v=id=>String(($(id)||{}).value||'').trim(),d=$('ldPrevia');if(!d)return;
+  d.innerHTML=ldPreviaHTML({nome:v('ldNome'),doc:v('ldDoc'),cidade:v('ldCidade'),rua:v('ldRua'),email:v('ldEmail'),completo:$('ldCompleto').checked});
+}
 /* lê a tela; devolve null (com o aviso) quando alguma coisa não está certa */
 function lerDadosDaLoja(){
-  const v=id=>String(($(id)||{}).value||'').trim(),doc=v('ldDoc'),email=v('ldEmail'),troca=$('ldTroca').checked,dias=Math.round(numDigitado(v('ldDias'))||0);
+  const v=id=>String(($(id)||{}).value||'').trim(),lin=(id,n)=>v(id).replace(/\s+/g,' ').slice(0,n),completo=$('ldCompleto').checked,doc=v('ldDoc'),email=v('ldEmail'),troca=$('ldTroca').checked,dias=Math.round(numDigitado(v('ldDias'))||0);
   if(doc&&!arrumarDoc(doc)){avisar('Confira os números do CNPJ ou CPF: do jeito que está, ele não existe.',{titulo:'CNPJ ou CPF'});return null;}
   if(email&&!emailValido(email)){avisar('Esse e-mail não parece completo.',{titulo:'Confira o e-mail'});return null;}
   if(troca&&!(dias>=1&&dias<=365)){avisar('Diga até quantos dias a cliente pode trocar (1 ou mais).',{titulo:'Troca por gosto'});return null;}
-  return {nome:v('ldNome').slice(0,120),doc:doc?arrumarDoc(doc):'',endereco:v('ldEnd').replace(/\s+/g,' ').slice(0,200),email:email.slice(0,120),
+  return {nome:v('ldNome').slice(0,120),doc:doc?arrumarDoc(doc):'',cidade:lin('ldCidade',120),completo,rua:completo?lin('ldRua',140):'',email:email.slice(0,120),
     trocaGosto:troca,trocaDias:troca?dias:(+dadosLegais().trocaDias||7),recado:v('ldRecado').slice(0,400)};
 }
 function salvarDadosDaLoja(){
@@ -14096,7 +14124,7 @@ var LOJA_APP = __LOJA_APP__;
     $("lgRodape").textContent=tx;
     var L=CATALOGO.legal||{},l1=[],l3=[],h="";
     if(L.nome)l1.push(esc(L.nome));
-    if(L.doc)l1.push((String(L.doc).replace(/[^0-9A-Z]/gi,"").length===11?"CPF ":"CNPJ ")+esc(L.doc));
+    if(L.doc)l1.push((String(L.doc).length===14?"CPF ":"CNPJ ")+esc(L.doc));
     var fone=foneLegivel(loja.whatsapp);
     if(fone)l3.push("WhatsApp "+fone);
     if(L.email)l3.push(esc(L.email));
@@ -14128,6 +14156,7 @@ var LOJA_APP = __LOJA_APP__;
       secao("Caixa vazia ou outra peça no lugar","Não há reembolso. A abertura do pacote que volta pode ser filmada.")+
       (L.recado?secao("Mais um aviso",esc(L.recado).replace(/\\n/g,"<br>")):"")+
       secao("Como pedir","Fale "+contatoDaLoja()+", com o número do pedido e uma foto da peça.")+
+      (L.parcial?secao("Dados da loja","Comprou e precisa do documento ou do endereço completo da loja? É só pedir, com o número do pedido."):"")+
       (botao&&w?"<a class='btgrande wpp' target='_blank' rel='noopener' href='https://api.whatsapp.com/send?phone="+w+"&text="+encodeURIComponent("Oi! Quero falar sobre uma troca ou devolução. Número do pedido: ")+"'>Falar no WhatsApp</a>":"");
   }
   function privacidadeHTML(){
@@ -16600,7 +16629,7 @@ const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta nest
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-25 23:09';
+const VERSAO_APP='2026-12-25 23:26';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -20948,6 +20977,9 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":67,"data":"2026-12-25","itens":[
+"Vende sem CNPJ? Em Site da loja, Dados da loja e trocas, o CPF agora aparece com números escondidos e, do endereço, só o bairro, a cidade e o estado.",
+"Quem tem ponto comercial pode ligar Mostrar tudo completo na loja. A tela mostra, enquanto você digita, como vai ficar para a cliente."]},
 {"n":66,"data":"2026-12-25","itens":[
 "A sua loja online ganhou Trocas e devoluções e Privacidade no fim da página e na hora de pagar, com um texto pronto que protege contra devolução de peça usada ou caixa vazia.",
 "Em Site da loja, preencha Dados da loja e trocas: nome, CNPJ ou CPF e endereço. A lei pede de quem vende pela internet.",
