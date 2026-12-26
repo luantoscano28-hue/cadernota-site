@@ -680,7 +680,11 @@ tr.zerado:hover td{opacity:1}
 .login-volta{position:absolute;left:.7rem;top:.7rem;padding:.5rem .6rem;border:0;background:none;color:var(--texto2);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
 .login-esqueci{text-align:center;font-size:.9rem}
 .login-caixa .login-pe{margin:.35rem 0 0;font-size:.92rem;color:var(--texto2)}
-.login-pe a{color:var(--ouro2);font-weight:700}
+.login-pe a,.cad-aceite a{color:var(--ouro2);font-weight:700}
+.login-caixa .cad-aceite,.caixa-texto .cad-aceite{font-size:.84rem;line-height:1.5;color:var(--texto2);margin:0}
+.login-caixa .cad-aceite{text-align:center}
+/* v66: dados da loja que a lei pede e ainda não foram preenchidos (Site da loja) */
+.ld-falta{margin:0 0 .8rem;padding:.6rem .8rem;border-radius:10px;font-size:.88rem;line-height:1.45;color:var(--texto);background:color-mix(in srgb,var(--laranja) 12%,transparent);border:1px solid color-mix(in srgb,var(--laranja) 45%,transparent)}
 /* v64: "Último usado" — a etiqueta fica na borda do botão com que a pessoa entrou da última vez */
 .login-met{position:relative;display:flex;flex-direction:column}
 .login-ultimo{position:absolute;top:-.78rem;right:.7rem;padding:.12rem .55rem;border-radius:999px;font-size:.68rem;font-weight:700;line-height:1.35;
@@ -2242,6 +2246,8 @@ try{
       <input type="password" id="cadSenha" autocomplete="new-password" minlength="8" required></label>
     <div class="login-erro" id="cadErro" hidden></div>
     <button class="bt primario" type="submit" id="cadBt">Criar conta</button>
+    <!-- v66: vale para as duas formas de criar (com senha e com o Google); a data dos termos vai junto da conta (TERMOS_DE, part7) -->
+    <p class="cad-aceite" id="cadAceite">Ao criar a conta, você aceita os <a href="https://cadernota.app/termos" target="_blank" rel="noopener">Termos de uso</a> e a <a href="https://cadernota.app/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
     <button class="bt" type="button" onclick="mostrarLogin()">Já tenho conta</button>
   </form>
 
@@ -5557,16 +5563,7 @@ function addBannerColecao(inp){
 function removerBannerColecao(){colBanner='';renderBannerColecao();}
 /* mais largo que a foto de produto: o banner ocupa a largura inteira da loja */
 function comprimirBanner(f,cb){
-  if(!f)return;
-  if(f.size>8*1024*1024){avisar('Imagem muito grande (máx 8MB). Tente uma menor.');return;}
-  const r=new FileReader();
-  r.onload=()=>{const img=new Image();img.onload=()=>{
-    const max=1600,e=Math.min(1,max/Math.max(img.width,img.height));
-    const cv=document.createElement('canvas');cv.width=Math.round(img.width*e);cv.height=Math.round(img.height*e);
-    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    cb(cv.toDataURL('image/jpeg',0.84));
-  };img.onerror=()=>cb(r.result);img.src=r.result;};
-  r.readAsDataURL(f);
+  imagemDoArquivo(f,img=>cb(encolherImagem(img,1600).toDataURL('image/jpeg',0.84)));
 }
 function salvarColecao(){
   const nome=$('colNome').value.trim();
@@ -5730,15 +5727,9 @@ function removerGradeRow(i){removerLinhaGrade('p',i);}
 /* ---------- logo da loja ---------- */
 function carregarLogo(inp){
   const f=inp.files[0];inp.value='';if(!f)return;
-  if(f.size>3*1024*1024){avisar('Imagem muito grande (máx 3MB).');return;}
-  const r=new FileReader();
-  r.onload=()=>{const img=new Image();img.onload=()=>{
-    const max=320,e=Math.min(1,max/Math.max(img.width,img.height));
-    const cv=document.createElement('canvas');cv.width=Math.round(img.width*e);cv.height=Math.round(img.height*e);
-    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    C().loja.logo=cv.toDataURL('image/png');salvar();aplicarIdentidade();renderConfig();toast('Logo atualizada ✓');
-  };img.onerror=()=>{C().loja.logo=r.result;salvar();aplicarIdentidade();renderConfig();};img.src=r.result;};
-  r.readAsDataURL(f);
+  imagemDoArquivo(f,img=>{
+    C().loja.logo=encolherImagem(img,320).toDataURL('image/png');salvar();aplicarIdentidade();renderConfig();toast('Logo atualizada ✓');
+  });
 }
 function removerLogo(){C().loja.logo='';salvar();aplicarIdentidade();renderConfig();toast('Logo removida');}
 function statusBadge(s){return s==='ativo'?'<span class="bd ok">À venda</span>':s==='esgotado'?'<span class="bd off">Esgotado</span>':'<span class="bd hid">Oculto</span>';}
@@ -6560,28 +6551,44 @@ function reenquadrarFoto(i){
   }).catch(()=>avisar('Não deu para carregar a foto para reenquadrar. Verifique a conexão.'));
 }
 
-/* lê o arquivo escolhido como data URL, sem mexer no conteúdo — o recorte e a
-   redução de tamanho acontecem depois, no enquadramento */
-function lerImagem(f,cb){
+/* ---- foto de qualquer tamanho (v66, 25/12/2026) ----
+   A Edilene escolheu uma foto da câmera e o painel recusou: "Foto muito grande (máx 8MB)". A trava não
+   protegia nada: a foto SEMPRE é encolhida aqui no aparelho antes de subir (a da peça vira 900 × 900,
+   perto de 100 KB). Agora a foto entra do tamanho que vier e o painel encolhe. O arquivo é aberto pelo
+   endereço dele (createObjectURL), sem virar texto na memória: foto de 50 MB não cabia de outro jeito
+   em celular simples. Sobrou só um teto alto, contra arquivo que não é foto de câmera. */
+const FOTO_MAX_MB=100;
+function imagemDoArquivo(f,cb){
   if(!f)return;
-  if(f.size>8*1024*1024){avisar('Foto muito grande (máx 8MB). Tente uma menor.');return;}
-  const r=new FileReader();
-  r.onload=()=>cb(r.result);
-  r.readAsDataURL(f);
+  if(f.size>FOTO_MAX_MB*1024*1024){avisar('Esse arquivo é grande demais para ser uma foto. Escolha outro.',{titulo:'Não deu para usar'});return;}
+  if(f.size>5*1024*1024)toast('Abrindo a foto…');      // foto pesada leva um ou dois segundos
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{try{cb(img);}finally{URL.revokeObjectURL(url);}};
+  img.onerror=()=>{URL.revokeObjectURL(url);avisar(fotoQueNaoAbre(f),{titulo:'Não deu para abrir a foto'});};
+  img.src=url;
+}
+/* celular que grava em "alta eficiência" (HEIC): o navegador do Android e do Windows não abre */
+function fotoQueNaoAbre(f){
+  return /hei[cf]/i.test((f.type||'')+' '+(f.name||''))
+    ?'Essa foto está no formato HEIC, que o navegador não abre. Abra a foto na galeria, tire um print dela e escolha o print. Para as próximas, desligue "Imagens de alta eficiência" nas configurações da câmera.'
+    :'O arquivo pode estar incompleto ou não ser uma foto. Tente outra, ou tire um print dela e escolha o print.';
+}
+/* desenha a imagem com no máximo `lado` pixels no lado maior (nunca aumenta) */
+function encolherImagem(img,lado){
+  const e=Math.min(1,lado/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(img.width*e));cv.height=Math.max(1,Math.round(img.height*e));
+  const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(img,0,0,cv.width,cv.height);
+  return cv;
+}
+/* a foto que vai para o enquadramento. O quadrado final tem 900: com 2700 no lado maior ainda sobra
+   nitidez para o zoom, e arrastar não pesa (a foto inteira da câmera travaria celular simples) */
+function lerImagem(f,cb){
+  imagemDoArquivo(f,img=>cb(encolherImagem(img,2700).toDataURL('image/jpeg',0.92)));
 }
 /* comprime a imagem escolhida e devolve como data URL (usado onde não há
    enquadramento, como a logo da loja) */
 function comprimirFoto(f,cb){
-  if(!f)return;
-  if(f.size>3*1024*1024){avisar('Foto muito grande (máx 3MB). Tente uma menor.');return;}
-  const r=new FileReader();
-  r.onload=()=>{const img=new Image();img.onload=()=>{
-    const max=900,e=Math.min(1,max/Math.max(img.width,img.height));
-    const cv=document.createElement('canvas');cv.width=Math.round(img.width*e);cv.height=Math.round(img.height*e);
-    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    cb(cv.toDataURL('image/jpeg',0.82));
-  };img.onerror=()=>cb(r.result);img.src=r.result;};
-  r.readAsDataURL(f);
+  imagemDoArquivo(f,img=>cb(encolherImagem(img,900).toDataURL('image/jpeg',0.82)));
 }
 /* A mídia vai pra nuvem na hora em que é escolhida, e o produto guarda só o
    endereço. Enviar aqui (e não ao salvar) evita que a imagem inteira chegue a
@@ -13182,7 +13189,90 @@ function catalogoLoja(embutir){
      V16 punha para a loja achar a própria vitrine mesmo se o nome mudasse; agora o apelido é
      fixo e de uma loja só (SEG-12), e é por ele que ela lê. */
   if(typeof checkoutParaLoja==='function'){const ck=checkoutParaLoja();if(ck)cat.checkout=ck;}
+  const lg=legalParaLoja();if(lg)cat.legal=lg;
   return cat;
+}
+/* ---- Quem é a loja, trocas e privacidade (v66, 25/12/2026) ----
+   A lei do comércio eletrônico (Decreto 7.962/2013) pede nome, CNPJ ou CPF e endereço no site de quem
+   vende, e a loja pedia nome, WhatsApp e endereço da cliente sem dizer o que faz com eles. Cada loja
+   preenche os dados dela UMA vez (C().loja.legal); o texto das trocas e da privacidade é da loja online
+   (LOJA_TEMPLATE, trocasHTML/privacidadeHTML), igual para todas: os 7 dias para desistir e a garantia de
+   defeito são direito da cliente e não dá para tirar. Troca por gosto é escolha da loja e vem desligada —
+   desligada, a loja não fala do assunto (pedido do Luan). */
+function dadosLegais(){return (C().loja&&C().loja.legal)||{};}
+function legalParaLoja(l){
+  l=l||dadosLegais();const s=k=>String(l[k]||'').trim(),x={};
+  ['nome','doc','endereco','email','recado'].forEach(k=>{if(s(k))x[k]=s(k);});
+  if(l.trocaGosto&&+l.trocaDias>0)x.troca={dias:Math.round(+l.trocaDias)};
+  return Object.keys(x).length?x:null;
+}
+/* CPF ou CNPJ: devolve o número arrumado, ou '' se não fecha a conta dos dígitos. O CNPJ novo
+   (desde 07/2026) pode ter letras nas 12 primeiras posições: cada letra vale o código dela menos 48. */
+function arrumarDoc(v){
+  const d=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  const dv=(t,pesos)=>{const r=pesos.reduce((a,q,i)=>a+(t.charCodeAt(i)-48)*q,0)%11;return r<2?0:11-r;};
+  if(/^(.)\1+$/.test(d))return '';
+  if(/^\d{11}$/.test(d)){
+    const a=dv(d,[10,9,8,7,6,5,4,3,2]),b=dv(d,[11,10,9,8,7,6,5,4,3,2]);
+    return d.slice(9)===''+a+b?d.replace(/(...)(...)(...)(..)/,'$1.$2.$3-$4'):'';
+  }
+  if(/^[0-9A-Z]{12}\d\d$/.test(d)){
+    const a=dv(d,[5,4,3,2,9,8,7,6,5,4,3,2]),b=dv(d,[6,5,4,3,2,9,8,7,6,5,4,3,2]);
+    return d.slice(12)===''+a+b?d.replace(/(..)(...)(...)(....)(..)/,'$1.$2.$3/$4-$5'):'';
+  }
+  return '';
+}
+function faltaNosDadosDaLoja(){
+  const l=dadosLegais(),q=[['nome','o nome da empresa ou da pessoa'],['doc','o CNPJ ou CPF'],['endereco','o endereço comercial']]
+    .filter(x=>!String(l[x[0]]||'').trim()).map(x=>x[1]);
+  return q.length>1?q.slice(0,-1).join(', ')+' e '+q[q.length-1]:(q[0]||'');
+}
+function painelDadosDaLoja(){
+  const l=dadosLegais(),pode=podeEscrever('loja'),falta=faltaNosDadosDaLoja();
+  return `<div class="painel" id="painelDadosLoja">
+    <h3>🏪 Dados da loja e trocas ${ajuda('Aparecem no fim da página da sua loja, para qualquer pessoa ver, junto com "Trocas e devoluções" e "Privacidade". A lei pede esses dados de quem vende pela internet.')}</h3>
+    ${falta?`<p class="ld-falta" id="ldFalta">Falta preencher ${esc(falta)}. A lei pede de quem vende pela internet.</p>`:''}
+    <fieldset class="ck-campos"${pode?'':' disabled'}>
+    <div class="fgrid">
+      <label class="campo">Nome da empresa ou da pessoa <input id="ldNome" value="${esc(l.nome||'')}" maxlength="120" autocomplete="off"></label>
+      <label class="campo">CNPJ ou CPF <input id="ldDoc" value="${esc(l.doc||'')}" maxlength="22" autocomplete="off"></label>
+      <label class="campo span2">Endereço comercial ${ajuda('Este endereço fica público. Se você trabalha em casa e não quer mostrar, pergunte ao seu contador sobre um endereço fiscal.')}
+        <input id="ldEnd" value="${esc(l.endereco||'')}" maxlength="200" autocomplete="off" placeholder="rua, número, bairro, cidade e estado"></label>
+      <label class="campo span2">E-mail para as clientes (opcional) <input id="ldEmail" type="email" value="${esc(l.email||'')}" maxlength="120" autocomplete="off"></label>
+    </div>
+    <h4 style="margin-top:1rem">Trocas ${ajuda('Os 7 dias para desistir da compra pela internet e a garantia de defeito aparecem sempre: são direito da cliente. A troca por gosto (não há nada de errado com a peça, ela só quer outra) é escolha sua. Desligada, a loja não fala do assunto.')}</h4>
+    <label class="linha" style="margin-bottom:.6rem"><input type="checkbox" id="ldTroca" ${l.trocaGosto?'checked':''} onchange="$('ldDiasBox').hidden=!this.checked"> Aceito troca por gosto</label>
+    <div class="fgrid">
+      <label class="campo" id="ldDiasBox"${l.trocaGosto?'':' hidden'}>Até quantos dias depois de receber <input id="ldDias" inputmode="numeric" value="${+l.trocaDias>0?+l.trocaDias:7}" maxlength="3"></label>
+      <label class="campo span2">Mais algum recado sobre trocas? (opcional)
+        <textarea id="ldRecado" rows="2" maxlength="400" placeholder="ex.: para devolver, combine antes pelo WhatsApp">${esc(l.recado||'')}</textarea></label>
+    </div>
+    </fieldset>
+    <div class="rodape"><button class="bt" onclick="verDadosNaLoja()">👁 Ver como fica</button>${pode?'<button class="bt primario" onclick="salvarDadosDaLoja()">Salvar</button>':''}</div>
+  </div>`;
+}
+/* lê a tela; devolve null (com o aviso) quando alguma coisa não está certa */
+function lerDadosDaLoja(){
+  const v=id=>String(($(id)||{}).value||'').trim(),doc=v('ldDoc'),email=v('ldEmail'),troca=$('ldTroca').checked,dias=Math.round(numDigitado(v('ldDias'))||0);
+  if(doc&&!arrumarDoc(doc)){avisar('Confira os números do CNPJ ou CPF: do jeito que está, ele não existe.',{titulo:'CNPJ ou CPF'});return null;}
+  if(email&&!emailValido(email)){avisar('Esse e-mail não parece completo.',{titulo:'Confira o e-mail'});return null;}
+  if(troca&&!(dias>=1&&dias<=365)){avisar('Diga até quantos dias a cliente pode trocar (1 ou mais).',{titulo:'Troca por gosto'});return null;}
+  return {nome:v('ldNome').slice(0,120),doc:doc?arrumarDoc(doc):'',endereco:v('ldEnd').replace(/\s+/g,' ').slice(0,200),email:email.slice(0,120),
+    trocaGosto:troca,trocaDias:troca?dias:(+dadosLegais().trocaDias||7),recado:v('ldRecado').slice(0,400)};
+}
+function salvarDadosDaLoja(){
+  if(!podeEscrever('loja'))return;
+  const n=lerDadosDaLoja();if(!n)return;
+  C().loja.legal=n;salvar();renderConfig();
+  toast('Salvo ✓ — aparece no fim da página da loja em instantes');
+}
+/* a prévia da loja já no fim da página, com o que está escrito na tela (sem salvar) */
+function verDadosNaLoja(){
+  const n=lerDadosDaLoja();if(!n)return;
+  const cat=catalogoLoja(true),lg=legalParaLoja(n);
+  if(lg)cat.legal=lg;else delete cat.legal;
+  const html=montarHtmlLoja(cat).replace(/<\/body>(?![\s\S]*<\/body>)/,'<script>setTimeout(function(){document.querySelector("footer").scrollIntoView({block:"end"});},900);<\/script></body>');
+  window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');
 }
 /* ---- Ordem das peças na loja (11/12/2026) ----
    Caso real: os limpadores e o porta-joias (material "Acessórios") abriam a loja, só porque
@@ -13694,7 +13784,23 @@ s.de{color:var(--texto3);font-weight:400;font-size:.85em;margin-right:.15rem}
 .carr-item .qtd button{width:22px;height:22px;border-radius:6px;background:var(--painel2);border:1px solid var(--borda);color:var(--texto);font-size:.85rem;line-height:1;cursor:pointer}
 .carr-item .rm{background:none;border:none;color:var(--vermelho);font-size:1.2rem;cursor:pointer;padding:.2rem .4rem}
 .carr-total{display:flex;justify-content:space-between;font-size:1rem;font-weight:700;padding:.8rem 0;border-top:1px solid var(--borda);margin-top:.4rem}
-footer{text-align:center;padding:1.5rem 1rem 5rem;font-size:.75rem;color:var(--texto3)}
+footer{text-align:center;padding:1.6rem 1.2rem 5rem;font-size:.75rem;line-height:1.5;color:var(--texto3);border-top:1px solid var(--borda);background:var(--painel)}
+/* v66: trocas, privacidade e quem é a loja */
+.rd-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.2rem 1.2rem;margin-bottom:.7rem}
+.rd-links button,.ck-aceite button{background:none;border:0;padding:.35rem .1rem;font:inherit;color:var(--acento);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rd-links button{font-size:.92rem}
+.rd-dados{font-size:.82rem;line-height:1.6;color:var(--texto2);margin-bottom:.9rem;overflow-wrap:anywhere}
+.rd-dados[hidden]{display:none}
+.rd-dados b{display:block;color:var(--texto);font-size:.95rem}
+.regras h3{margin:.6rem 0 .7rem;font-size:1.15rem;color:var(--texto)}
+.regras h4{margin:.95rem 0 .2rem;font-size:.93rem;color:var(--texto)}
+.regras p{margin:0;font-size:.87rem;line-height:1.55;color:var(--texto2);overflow-wrap:anywhere}
+.regras a:not(.btgrande){color:var(--acento)}
+.regras a.btgrande{display:block;text-align:center;text-decoration:none;margin-top:1.1rem}
+.ck-aceite{font-size:.78rem;line-height:1.5;color:var(--texto2);text-align:center;margin:.7rem 0 0}
+.ck-aceite button{margin:-.35rem 0;line-height:inherit}
+.ck-aceite[hidden],.ck-regras[hidden]{display:none}
+.ck-regras{margin-top:.6rem;border:1px solid var(--borda);border-radius:12px;padding:.2rem .9rem .9rem;text-align:left}
 /* primeira visita neste aparelho: enquanto a vitrine atual não chega do banco,
    a página espera com um sinal de carregando (no máximo 2,5 s) em vez de
    mostrar o retrato antigo embutido nela e trocar tudo na cara do cliente */
@@ -13732,7 +13838,10 @@ html.lg-esperando body::after{content:"";position:fixed;top:50%;left:50%;width:3
     <div class="grade" id="lgGrade"></div>
   </div>
 </div>
-<footer><div id="lgRodape"></div><button class="link-app" id="lgAppRodape" hidden>📲 Instalar o app da loja</button></footer>
+<footer>
+  <div class="rd-links"><button type="button" id="lgBtTrocas">Trocas e devoluções</button><button type="button" id="lgBtPriv">Privacidade</button></div>
+  <div class="rd-dados" id="lgRodapeDados" hidden></div>
+  <div id="lgRodape"></div><button class="link-app" id="lgAppRodape" hidden>📲 Instalar o app da loja</button></footer>
 
 <div class="overlay" id="lgOverlay">
   <div class="modal">
@@ -13812,6 +13921,8 @@ html.lg-esperando body::after{content:"";position:fixed;top:50%;left:50%;width:3
         </div>
         <div class="ck-erro" id="lgCkErro" hidden></div>
         <button type="submit" class="btgrande" id="lgCkIr">Continuar</button>
+        <p class="ck-aceite" id="lgCkAceite" hidden>Ao pagar, você concorda com as <button type="button" data-regra="trocas">trocas e devoluções</button> e a <button type="button" data-regra="privacidade">privacidade</button> da loja.</p>
+        <div class="ck-regras regras" id="lgCkRegras" hidden></div>
         <button type="button" class="ck-voltar" id="lgCkVoltar" hidden>← voltar</button>
         <p class="ck-seguro" id="lgCkSeguro">🔒 O pagamento é feito na InfinitePay: Pix ou cartão em até 12x.</p>
       </form>
@@ -13836,6 +13947,13 @@ html.lg-esperando body::after{content:"";position:fixed;top:50%;left:50%;width:3
         <p class="ck-seguro">🔒 Pagamento processado pelo Mercado Pago. A loja não vê os dados do seu cartão.</p>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="lgRegrasOverlay">
+  <div class="modal">
+    <button class="fechar" id="lgFecharRegras" aria-label="fechar">✕</button>
+    <div class="corpo regras" id="lgRegras"></div>
   </div>
 </div>
 
@@ -13969,11 +14087,81 @@ var LOJA_APP = __LOJA_APP__;
      mudou) e o rodapé saía "Atualizado em ." — era isso que o Google mostrava
      embaixo do nome da loja. Usa a data de publicação; sem data, não diz nada. */
   function escreverRodape(){
-    var d=String(CATALOGO.publicadoEm||CATALOGO.geradoEm||"").slice(0,10);
-    var tx="Catálogo de "+(loja.nome||"")+" — os valores e a disponibilidade são confirmados no WhatsApp.";
+    var d=String(CATALOGO.publicadoEm||CATALOGO.geradoEm||"");
+    // v66: a data é a daqui (a do banco vem no horário de Londres: às 21h já dizia "amanhã")
+    if(d.length>10){var dt=new Date(d);d=isNaN(dt)?"":dt.getFullYear()+"-"+("0"+(dt.getMonth()+1)).slice(-2)+"-"+("0"+dt.getDate()).slice(-2);}
+    // com o pagamento no site, o valor é o da tela: só quem vende pelo WhatsApp confirma por lá
+    var tx="Catálogo de "+(loja.nome||"")+(ck()?".":" — os valores e a disponibilidade são confirmados no WhatsApp.");
     if(/^\\d{4}-\\d\\d-\\d\\d$/.test(d)){var pd=d.split("-");tx+=" Atualizado em "+pd[2]+"/"+pd[1]+"/"+pd[0]+".";}
     $("lgRodape").textContent=tx;
+    var L=CATALOGO.legal||{},l1=[],l3=[],h="";
+    if(L.nome)l1.push(esc(L.nome));
+    if(L.doc)l1.push((String(L.doc).replace(/[^0-9A-Z]/gi,"").length===11?"CPF ":"CNPJ ")+esc(L.doc));
+    var fone=foneLegivel(loja.whatsapp);
+    if(fone)l3.push("WhatsApp "+fone);
+    if(L.email)l3.push(esc(L.email));
+    if(L.nome||L.doc||L.endereco||L.email)
+      h="<b>"+esc(loja.nome||"")+"</b>"+[l1.join(" · "),esc(L.endereco||""),l3.join(" · ")].filter(Boolean).join("<br>");
+    $("lgRodapeDados").innerHTML=h;$("lgRodapeDados").hidden=!h;
   }
+  /* ---- trocas e privacidade (v66) ----
+     O texto é o mesmo em todas as lojas; muda o que a loja escolheu (CATALOGO.legal). Os 7 dias e o defeito
+     são lei e aparecem sempre. Contra a devolução de má-fé (caixa vazia, peça usada — o caso que o Luan vê
+     nas redes): experimentar pode, usar não; a loja confere na chegada e registra com fotos. */
+  function foneLegivel(t){
+    var n=String(t||"").replace(/[^0-9]/g,"");
+    if(n.length>11&&n.slice(0,2)==="55")n=n.slice(2);
+    return n.length===11?"("+n.slice(0,2)+") "+n.slice(2,7)+"-"+n.slice(7):n.length===10?"("+n.slice(0,2)+") "+n.slice(2,6)+"-"+n.slice(6):"";
+  }
+  function secao(tit,txt){return "<h4>"+tit+"</h4><p>"+txt+"</p>";}
+  function contatoDaLoja(){
+    var L=CATALOGO.legal||{},w=foneLegivel(loja.whatsapp);
+    return (w?"no WhatsApp "+w:"")+(L.email?(w?" ou pelo e-mail ":"pelo e-mail ")+esc(L.email):"")||"com a loja";
+  }
+  function trocasHTML(botao){
+    var L=CATALOGO.legal||{},w=(loja.whatsapp||"").replace(/[^0-9]/g,"");
+    return "<h3>Trocas e devoluções</h3>"+
+      secao("Desistiu da compra?","Na compra pela internet, você tem 7 dias depois de receber para desistir. Pode abrir e experimentar, mas a peça precisa voltar sem uso. Conferimos assim que ela chega e devolvemos tudo o que você pagou, inclusive o frete.")+
+      (L.troca&&L.troca.dias>0?secao("Quer trocar por outra peça?","Trocamos em até "+(+L.troca.dias)+(+L.troca.dias===1?" dia":" dias")+" depois de receber, com a peça sem uso e na embalagem."):"")+
+      secao("Veio com defeito?","Avise em até 90 dias. A gente conserta, troca ou devolve o dinheiro.")+
+      secao("Peça com sinais de uso","Perfume, maquiagem, riscos ou peça danificada podem impedir a devolução. Registramos com fotos e explicamos o motivo.")+
+      secao("Caixa vazia ou outra peça no lugar","Não há reembolso. A abertura do pacote que volta pode ser filmada.")+
+      (L.recado?secao("Mais um aviso",esc(L.recado).replace(/\\n/g,"<br>")):"")+
+      secao("Como pedir","Fale "+contatoDaLoja()+", com o número do pedido e uma foto da peça.")+
+      (botao&&w?"<a class='btgrande wpp' target='_blank' rel='noopener' href='https://api.whatsapp.com/send?phone="+w+"&text="+encodeURIComponent("Oi! Quero falar sobre uma troca ou devolução. Número do pedido: ")+"'>Falar no WhatsApp</a>":"");
+  }
+  function privacidadeHTML(){
+    var c=CATALOGO.checkout,paga=!!(c&&c.ativo);
+    return "<h3>Privacidade</h3>"+
+      secao("O que a loja pede",paga?"Nome, WhatsApp, e-mail e, se houver entrega, o endereço. Usamos só para preparar, entregar e falar sobre o seu pedido."
+        :"O pedido vai pelo seu WhatsApp. Usamos o que você informar só para preparar, entregar e falar sobre o seu pedido.")+
+      (paga?secao("Pagamento","Quem processa é o Mercado Pago. O número do cartão não passa pela loja."):"")+
+      secao("Visitas","Contamos quantas pessoas entram na loja com um código sorteado para o aparelho, sem o seu nome. Não usamos cookies de propaganda.")+
+      secao("No seu aparelho","A loja guarda no seu navegador o pedido que você está montando"+(paga?" e os dados que você digitou, para não precisar escrever de novo.":"."))+
+      secao("Quem mais recebe","Só os serviços que fazem a loja funcionar, como "+(paga?"o Mercado Pago, os de entrega e ":"")+"o Cadernota, o sistema desta loja. <a href='https://cadernota.app/privacidade' target='_blank' rel='noopener'>Ver a privacidade do Cadernota</a>.")+
+      secao("Os seus direitos","Você pode pedir para ver, corrigir ou apagar os seus dados. Fale "+contatoDaLoja()+".");
+  }
+  function abrirRegras(qual){
+    $("lgRegras").innerHTML=qual==="trocas"?trocasHTML(true):privacidadeHTML();
+    $("lgRegrasOverlay").classList.add("show");
+    try{$("lgRegrasOverlay").querySelector(".modal").scrollTop=0;}catch(e){}
+    abrirCamada("regras");
+  }
+  function fecharRegras(modo){
+    $("lgRegrasOverlay").classList.remove("show");
+    if(modo!=="voltar")soltarCamada();
+  }
+  $("lgBtTrocas").addEventListener("click",function(){abrirRegras("trocas");});
+  $("lgBtPriv").addEventListener("click",function(){abrirRegras("privacidade");});
+  $("lgFecharRegras").addEventListener("click",function(){fecharRegras();});
+  $("lgRegrasOverlay").addEventListener("click",function(e){if(e.target===this)fecharRegras();});
+  // na hora de pagar o texto abre ali embaixo: outra janela por cima atrapalharia o voltar do celular
+  $("lgCkAceite").addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("button"):e.target,q=b&&b.getAttribute("data-regra"),cx=$("lgCkRegras");if(!q)return;
+    if(!cx.hidden&&cx.getAttribute("data-qual")===q){cx.hidden=true;return;}
+    cx.setAttribute("data-qual",q);cx.innerHTML=q==="trocas"?trocasHTML(false):privacidadeHTML();cx.hidden=false;
+    try{cx.scrollIntoView({block:"nearest"});}catch(x){}
+  });
   escreverRodape();
 
   function renderChips(){
@@ -14406,6 +14594,7 @@ var LOJA_APP = __LOJA_APP__;
     else if(c==="carrinho")fecharCarrinho("voltar");
     else if(c==="checkout")fecharCheckout("voltar");
     else if(c==="lateral")fecharLateral("voltar");
+    else if(c==="regras")fecharRegras("voltar");
     else{
       // nada aberto: o voltar desfaz o último passo de filtro/busca (V11)
       urlPendente=false;lerFiltrosDaUrl();render();
@@ -14754,6 +14943,7 @@ var LOJA_APP = __LOJA_APP__;
   },{passive:true});
   // e no computador as setas do teclado também funcionam
   document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&$("lgRegrasOverlay").classList.contains("show")){fecharRegras();return;}
     if(!atual)return;
     if(e.key==="ArrowRight")passarFoto(1);
     else if(e.key==="ArrowLeft")passarFoto(-1);
@@ -15153,6 +15343,7 @@ var LOJA_APP = __LOJA_APP__;
     for(i=1;i<=3;i++)$("lgCkP"+i).hidden=ckPasso!==i;
     $("lgCkVoltar").hidden=ckPasso===1;
     $("lgCkSeguro").hidden=ckPasso<3;
+    $("lgCkAceite").hidden=ckPasso<3;if(ckPasso<3)$("lgCkRegras").hidden=true;
     var bt=$("lgCkIr");if(!bt.disabled)bt.textContent=textoIr(k);
     if(ckPasso===3)renderRevisao(k);
   }
@@ -16269,9 +16460,7 @@ function trocarMarcaModo(m){
    logo costuma ter fundo transparente, e o JPEG pintaria esse fundo. */
 function carregarLogoLarga(inp){
   const f=inp.files[0];inp.value='';if(!f)return;
-  if(f.size>5*1024*1024){avisar('Imagem muito grande (máximo 5 MB). Tente uma menor.',{titulo:'Imagem grande demais'});return;}
-  const r=new FileReader();
-  r.onload=()=>{const img=new Image();img.onload=()=>{
+  imagemDoArquivo(f,img=>{
     const e=Math.min(1,900/img.width,300/img.height);
     const cv=document.createElement('canvas');
     cv.width=Math.max(1,Math.round(img.width*e));cv.height=Math.max(1,Math.round(img.height*e));
@@ -16282,8 +16471,7 @@ function carregarLogoLarga(inp){
       const l=C().loja;l.logoLarga=u;l.marcaModo='larga';
       salvar();renderConfig();toast('Logo horizontal enviada ✓');
     });
-  };img.onerror=()=>avisar('Não deu para ler esta imagem. Tente um arquivo PNG ou JPG.',{titulo:'Imagem inválida'});img.src=r.result;};
-  r.readAsDataURL(f);
+  });
 }
 function removerLogoLarga(){
   confirmar('Remover a logo horizontal? A loja volta a mostrar a logo redonda + nome.',{titulo:'Remover logo',ok:'Remover',perigo:true},()=>{
@@ -16323,6 +16511,7 @@ function painelLojaSite(){
     <p class="mut" style="font-size:.78rem;margin-top:.6rem">Produtos com status <b>Oculto</b> não aparecem na loja. <b>Esgotado</b> aparece, mas marcado como indisponível.</p>
   </div>
   ${painelOrdemLoja()}
+  ${painelDadosDaLoja()}
   ${typeof painelCheckout==='function'?painelCheckout():''}
   ${painelPersonalizarCatalogo()}`;
 }
@@ -16411,7 +16600,7 @@ const LS_JA_ENTROU='g1001_ja_entrou';   // alguém já entrou com uma conta nest
    marcador abaixo. Com o painel existindo em dois lugares (a pasta do
    computador e o endereço publicado), é isto que permite avisar quando o que
    está aberto ficou pra trás. */
-const VERSAO_APP='2026-12-25 21:40';
+const VERSAO_APP='2026-12-25 23:09';
 
 /* `var` de propósito, não `const`: este arquivo é o último a ser executado, mas
    salvar() (part2) roda durante o boot e chama agendarSync() daqui. Com const,
@@ -16868,10 +17057,13 @@ async function lojaSemConfig(){
   const r=await chamarApi('/rest/v1/config?select=id&id=eq.unico&limit=1'+filtroLoja('dono'));
   return Array.isArray(r)&&!r.length;
 }
+/* v66: a data dos Termos de uso e da Política de privacidade que a pessoa aceitou ao criar a conta.
+   Fica guardada nos dados da conta dela. Mudou os termos no site? Troque a data aqui. */
+const TERMOS_DE='2026-12-25';
 function perguntaLojaNova(){
   const m=lerDonoDosDados()||{},quis=!!NUVEM.queriaCriar;
   const criar={id:'criar',rotulo:'Criar a minha loja',classe:quis?'primario':'',ao:async()=>{
-    const r=await pedirP({titulo:'Criar a minha loja',ok:'Criar',campos:[
+    const r=await pedirP({titulo:'Criar a minha loja',ok:'Criar',html:'<p class="cad-aceite">'+$('cadAceite').innerHTML.replace('Ao criar a conta','Ao criar a loja')+'</p>',campos:[
         {id:'negocio',rotulo:'Nome do seu negócio',exemplo:'ex.: Joias da Ana',obrigatorio:true},
         {id:'tel',rotulo:'WhatsApp (com o DDD)',exemplo:'(11) 9....',obrigatorio:true,
           conferir:v=>String(v||'').replace(/\D/g,'').length<10?'Falta o DDD ou algum número.':''}]});
@@ -16879,7 +17071,7 @@ function perguntaLojaNova(){
     const negocio=String(r.negocio||'').trim(),tel=String(r.tel||'').trim();
     NUVEM.contaNova={negocio,tel};
     // na conta também, como no cadastro com senha; se falhar, a loja nasce igual
-    chamarApi('/auth/v1/user',{metodo:'PUT',corpo:{data:{nome_negocio:negocio,telefone:tel}}}).catch(()=>{});
+    chamarApi('/auth/v1/user',{metodo:'PUT',corpo:{data:{nome_negocio:negocio,telefone:tel,termos:TERMOS_DE}}}).catch(()=>{});
     return seguirDepoisDaPergunta('conferindo');
   }};
   const outra={id:'outra',rotulo:'Já tenho conta: entrar com outro e-mail',classe:quis?'':'primario',
@@ -17301,7 +17493,7 @@ async function criarConta(){
   bt.disabled=true;bt.textContent='Criando...';erro.hidden=true;
   try{
     const r=await chamarApi('/auth/v1/signup'+voltaPara(),{metodo:'POST',semToken:true,
-      corpo:{email,password:senha,data:{nome_negocio:negocio,telefone:tel}}});
+      corpo:{email,password:senha,data:{nome_negocio:negocio,telefone:tel,termos:TERMOS_DE}}});
     /* Se a confirmação por e-mail estiver ligada no Supabase, o cadastro não
        devolve sessão — a pessoa precisa clicar no link antes. Tratar os dois
        casos evita a tela travar sem explicação. */
@@ -20756,6 +20948,11 @@ function painelApp(){
    Texto de quem vende (sem nome de loja nem de cliente: o painel é de várias lojas).
    A mais nova PRIMEIRO. A cada versão publicada: um item novo no começo. */
 /*NOVIDADES*/var NOVIDADES=[
+{"n":66,"data":"2026-12-25","itens":[
+"A sua loja online ganhou Trocas e devoluções e Privacidade no fim da página e na hora de pagar, com um texto pronto que protege contra devolução de peça usada ou caixa vazia.",
+"Em Site da loja, preencha Dados da loja e trocas: nome, CNPJ ou CPF e endereço. A lei pede de quem vende pela internet.",
+"Aceita troca por gosto? Ligue ali e diga até quantos dias. Desligada, a loja não fala do assunto.",
+"Acabou o aviso \"Foto muito grande\": escolha a foto da câmera do jeito que ela é, e o painel deixa leve sozinho."]},
 {"n":65,"data":"2026-12-25","itens":[
 "A tela de entrar ficou mais simples: primeiro você escolhe Google ou e-mail, e só depois aparecem o e-mail e a senha.",
 "Sair da conta não faz mais perguntas: tocou, saiu. Entrando de novo, volta tudo.",
